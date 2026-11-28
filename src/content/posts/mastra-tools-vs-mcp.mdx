@@ -1,8 +1,9 @@
 ---
 date: 2026-07-30T00:00:00Z
-title: "Mastra Tools vs MCP: Which Should Your Agent Use?"
-meta_title: "Mastra Tools vs MCP — Native Tools or External Servers? (2026)"
-description: "Native Mastra createTool vs MCP servers for AI agents: architecture, memory cost, approval control, and when to use each, with production Mastra numbers."
+lastmod: 2026-11-28T00:00:00Z
+title: "Mastra MCP vs Native Tools: Which Should Your Agent Use?"
+meta_title: "Mastra Tools vs MCP: Native Tools or External Servers?"
+description: "Mastra MCP vs native tools: call paths, measured RAM per process, approvals, a decision flowchart and lab numbers on when createTool beats an MCP server."
 image: "../../assets/images/26/07/mastra-tools-vs-mcp.webp"
 categories: ["ai"]
 authors: ["Dragos"]
@@ -15,35 +16,42 @@ import Notice from "@components/widgets/Notice.astro";
 import ListCheck from "@components/widgets/ListCheck.astro";
 import Accordion from "@components/widgets/Accordion.astro";
 
-If you build agents with [Mastra](https://mastra.ai/), you hit this choice early: write a native tool with `createTool`, or plug in an MCP server and spread its tools onto the agent.
+On Mastra tools vs MCP, my rule is a native tool (`createTool`) for what the agent needs on every run. Optional vendor packs go in through an MCP server behind a feature flag. An MCP stdio server is a child process. In my lab of November 28, 2026 a lean server held 74 MB resident, and the WordPress proxy chain started through `npx` held 413 MB. A native tool is a function inside the agent's own Node process.
 
-To the model they look the same: "call tool X with these args." Ops and cost do not. I learned that the hard way when a WordPress MCP integration sat next to my Mastra process and quietly ate about 200 MB of always-on RAM, just so the agent *could* manage posts.
+If you build agents with [Mastra](https://mastra.ai/), you hit the choice early: write a native tool with `createTool`, or plug in an MCP server and spread its tools onto the agent.
 
-This piece is the practical split: what each path is, how they run, when MCP is worth it, and when a thin Mastra tool wins.
+To the model the two look the same: "call this tool with these args". Ops and cost do not. In July a WordPress MCP integration sat next to my Mastra process and held about 200 MB of always-on RAM, just so the agent *could* manage posts.
 
-New to either side? Start with [Build an AI agent with Mastra](/build-ai-agent-mastra/) and [MCP for beginners](/mcp-introduction-beginners/).
+Four months later `@mastra/mcp` is at 2.11, the MCP revision is `2026-07-28`, and the WordPress proxy is at 0.5.5. I re-ran the measurement in a throwaway lab on this machine. My answer to Mastra tools vs MCP has not changed. The numbers have.
+
+New to either side? Start with [Build an AI agent with Mastra](/build-ai-agent-mastra/) and the [MCP introduction](/mcp-introduction-beginners/).
 
 <Button text="Build a Mastra Agent" link="/build-ai-agent-mastra/" variant="solid" color="purple" size="md" icon="arrow-right" />
 <Button text="MCP Beginner Guide" link="/mcp-introduction-beginners/" variant="outline" color="blue" size="md" icon="arrow-right" />
 
-## What you are actually choosing
+## Native Mastra tool or MCP server: which should your agent use?
+
+A native Mastra tool is for the core abilities the agent needs on every run. An MCP server is for optional vendor packs, and when the agent calls one MCP tool daily you promote that hot path to native.
 
 | | Mastra tools | MCP tools |
 |--|------------------|---------------|
 | Definition | Your code via `createTool` | Tools advertised by an MCP server |
-| Where code runs | In-process (same Node as Mastra) | Usually another process (stdio) or remote HTTP |
-| Who maintains it | You | Server author / vendor |
-| RAM / processes | Only what your function needs | Extra Node (and often `npx`) for the life of the host |
-| Schemas | Zod you own | JSON Schema from the server |
-| Approvals / dry-run | Easy to wire | You wrap or trust the server |
-| Workflow reuse | Export a plain function and call it | Awkward outside the agent + MCP client |
+| Where code runs | In-process, the same Node as Mastra | Another process (stdio) or a remote HTTP server |
+| Who maintains it | You | Server author or vendor |
+| RAM | What your function needs | One child process per stdio server, plus the `npx` parent when started through npx |
+| Approvals | `requireApproval: true` | `requireToolApproval` on the server definition |
+| Tool names | The key you pick | `server_tool`, prefixed with the server key |
 | Best for | Core product capabilities | Optional or third-party packs |
 
-Same agent UX. Different runtime bill.
+Same agent UX. Different runtime bill. The diagram shows both call paths and the HTTP variant, where the server is not your process at all.
 
-## How Mastra tools work
+![Native createTool call path inside one Node process beside an MCP call path that crosses into a child process over stdio, with an HTTP variant strip below](../../assets/images/26/07/mastra-tools-vs-mcp-call-paths.webp)
 
-A native tool is a typed function with a description the model can read. Mastra uses Zod for inputs (and optional outputs). Execution stays inside your server.
+*Left: a native tool never leaves your Node process. Right: an MCP stdio server is a child process, and `npx` leaves `npm exec` above it as a parent. Bottom: an HTTP server costs you no child process.*
+
+## How a native Mastra tool works
+
+A native tool is a typed function with a description the model can read. The current signature is `execute(inputData, context)`. The first parameter is the validated input, so you destructure the fields directly. The older `execute: async ({ context }) =>` shape is outdated.
 
 ```ts
 import { createTool } from "@mastra/core/tools";
@@ -57,9 +65,10 @@ export const discordNotify = createTool({
     body: z.string(),
     level: z.enum(["info", "success", "error"]).default("info"),
   }),
-  execute: async ({ context }) => {
-    // fetch webhook, return { ok: true } / error
-    return { ok: true, title: context.title };
+  outputSchema: z.object({ ok: z.boolean(), title: z.string() }),
+  execute: async ({ title, body }) => {
+    // fetch(webhookUrl, { method: "POST", body: JSON.stringify({ content: `${title}: ${body}` }) })
+    return { ok: true, title };
   },
 });
 ```
@@ -67,86 +76,171 @@ export const discordNotify = createTool({
 Register it on the agent:
 
 ```ts
+import { Agent } from "@mastra/core/agent";
+import { discordNotify } from "./tools/discord-notify";
+
 export const assistant = new Agent({
   id: "assistant",
   name: "Assistant",
-  // ...
+  // model, instructions, memory
   tools: {
     discordNotify,
-    // tinyfishSearch, postTweet, queryDatabase, ...
   },
 });
 ```
 
-### Why this is the default for production agents
+Two ways to call it without a model turn. In a script, `await discordNotify.execute({ title: "deploy 412 done", body: "build passed" })` returns the output object. Against a running Mastra server, the tools docs give `npx mastra api tool execute discord-notify '{"title":"deploy 412 done","body":"build passed"}'`. I ran the first form in the lab below; the second comes from the docs.
+
+### Why it stays my default
 
 <ListCheck>
 <ul>
-<li>In-process: no IPC, no second V8 heap, no orphaned <code>npx</code> parent</li>
-<li>Full control over validation, retries, logging, <code>requireApproval</code>, and env checks</li>
-<li>Workflow-friendly: extract <code>publishTweet()</code> and call it from a scheduled job without the agent</li>
-<li>Predictable deploys: tools ship with your bundle; no <code>@latest</code> surprises at boot</li>
+<li>In-process: no IPC, no second V8 heap, no <code>npm exec</code> parent</li>
+<li><code>requireApproval</code> for anything that posts or mutates, and agent-level <code>beforeToolCall</code> and <code>afterToolCall</code> hooks for logging</li>
+<li>Workflow-friendly: extract <code>discordNotify()</code> and call it from a scheduled job without the agent</li>
+<li>Predictable deploys: tools ship with your bundle, no <code>@latest</code> surprise at boot</li>
 </ul>
 </ListCheck>
 
-In a real Mastra app you end up with a tools folder: web search, YouTube metadata, GitHub, Discord, X/Bluesky, DB query helpers, image generation, and so on. That is the core surface. Keep it native.
+Two tutorials on this site wrap a paid API in a native tool: the [Fish Audio TTS tool](/mastra-fish-audio-tts/) and the [Kie.ai image agent](/mastra-image-agent-kie-ai/). Each calls one HTTP API with one key. An MCP server for either would add a process and a package to watch, for nothing.
 
 <Notice type="info" title="Safety pattern">
-For anything that posts or mutates production systems (X, Reddit, Hashnode, CMS writes), put <code>requireApproval: true</code> on interactive tools. Unattended workflows should call plain functions, not auto-approved agent tools.
+For anything that posts or mutates production systems (X, Reddit, Hashnode, CMS writes), put <code>requireApproval: true</code> on interactive tools. The agent emits a <code>tool-call-approval</code> chunk and waits for <code>approveToolCall()</code> or <code>declineToolCall()</code>. Unattended workflows should call plain functions, not auto-approved agent tools. The <a href="/build-ai-agent-mastra/">Mastra agent tutorial</a> wires the same flag.
 </Notice>
 
 ## How MCP tools work in Mastra
 
-[MCP (Model Context Protocol)](/mcp-introduction-beginners/) is a standard so a host (Mastra) can talk to servers that expose tools, resources, and prompts. Mastra's `@mastra/mcp` client can spawn a stdio server and load its tools:
+[MCP](/mcp-introduction-beginners/) is a standard so a host can talk to servers that expose tools, resources and prompts. `MCPClient` from `@mastra/mcp` takes a `command` for a stdio server or a `url` for a Streamable HTTP server:
 
 ```ts
 import { MCPClient } from "@mastra/mcp";
 
-const mcpClient = new MCPClient({
+const wordpress = {
+  command: process.execPath,
+  args: ["node_modules/@automattic/mcp-wordpress-remote/dist/proxy.js"],
+  env: {
+    WP_API_URL: process.env.WP_API_URL!,
+    WP_API_USERNAME: process.env.WP_API_USERNAME!,
+    WP_API_PASSWORD: process.env.WP_API_PASSWORD!,
+  },
+  inheritDefaultEnv: false,
+  requireToolApproval: true,
+};
+
+export const mcpClient = new MCPClient({
   id: "mcp-client",
+  timeout: 60000,
   servers: {
-    sureDash: {
-      command: "npx",
-      args: ["-y", "@automattic/mcp-wordpress-remote@latest"],
-      env: {
-        WP_API_URL: process.env.WP_API_URL!,
-        WP_API_USERNAME: process.env.WP_API_USERNAME!,
-        WP_API_PASSWORD: process.env.WP_API_PASSWORD!,
-      },
+    wordpress,
+    weather: {
+      url: new URL(process.env.WEATHER_MCP_URL!),
+      allowedHosts: ["weather.example.com"],
     },
   },
 });
-
-const mcpTools = await mcpClient.listTools();
-
-// Same agent shape as native tools:
-// tools: { ...nativeTools, ...mcpTools }
 ```
 
-### What actually runs
+`process.execPath` is the absolute path of the Node binary that runs your app. With `inheritDefaultEnv: false` the child receives only the variables in `env`, and no `PATH`: a test server in the lab saw exactly the one variable I passed. A bare `node` still resolved on this machine, to `/usr/bin/node`, but `process.execPath` does not rely on that fallback. With the default, the child also gets the likes of `HOME`, `PATH` and `USER`.
 
-For a stdio MCP server started with `npx`, the process tree often looks like this:
+List what the servers offer, then spread it next to the native tools:
+
+```ts
+const { tools, errors } = await mcpClient.listToolsWithErrors();
+if (errors && Object.keys(errors).length) {
+  console.error("MCP servers that failed", errors);
+}
+
+// tools: { discordNotify, ...tools }
+```
+
+Tool names from `listTools()` carry the server key, `wordpress_create_post` or `weather_get_weather`. That stops collisions between servers and tells the model where a tool comes from.
+
+The client speaks MCP `2026-07-28`. That revision dropped sessions, the `initialize` handshake, `ping` and the HTTP GET stream, and added `server/discover` for version selection. On connect the client probes each server and falls back to the older `initialize` handshake for servers that have not upgraded, so a server on the v1 SDK still connects. `mcpClient.getServerProtocolVersions()` shows what each server negotiated.
+
+| | Static tools | Runtime toolsets |
+|--|---------------|------------------|
+| Call | `await mcpClient.listTools()` | `await mcpClient.listToolsets()` |
+| Fits | Shared, fixed configuration | Per-user or per-request credentials |
+| Agent API | `tools` in the `Agent` constructor | `toolsets` in `generate()` or `stream()` |
+| Tool names | `weather_get_weather` | `get_weather`, and same-named tools from different servers collide |
+
+Approval for MCP tools lives on the server definition. `requireToolApproval: true` covers every tool from that server. A function decides per call, for example `({ toolName }) => toolName.startsWith("delete_")`. Treat tool annotations from a server you do not control as untrusted hints.
+
+When a server reports a failure, `onToolError` decides what happens. The default `'throw'` raises a `MastraError` with the server's error text. `'return'` resolves with the result envelope and leaves the handling to you.
+
+### What runs behind an MCP tool
+
+Start a stdio server with `npx` and the host gets a chain, not a process. On this machine, with npm 11.12.1, `npx -y @automattic/mcp-wordpress-remote@0.5.5` produced this chain and these resident sizes:
 
 ```text
-mastra node (your app + MCP client)
-  └── npm exec / npx          ← often stays alive (~100+ MB)
-        └── mcp server node   ← second V8 runtime (~80–100+ MB)
-              └── remote API (WordPress, GitHub, …)
+node host.mjs                          the Mastra process     118 MB
+└── npm exec                           stays as the parent    197 MB
+    └── sh -c "mcp-wordpress-remote"                            2 MB
+        └── node mcp-wordpress-remote  the MCP server          96 MB
 ```
 
-The model never sees that. It only sees tool names and schemas. You pay for the extra processes as long as the Mastra host is up, especially if you `listTools()` at module import and keep the connection open.
+![Terminal capture of a Mastra host calling a native tool, a stdio MCP tool and an HTTP MCP tool, then the npm exec chain of a server started with npx and the same server started directly](../../assets/images/26/07/mastra-tools-vs-mcp-terminal.webp)
 
-### Why MCP still exists (and is useful)
+*One lab session on November 28, 2026: a native call, a stdio call, an HTTP call, the npx chain and the direct run of the same proxy. Every process has its resident memory. The proxy had no WordPress site to reach, so it lists 0 tools. Its connection error was filtered from the capture.*
 
-- Vendors ship full tool packs (posts, pages, media, taxonomies) without you writing each endpoint
-- One protocol, many hosts: the same server can work with Claude Desktop, Cursor, Mastra, and others
-- Optional integrations: great when you need WordPress next week, not every deploy
+The model never sees that. It sees tool names and schemas. You pay for the extra processes for as long as the host is up.
+
+### Why MCP still earns its place
+
+- Vendors ship whole tool packs without you writing each endpoint.
+- One protocol, many hosts: the same server works in Cursor, Claude Desktop and Mastra. The [Context7 MCP tutorial](/agno-mcp-tools-context7/) plugs one server into Agno the same way.
+- Optional integrations: WordPress next week, not in every deploy.
+- Registries. The [Composio MCP guide](/composio-mcp-guide/) covers hosted URLs and the `@composio/mastra` SDK. A hosted URL moves the process to the vendor and is often tied to one user account, so store it like a key.
 
 MCP is not worse tools. It is rented capability with a process and protocol tax.
 
-## Real memory numbers (why I care)
+## Feature inventory: native tools and the MCP client
 
-On a long-running Mastra production service I measured roughly:
+Both tables come from the Mastra reference docs on November 28, 2026, for `@mastra/core` 1.86.0 and `@mastra/mcp` 2.11.0.
+
+| `createTool` option | What it does | Default |
+|--|--|--|
+| `id`, `description` | Identity, and the text the model reads to pick the tool | required |
+| `inputSchema`, `outputSchema` | Zod, Valibot, ArkType or any Standard JSON Schema | input required |
+| `execute(inputData, context)` | Runs in-process; the context carries `requestContext`, `abortSignal`, `agent`, `workflow`, `mcp` | required on server-run tools |
+| `requireApproval` | Pauses for `approveToolCall()` or `declineToolCall()` | `false` |
+| `outputValidation` | `'strict'` swaps a bad result for a validation error, `'warn'` returns the real result | `'strict'` |
+| `toModelOutput` | Sends the model a smaller or multimodal view of the result | off |
+| `transform` | Redacts payloads for `display` and `transcript` targets | off |
+| `onInputStart`, `onInputDelta`, `onInputAvailable`, `onOutput` | Streaming lifecycle hooks | off |
+| `hooks.beforeToolCall`, `hooks.afterToolCall` (agent level) | Log, audit or block any tool call, MCP tools included | off |
+| `toolChoice`, `activeTools` (call time) | Force or limit the tools a run may use | none |
+| No `execute`, or `suspend()` | The browser runs the tool, or the tool pauses the run for a structured answer | off |
+
+| `MCPClient` option | What it does | Default |
+|--|--|--|
+| `command` or `url` | stdio subprocess or Streamable HTTP server | one of them |
+| `listTools()` or `listToolsets()` | Static prefixed tools or per-request raw names | |
+| `listToolsWithErrors()`, `listToolsetsWithErrors()` | The same, with `errors` and `errorDetails` per server | |
+| `timeout` | Client wide or per server | `60000` ms |
+| `requireToolApproval` | Boolean or `({ toolName, args, annotations }) => boolean` | `false` |
+| `onToolError` | `'throw'` raises `MastraError`, `'return'` hands back the envelope | `'throw'` |
+| `env`, `inheritDefaultEnv` | Variables for a stdio child; `false` passes only `env` | curated whitelist |
+| `requestInit`, `fetch`, `authProvider` | Headers, custom fetch, OAuth through `MCPOAuthClientProvider` | none |
+| `allowedHosts` | Exact host allowlist for HTTP servers | unset, no restriction |
+| `protocolVersion` | `'2026-07-28'` or `'legacy'`, skips the probe | probe with `server/discover` |
+| `enableServerLogs`, `serverLogLevel` | Forwards server log messages to the logger | `true`, `'info'` |
+| `enableProgressTracking` | Sends a progress token with tool calls | `false` |
+| `forwardInstructions`, `instructionsMaxLength` | Appends server instructions to the system prompt, trusted servers only | `false`, `512` |
+| `inputRequests`, `tasks` | Answers `input_required` rounds; task polling (experimental) | off |
+| `registerProcessHooks`, `disconnect()` | Exit hooks that close servers; manual shutdown | `true` |
+| `getServerProtocolVersions()` | The revision negotiated per server | |
+| `MCPClient<TServers>`, `npx @mastra/mcp generate` | Typegen writes typed contracts from live server schemas | optional peer deps |
+
+Mastra can be the server too. `MCPServer` exposes agents, tools and workflows over stdio with `startStdio()`, or over Streamable HTTP at `/api/mcp/:serverId/mcp` when you register it under `mcpServers` on the `Mastra` instance. The built-in server at `/api/mcp` wraps every registered agent, workflow and tool. In a production build without `server.auth` it stays off until you set `server.mcp.enabled: true`.
+
+That is the answer to "Cursor needs this too": write the tool once with `createTool` and expose it through `MCPServer`. Your Mastra agents call it in-process, everyone else calls it over MCP.
+
+## How much RAM does an MCP server cost?
+
+A native tool adds no process: its host held 116 MB in the lab. A lean stdio server took the total to 192 MB, and the WordPress proxy took it to 413 MB through `npx` and 215 MB run directly.
+
+July 2026, my production Mastra service. These are my measurements from back then:
 
 | Component | Role | RAM (approx.) |
 |-----------|------|----------------|
@@ -154,36 +248,36 @@ On a long-running Mastra production service I measured roughly:
 | `npm exec` (npx parent) | Spawns the MCP package | ~120 MB |
 | `mcp-wordpress-remote` | MCP stdio server (SDK + proxy stack) | ~96 MB |
 
-That WordPress path alone was about 200 MB always-on, before any agent call. Peak service memory sat near 1 GB. After turning MCP off with a feature flag, the same service settled closer to ~450 MB with only the main Node process.
+That WordPress path was about 200 MB always-on, before any agent call. Peak service memory sat near 1 GB. After turning MCP off with a feature flag, the same service settled near 450 MB with only the main Node process.
 
-That is not a WordPress leak. It is:
+The lab ran on November 28, 2026, on an 8 vCPU AMD EPYC machine with 16 GB RAM, Node 24.17.0 and npm 11.12.1. Packages: `@mastra/core` 1.86.0 and `@mastra/mcp` 2.11.0. One host script creates a native tool and calls it, connects the MCP servers, lists their tools, waits 8 seconds and prints `VmRSS` for every process in its own subtree. No model call, no API key.
 
-1. A second Node server for stdio MCP
-2. An `npx` parent that does not go away
-3. A fat proxy package (MCP SDK, Express-ish stack, proxy agents, sometimes QuickJS for PAC)
-4. Eager load at boot so tools exist for every chat session
+| Mode | Processes | RSS |
+|--|--|--|
+| Native tool only | host | 116 MB |
+| Lean stdio server (official SDK, one tool) | host 119 + server 74 | 192 MB |
+| HTTP server on 127.0.0.1 | host only | 110 MB (the server process, 79 MB, is separate) |
+| WordPress proxy 0.5.5 through `npx` | host 118 + `npm exec` 197 + `sh` 2 + proxy 96 | 413 MB |
+| Same proxy, `node` runs `dist/proxy.js` | host 118 + proxy 97 | 215 MB |
 
-Disk for the npx cache of that package was on the order of tens of MB. RAM is the expensive part on a small VPS.
+![Stacked bar chart of resident memory for five lab modes: native tool, lean stdio server, HTTP server host, WordPress proxy through npx, and the same proxy run directly](../../assets/images/26/07/mastra-tools-vs-mcp-memory-lab.webp)
 
-## Architecture comparison
+*Resident memory per process, from the session in the terminal capture. The thin dark sliver in the npx bar is the 2 MB `sh` wrapper.*
 
-```text
-Native Mastra tool
-─────────────────
-User → Agent → createTool.execute() → your API/SDK → result
-                 (same process)
+Four things to know about these numbers:
 
-MCP tool
-────────
-User → Agent → MCP client → stdio/HTTP → MCP server process → remote API → result
-                 (your process)          (another process)
-```
+- The proxy ran with placeholder credentials and no WordPress site behind it, so it listed 0 tools and logged one transport error. The code it loads is the same as in a configured run.
+- The parent moves between runs. Across the lab the `npm exec` process read 197 to 217 MB. Two sampler runs held the chain at 416 MB for a minute and 430 MB for 90 seconds. Timing matters too. The HTTP host showed 133 to 137 MB right after its call and 110 MB after 8 idle seconds, once V8 collected. Every row here is the 8 second reading.
+- Disk and boot: the npx cache for the package was 49 MB. `listTools` took 4647 ms through `npx` against 774 ms from the direct binary. Across the lab's runs that was 4.6 to 7.4 seconds against 0.61 to 0.77 seconds.
+- First call: native 3 ms, stdio 77 ms, HTTP 71 ms. Single cold calls on a shared machine, not a benchmark.
 
-Latency is usually fine either way for human chat. Idle cost and failure modes are not the same. MCP adds boot failures (`npx`, missing env, remote 401s) and a process you must monitor.
+The dependency list of the proxy explains the weight: express 5, pac-resolver, `@tootallnate/quickjs-emscripten`, two proxy agents and `@modelcontextprotocol/sdk` 1.x.
 
-## Feature-flag MCP (recommended)
+RAM is one bill. Context is the other. Every tool the agent has, native or MCP, goes to the model as a name, a description and a schema on each request. A 50-tool vendor pack is a permanent slice of every prompt. Mastra's `ToolSearchProcessor` answers that with two meta-tools, `search_tools` and `load_tool`, so the model pulls a tool only when it needs it. With `search.autoLoad` on, a found tool activates at once and the extra model turn goes away.
 
-Do not leave optional MCP servers hard-wired to "credentials present = always on." Keep credentials in `.env`, gate with an explicit flag:
+## Keep MCP behind a feature flag
+
+Do not tie optional MCP servers to "credentials present means always on". Keep credentials in `.env` and gate with an explicit flag:
 
 ```ts
 function envFlag(name: string, defaultEnabled = false): boolean {
@@ -194,15 +288,17 @@ function envFlag(name: string, defaultEnabled = false): boolean {
 
 const enableWordpressMcp = envFlag("ENABLE_WORDPRESS_MCP", false);
 const hasWpCreds = Boolean(
-  process.env.WP_API_URL &&
-    process.env.WP_API_USERNAME &&
-    process.env.WP_API_PASSWORD,
+  process.env.WP_API_URL && process.env.WP_API_USERNAME && process.env.WP_API_PASSWORD,
 );
 
-if (enableWordpressMcp && hasWpCreds) {
-  // MCPClient + listTools()
-} else {
-  // log and skip; credentials can stay for later
+export async function mcpTools() {
+  if (!enableWordpressMcp || !hasWpCreds) return {};
+  const client = new MCPClient({ servers: { wordpress } });
+  const { tools, errors } = await client.listToolsWithErrors();
+  if (errors && Object.keys(errors).length) {
+    console.error("MCP servers that failed", errors);
+  }
+  return tools;
 }
 ```
 
@@ -214,86 +310,113 @@ WP_API_USERNAME=...
 WP_API_PASSWORD=...
 ```
 
-Turn it on only when you need the tools, rebuild if you use a production bundle, restart the service. Same pattern works for any heavy MCP server.
+The agent then takes `tools: { discordNotify, ...(await mcpTools()) }`. Turn the flag on when you need the tools, restart the service, and rebuild first if you ship a production bundle. To roll back, set the flag to `false` and restart. The credentials stay in `.env` for later.
 
-## When to use Mastra tools vs MCP
+What each state looks like. The last three rows come from the lab.
 
-### Prefer Mastra tools when
+| State | What you see |
+|--|--|
+| Flag off | `systemctl status` shows one Node process, and `ps -o pid,ppid,rss,args --forest` lists no child under it. |
+| Flag on, server up | `ps -o pid,ppid,rss,args --forest` shows the server as a child of your host, or the `npm exec` chain when you start it through `npx`. |
+| Server dies | Not fatal. After a `SIGKILL` on the stdio server, the next call started a fresh server process and returned a normal result, with `errors` empty. |
+| Server broken at boot | `errors.wordpress` is set, the log line names the server, and the native tools keep working. |
+| `npx` cannot reach the registry | It contacts the registry even with the package in the npx cache. With the registry pointed at a black hole, `listToolsWithErrors()` gave up after two timeouts: 120 seconds with the default `timeout`, 16 seconds with `timeout: 8000` on that server. |
+| A connect times out | The parent leaks. After that failed connect the `npm exec` process outlived the host. Two were still running a minute after their hosts had exited, at 86 MB and 102 MB. `ps --forest` finds it, and systemd's default `KillMode=control-group` clears it when the unit stops. |
 
-- The capability is core to the product (search, notify, post, DB, TTS, images)
-- You need approval, dry-run, or strict logging
-- The tool runs on a schedule or workflow without a chat UI
-- You run on a small VPS and care about idle RAM
-- You only need 2–3 endpoints of a huge vendor API
+<Notice type="warning" title="List with errors, not blind">
+Call <code>listToolsWithErrors()</code> rather than spreading <code>listTools()</code> at module load, and keep <code>timeout</code> short on servers you start through <code>npx</code>. One missing binary or unreachable registry then costs a log line and a bounded wait, not your boot.
+</Notice>
 
-### Prefer MCP when
+## Native tool or MCP server: the decision flowchart
 
-- A vendor already ships a solid server and you need many tools rarely
-- You want the same server across Cursor and your Mastra app
-- Integration is optional and can stay behind a flag
-- You accept the process tax for faster time-to-tools
+![Decision flowchart with four questions in order, each yes leading to an MCP server or a native tool decision on the right](../../assets/images/26/07/mastra-tools-vs-mcp-decision-flow.webp)
 
-### Hybrid that works well
+*Ask the four questions in order. The first yes decides. No to all four means a core capability with many endpoints: start it behind a flag and promote the hot tools later.*
 
-| Layer | Choice |
-|-------|--------|
-| Daily path (search, files, social, internal APIs) | Native `createTool` |
-| Occasional CMS / third-party packs | MCP + `ENABLE_*=false` by default |
-| Hot subset of an MCP surface | Promote to a few native tools later |
+Daily paths stay native. Occasional CMS or third-party packs go in through MCP with `ENABLE_*=false` as the default, and you promote the hot subset of an MCP surface to a few native tools later. If you only create and update posts, a 40-line Mastra tool against the WP REST API beats a permanent WordPress MCP process.
 
-Example: if you only create and update posts, a 40-line Mastra tool against the WP REST API will beat a permanent WordPress MCP process every day of the week.
+### Lighter MCP if you keep it
 
-## Lighter MCP if you keep it
+1. Skip the long-lived `npx`. Install the package and point `command` at its entry file. In the lab that turned 413 MB into 215 MB and a 4647 ms tool listing into 774 ms.
+2. Pin versions. No `@latest` at boot.
+3. Connect on first use, not at import, unless every request needs those tools.
+4. Pass only what the server needs: `inheritDefaultEnv: false` with an explicit `env`, and an absolute `command` such as `process.execPath`.
+5. Cap the service in systemd with `MemoryHigh` and `MemoryMax`, so a runaway server cannot take the box.
+6. Watch the chain. `ps -o pid,ppid,rss,args --forest` shows the `npm exec` parent and the server under your host.
+7. If you want many integrations without a process per vendor, look at a self-hosted MCP gateway such as Executor.sh. The [Executor.sh vs Composio comparison](/executor-sh-vs-composio/) has the Docker setup.
 
-If MCP stays in the stack:
+## Where Mastra and the MCP SDK stand today
 
-1. Avoid long-lived `npx`. Install the package and point `command` at the real binary or `node path/to/proxy.js`
-2. Pin versions. Do not use `@latest` on every boot
-3. Do not load at import unless every request needs those tools (lazy client is harder if agents need a static tools map, but worth designing for)
-4. Cap service memory in systemd (`MemoryHigh` / `MemoryMax`) so a runaway server does not take the box
-5. Monitor children with `systemctl status` / `ps --forest` so you see the npx + MCP nodes
+![Bar chart of GitHub stars and forks for the Mastra repository and the MCP TypeScript SDK, with the latest release and date of each](../../assets/images/26/07/mastra-tools-vs-mcp-github.webp)
 
-## Decision cheat sheet
+*Stars, forks and the latest release of each project, read from the GitHub API on November 28, 2026.*
 
-| Question | Lean this way |
-|----------|----------------|
-| Will this run every hour unattended? | Mastra tool / plain function |
-| Is it a 50-tool vendor pack I touch monthly? | MCP (flagged) |
-| Need human approval before side effects? | Mastra tool |
-| RAM under 512 MB free? | Mastra tool first |
-| Building once for Cursor + Mastra + Claude? | MCP server |
+Both projects are active: `@mastra/core` 1.86.0 landed on November 25, 2026, and the TypeScript SDK v2.4.0 on October 23, 2026. The SDK split matters for your lockfile. v2 is `@modelcontextprotocol/server`, `@modelcontextprotocol/client` and `@modelcontextprotocol/core`, built for the `2026-07-28` revision. v1.x stays as `@modelcontextprotocol/sdk` on its own branch and receives bug and security fixes for at least six months after the v2 release of July 27, 2026.
 
-## FAQ
-
-<Accordion label="Do agents prefer MCP over native tools?" group="faq">
-No. The model only sees name, description, and schema. Quality of description and reliability of the tool matter more than transport. Native tools often win because you control error messages and args.
-</Accordion>
-
-<Accordion label="Is Composio the same as MCP?" group="faq">
-Not exactly. Composio (and similar routers) import tools via their SDK/API. They are also external tools, but usually not a local stdio Node process. Process-wise they are closer to an HTTP integration than to <code>npx mcp-wordpress-remote</code>.
-</Accordion>
-
-<Accordion label="Can I mix both on one agent?" group="faq">
-Yes. Spread native tools and MCP tools into the same <code>tools</code> object. Just keep the MCP side optional so a failed MCP boot does not take down the whole app.
-</Accordion>
-
-<Accordion label="Should every integration become an MCP server?" group="faq">
-No. MCP shines when you share a tool surface across hosts or ship a productized server. Inside one Mastra app, <code>createTool</code> is simpler, cheaper, and easier to secure.
-</Accordion>
+`@automattic/mcp-wordpress-remote` 0.5.5 still depends on `^1.31.0` of the v1 package. In the lab it connected to `@mastra/mcp` 2.11.0, and `getServerProtocolVersions()` reported `2025-11-25` for it, the revision a server gets through the fallback `initialize` handshake.
 
 ## Wrap-up
 
-Mastra tools are your in-process contract: fast, cheap, approval-friendly, workflow-ready. MCP tools are a standard way to rent someone else's tool surface. Powerful, but stdio servers (especially via `npx`) cost real RAM and ops attention.
+The rule I run now:
 
-Rule I use now:
+- Core agent abilities: native Mastra tools.
+- Optional vendor packs: MCP behind a feature flag, started from an installed binary.
+- Tools that other hosts need: native tools, exposed once through `MCPServer`.
+- An MCP server that becomes daily critical: promote the hot path to native tools.
 
-- Core agent abilities → native Mastra tools
-- Optional vendor packs → MCP behind a feature flag
-- If an MCP server becomes daily critical → promote the hot path to native tools
+That split keeps the agent surface rich without paying for a WordPress chain I am not using.
 
-That split kept the agent surface rich without paying ~200 MB forever for WordPress tools I was not actively using.
-
-Before this choice comes the framework itself: the [Mastra vs Eve comparison](/mastra-vs-eve-typescript-ai-agents/) puts the two TypeScript agent frameworks side by side.
+Before this choice comes the framework. The [Mastra vs Eve comparison](/mastra-vs-eve-typescript-ai-agents/) puts the two TypeScript agent frameworks side by side, and the [Eve tutorial](/vercel-eve-ai-agent/) shows a tool added on the other side.
 
 <Button text="Mastra agent tutorial" link="/build-ai-agent-mastra/" variant="solid" color="purple" size="md" icon="arrow-right" />
 <Button text="MCP introduction" link="/mcp-introduction-beginners/" variant="outline" color="blue" size="md" icon="arrow-right" />
+
+## FAQ
+
+<Accordion label="Does the model treat MCP tools differently from native tools?" group="faq">
+
+No. The model sees a name, a description and a schema for both. What differs is who writes them: with `createTool` you own the description and the error text, with MCP the server author does. In the lab the native call returned in 3 ms and the stdio call in 77 ms, a gap nobody notices in chat.
+
+</Accordion>
+
+<Accordion label="Which MCP setup uses the least memory?" group="faq">
+
+A lean server built on the official SDK with one tool held 74 MB in the lab. The WordPress proxy held 96 MB, and the `npm exec` parent that `npx` leaves behind held another 197 MB. Install the package and run its entry file to drop that parent: 413 MB became 215 MB.
+
+</Accordion>
+
+<Accordion label="Is Composio the same as MCP?" group="faq">
+
+Composio hands out hosted MCP URLs and an SDK, `@composio/mastra`, so the tools arrive over HTTP and the vendor runs the processes. The Mastra docs list it under registries and warn that the URLs are often tied to one user account. The [Composio MCP guide](/composio-mcp-guide/) covers the setup, and [Executor.sh](/executor-sh-vs-composio/) is the self-hosted gateway alternative.
+
+</Accordion>
+
+<Accordion label="Can I mix native and MCP tools on one agent?" group="faq">
+
+Yes. Spread both into the same `tools` object: `tools: { discordNotify, ...mcpTools }`. Load the MCP side behind the flag and read `errors` from `listToolsWithErrors()`, so a server that fails at boot leaves the native tools working.
+
+</Accordion>
+
+<Accordion label="How do I require approval for MCP tools?" group="faq">
+
+Set `requireToolApproval: true` on the server definition to approve every tool from it, or pass a function such as `({ toolName }) => toolName.startsWith("delete_")`. The same `tool-call-approval` flow as the native `requireApproval` handles the pause. Server annotations are untrusted hints, not a policy.
+
+</Accordion>
+
+<Accordion label="How do I stop one broken MCP server from taking the app down?" group="faq">
+
+Gate it with `ENABLE_*_MCP` and load its tools through `listToolsWithErrors()`, which returns `errors` and `errorDetails` per server instead of throwing. A missing binary or an unreachable registry then costs one log line and a bounded wait: 16 seconds with `timeout: 8000` in the lab, 120 with the default.
+
+</Accordion>
+
+<Accordion label="Why is npx slower than running the server binary?" group="faq">
+
+`npx` starts `npm exec`, which contacts the registry and resolves the package before it spawns the server, and then stays alive as the parent. In the lab the tool listing took 4647 ms through `npx` and 774 ms from `dist/proxy.js`, and the parent held 197 MB for the life of the host.
+
+</Accordion>
+
+<Accordion label="Is MCP the same as tool calling?" group="faq">
+
+No. Tool calling is how a model asks for a function: a name, a description and a schema sent on each request. MCP is a protocol for tools that live outside your process, in a stdio child or on an HTTP server, with discovery, auth and version negotiation on top. To the model an MCP tool arrives as an ordinary tool call, `wordpress_create_post`. So the choice between a native tool and an MCP server is about where the code runs and who maintains it, not how the model calls it.
+
+</Accordion>

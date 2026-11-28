@@ -306,18 +306,18 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 54 | [Add a Contact Form to Any Static Website](../src/content/posts/add-contact-form-static-websites.mdx) | 2024-01-10 | 2026-07-15 | updated | 2026-07-15 | n/a |
 | 55 | [How to Add a Custom Domain to Carrd (Step-by-Step Guide)](../src/content/posts/carrd-add-domain.mdx) | 2024-01-16 | 2026-07-15 | updated | 2026-07-15 | 2026-07-15 |
 | 56 | [Mastra vs Eve: Best TypeScript AI agent framework in 2026](../src/content/posts/mastra-vs-eve-typescript-ai-agents.mdx) | 2026-07-16 | 2026-11-28 | updated | 2026-11-28 | n/a |
-| 57 | [Meetily Review: Self-Hosted AI Meeting Assistant Guide](../src/content/posts/meetily-self-hosted-ai-meeting-assistant.mdx) | 2026-07-16 | 2026-07-16 | not updated | 2026-11-05 | n/a |
+| 57 | [Meetily Review: Self-Hosted AI Meeting Assistant Guide](../src/content/posts/meetily-self-hosted-ai-meeting-assistant.mdx) | 2026-07-16 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 58 | [Deploy Slash Link Shortener with Docker and Dockge](../src/content/posts/slash-docker-deploy.mdx) | 2024-01-17 | 2026-07-16 | updated | 2026-07-16 | n/a |
 | 59 | [Deploy Streamlit on a VPS and Proxy to Cloudflare Tunnels](../src/content/posts/streamlit-deploy-vps-cloudflare.mdx) | 2024-01-18 | 2026-07-16 | updated | 2026-07-16 | n/a |
-| 60 | [Kie.ai Review 2026: One Cheap API for Nano Banana, Veo & Suno](../src/content/posts/kie-ai-review.mdx) | 2026-07-17 | 2026-07-17 | not updated | not updated (file 2026-07-17) | n/a |
-| 61 | [LM Studio Bionic Review (2026): Local AI Agent Tested on M4 Mac Mini](../src/content/posts/lm-studio-bionic.mdx) | 2026-07-17 | 2026-07-17 | not updated | not updated (file 2026-10-19) | not updated (file 2026-11-15) |
+| 60 | [Kie.ai Review 2026: Pricing, API Limits and Alternatives](../src/content/posts/kie-ai-review.mdx) | 2026-07-17 | 2026-11-28 | updated | 2026-11-28 | n/a |
+| 61 | [LM Studio Bionic Review: Local AI Agent on Mac and Linux](../src/content/posts/lm-studio-bionic.mdx) | 2026-07-17 | 2026-11-28 | updated | 2026-11-28 | 2026-11-28 |
 | 62 | [PM2 Environment Variables: Setup, Update & Best Practices](../src/content/posts/pm2-env-vars.mdx) | 2024-01-20 | 2026-07-17 | updated | 2026-07-17 | n/a |
 | 63 | [PM2 Process Manager: Complete Guide to Managing Apps](../src/content/posts/pm2-manage-apps.mdx) | 2024-01-19 | 2026-07-17 | updated | 2026-07-17 | n/a |
 | 64 | [How to Choose Between Fork and Cluster Mode in PM2](../src/content/posts/pm2-fork-cluster.mdx) | 2024-01-21 | 2026-07-18 | updated | 2026-07-18 | n/a |
 | 65 | [Streamlit vs Taipy 2026: Best Python Web App Framework?](../src/content/posts/streamlit-vs-taipy.mdx) | 2024-01-22 | 2026-07-18 | updated | 2026-07-18 | n/a |
 | 66 | [Extract Text From PDF on Linux Command Line (pdftotext)](../src/content/posts/pdf-extract-text-linux-cmd.mdx) | 2024-01-23 | 2026-07-19 | updated | 2026-07-19 | n/a |
 | 67 | [How to Merge PDF Files on Linux Command Line (pdfunite)](../src/content/posts/pdf-merge-linux-cmd.mdx) | 2024-01-23 | 2026-07-19 | updated | 2026-07-19 | n/a |
-| 68 | [Openship Review: Self-Hosted PaaS vs Coolify and Dokploy](../src/content/posts/openship-self-hosted-paas.mdx) | 2026-07-20 | 2026-07-20 | not updated | not updated (file 2026-10-19) | n/a |
+| 68 | [Openship vs Coolify vs Dokploy: Self-Hosted PaaS Compared](../src/content/posts/openship-self-hosted-paas.mdx) | 2026-07-20 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 69 | [How to Install Outline Wiki on Docker: Complete Guide](../src/content/posts/outline-install.mdx) | 2024-02-06 | 2026-07-20 | updated | 2026-07-20 | n/a |
 | 70 | [Best PHP Cloud Hosting Providers](../src/content/posts/php-cloud-hosting.mdx) | 2024-02-01 | 2026-07-20 | updated | 2026-07-20 | n/a |
 | 71 | [Bun Package Manager: Complete Guide vs NPM, Yarn & PNPM](../src/content/posts/bun-package-manager.mdx) | 2024-02-07 | 2026-07-21 | updated | 2026-07-21 | n/a |
@@ -338,17 +338,17 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 86 | [How to Use Groq's FREE API in Your Streamlit App](../src/content/posts/groq-api-mistral-streamlit.mdx) | 2024-03-01 | 2026-07-25 | updated | 2026-07-25 | n/a |
 | 87 | [CloudPanel Remote Backups to OneDrive & Google Drive](../src/content/posts/cloudpanel-remote-backups.mdx) | 2024-03-14 | 2026-07-26 | updated | 2026-07-26 | n/a |
 | 88 | [Perplexity AI Review 2026: Features, Pricing & Promo Code](../src/content/posts/perplexity.mdx) | 2024-03-05 | 2026-07-26 | updated | 2026-07-26 | n/a |
-| 89 | [Buzz by Block: Self-Host Your AI Workspace with Docker](../src/content/posts/buzz-block-docker-setup.mdx) | 2026-07-27 | 2026-07-27 | not updated | not updated (file 2026-10-19) | n/a |
+| 89 | [Self-host Buzz by Block with Docker Compose: setup guide](../src/content/posts/buzz-block-docker-setup.mdx) | 2026-07-27 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 90 | [How to Migrate Astro to Bun on CloudFlare Pages (2026 Guide)](../src/content/posts/migrate-astro-bun.mdx) | 2024-03-19 | 2026-07-27 | updated | 2026-07-27 | n/a |
 | 91 | [How To Add Multiple Pages to NiceGUI (2026 Guide)](../src/content/posts/nicegui-pages.mdx) | 2024-03-18 | 2026-07-27 | updated | 2026-07-27 | n/a |
 | 92 | [Add a New Drive to Ubuntu LVM and Mount It Permanently](../src/content/posts/add-new-drive-lvm.mdx) | 2024-03-21 | 2026-07-28 | updated | 2026-07-28 | n/a |
 | 93 | [How to Run Any Python App in Docker with Docker Compose](../src/content/posts/docker-run-python.mdx) | 2024-03-25 | 2026-07-28 | updated | 2026-07-28 | n/a |
 | 94 | [Deploy PGvector & PGadmin on Docker and Ditch Pinecone](../src/content/posts/deploy-pgvector-pgadmin-docker.mdx) | 2024-06-12 | 2026-07-29 | updated | 2026-07-29 | n/a |
 | 95 | [How to Install Python on Mac, Upgrade It & Use VENV (2026)](../src/content/posts/install-upgrade-python-mac.mdx) | 2024-03-26 | 2026-07-29 | updated | 2026-07-29 | n/a |
-| 96 | [Add Voice Cloning TTS to Mastra with Fish Audio](../src/content/posts/mastra-fish-audio-tts.mdx) | 2026-07-29 | 2026-07-29 | not updated | not updated (file 2026-10-19) | n/a |
+| 96 | [Mastra Fish Audio TTS: add your cloned voice to an agent](../src/content/posts/mastra-fish-audio-tts.mdx) | 2026-07-29 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 97 | [60+ Docker Commands Every Developer Must Know](../src/content/posts/docker-commands.mdx) | 2024-07-10 | 2026-07-30 | updated | 2026-07-30 | n/a |
 | 98 | [100+ Git Commands Every Developer MUST Know (2026 Guide)](../src/content/posts/git-commands.mdx) | 2024-07-10 | 2026-07-30 | updated | 2026-07-30 | n/a |
-| 99 | [Mastra Tools vs MCP: Which Should Your Agent Use?](../src/content/posts/mastra-tools-vs-mcp.mdx) | 2026-07-30 | 2026-07-30 | not updated | not updated (file 2026-10-19) | n/a |
+| 99 | [Mastra MCP vs Native Tools: Which Should Your Agent Use?](../src/content/posts/mastra-tools-vs-mcp.mdx) | 2026-07-30 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 100 | [100+ Essential Linux Commands You MUST Know (2026 Guide)](../src/content/posts/linux-commands.mdx) | 2024-07-10 | 2026-07-31 | updated | 2026-07-31 | n/a |
 | 101 | [How to Secure an SSH Server in Linux: Hardening Guide](../src/content/posts/secure-ssh-server-linux.mdx) | 2024-07-12 | 2026-07-31 | updated | 2026-07-31 | n/a |
 | 102 | [60+ Best AI GitHub Repos in 2026 (Actively Maintained Only)](../src/content/posts/top-ai-github-repos.mdx) | 2026-07-31 | 2026-07-31 | not updated | not updated (file 2026-10-19) | not updated (file 2026-11-15) |
