@@ -53,6 +53,16 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
+      langAlias: {
+        env: "dotenv",
+        caddy: "nginx",
+        caddyfile: "nginx",
+        tmux: "shellscript",
+        cron: "shellscript",
+        fstab: "ini",
+        gitignore: "ini",
+        tcsh: "shellscript",
+      },
       transformers: [trimTokenStyles(), codeBlockHeader()],
     },
   },

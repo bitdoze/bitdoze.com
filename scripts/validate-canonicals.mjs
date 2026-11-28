@@ -34,11 +34,17 @@ for await (const file of walk(POSTS_DIR)) {
   if (!m) continue;
   checked++;
 
-  const urlPath = new URL(m[1]).pathname.replace(/\/+$/, "");
+  const parsed = new URL(m[1]);
+  if (!parsed.pathname.endsWith("/")) {
+    console.error(`${path.basename(file.pathname)}: canonical ${m[1]} is missing trailing slash`);
+    failed++;
+    continue;
+  }
+  const urlPath = parsed.pathname.replace(/\/+$/, "");
   const rel = file.pathname.split("src/content/posts/")[1].replace(/\.mdx?$/, "");
   const isEs = rel.startsWith("es/");
-  const slug = isEs ? `es/${rel.slice(3)}` : rel;
-
+  const isDe = rel.startsWith("de/");
+  const slug = isEs ? `es/${rel.slice(3)}` : isDe ? `de/${rel.slice(3)}` : rel;
   if (urlPath === `/${slug}`) continue; // canonical == own URL, fine
   if (redirectTargets.has(urlPath)) continue; // intentional move with a 301
 

@@ -14,7 +14,8 @@ export interface CourseLesson {
   /** URL segment. Optional — falls back to a slugified title. */
   slug?: string;
   title: string;
-  /** Any YouTube watch/share URL — the video ID is extracted from it. */
+  /** Optional concise SEO title (<= 60 chars) overriding `<title>` without changing H1. */
+  metaTitle?: string;
   video: string;
   description?: string;
   /** e.g. "12:34" — shown in the chapter list when present. */

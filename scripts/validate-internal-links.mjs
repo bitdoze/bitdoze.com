@@ -27,7 +27,7 @@ for (const line of (await readFile(path.join(root, "public/_redirects"), "utf8")
 
 const SKIP = /^\/pagefind\//;
 const HREF_RE = /<a\b[^>]*?\bhref\s*=\s*["'](\/[^"']*)["']/gi;
-
+const IMG_SRC_RE = /<img\b[^>]*?\bsrc\s*=\s*["']([^"']*)["']/gi;
 const isFile = (p) => existsSync(p) && statSync(p).isFile();
 const isDirWithIndex = (p) =>
   existsSync(p) && statSync(p).isDirectory() && isFile(path.join(p, "index.html"));
@@ -71,6 +71,26 @@ async function walk(dir) {
       if (!target || target === "/" || SKIP.test(target)) continue;
       const problem = checkTarget(target);
       if (problem) problems.push(`${page} -> ${match[1]} (${problem})`);
+    }
+    for (const match of html.matchAll(IMG_SRC_RE)) {
+      const src = match[1].trim();
+      if (
+        !src ||
+        src.startsWith("http://") ||
+        src.startsWith("https://") ||
+        src.startsWith("//") ||
+        src.startsWith("data:")
+      ) {
+        continue;
+      }
+      if (!src.startsWith("/")) {
+        problems.push(`${page} -> <img src="${src.slice(0, 60)}"> (unresolved/non-root img src)`);
+        continue;
+      }
+      const disk = path.join(dist, decodeURIComponent(src.split("?")[0]));
+      if (!isFile(disk)) {
+        problems.push(`${page} -> <img src="${src}"> (missing image file in dist)`);
+      }
     }
   }
 }

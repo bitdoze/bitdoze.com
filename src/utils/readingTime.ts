@@ -20,6 +20,7 @@ export function getReadingTime(text: string) {
   return {
     minutes,
     seconds: 0,
+    words,
     text: `${minutes} min`,
   };
 }

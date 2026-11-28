@@ -198,12 +198,14 @@ export const translations = {
     emptyTags: "No tags found.",
 
     categoriesIndexTitle: "Categories - {site}",
-    categoriesIndexDesc: "Browse all categories of posts on our blog",
+    categoriesIndexDesc:
+      "Browse Bitdoze technical guides by category: self-hosting, Docker, AI agents, Linux, web development, hosting, and hardware.",
     categoriesIndexSub: "Browse posts by category",
     emptyCategories: "No categories found.",
 
     authorsIndexTitle: "Authors - {site}",
-    authorsIndexDesc: "Meet our authors and browse their posts",
+    authorsIndexDesc:
+      "Meet the Bitdoze technical writers behind our tested DevOps, self-hosting, Docker, Linux, and AI coding guides.",
     authorsIndexSub: "Meet our content creators and browse their posts",
     emptyAuthors: "No authors found.",
 
@@ -211,7 +213,8 @@ export const translations = {
     countPostMany: "posts",
 
     seriesIndexTitle: "Article Series - {site}",
-    seriesIndexDesc: "Browse our collection of article series on various topics",
+    seriesIndexDesc:
+      "Follow multi-part Bitdoze guide series covering Docker, Dokploy, Fish Shell, Carrd, FastHTML, and self-hosted stacks step by step.",
     seriesIndexHeading: "Article Series",
     seriesIndexSub: "Browse our collection of multi-part article series on various topics",
     emptySeries: "No series available yet. Check back soon!",

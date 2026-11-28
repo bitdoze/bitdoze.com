@@ -11,6 +11,18 @@ type VideoEntry = {
   thumbnail: string;
   playerUrl: string;
   publicationDate?: string;
+  durationSeconds?: number;
+};
+
+const isoDurationToSeconds = (iso: string | undefined): number | undefined => {
+  if (!iso) return undefined;
+  const match = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+  if (!match) return undefined;
+  const hours = Number(match[1] || 0);
+  const minutes = Number(match[2] || 0);
+  const seconds = Number(match[3] || 0);
+  const total = hours * 3600 + minutes * 60 + seconds;
+  return total > 0 ? total : undefined;
 };
 
 const isDefined = <T>(value: T | null): value is T => value !== null;
@@ -51,9 +63,11 @@ const extractVideosFromBody = (
       const playerUrl = `https://www.youtube.com/embed/${videoId}`;
       const thumbnail = buildAbsoluteUrl(getYoutubeThumbnailSync(rawUrl), site);
       const description = fallbackDescription || label;
-      // Match the on-page VideoObject: the real YouTube upload date from
-      // youtube-meta.json wins; the post date is only a fallback.
-      const uploadDate = getYoutubeMeta(videoId).uploadDate ?? publicationDate;
+      // Match the on-page VideoObject: the real YouTube upload date and duration
+      // from youtube-meta.json win; the post date is only a fallback.
+      const meta = getYoutubeMeta(videoId);
+      const uploadDate = meta.uploadDate ?? publicationDate;
+      const durationSeconds = isoDurationToSeconds(meta.duration);
 
       return {
         title: label,
@@ -61,6 +75,7 @@ const extractVideosFromBody = (
         thumbnail,
         playerUrl,
         publicationDate: uploadDate ? new Date(uploadDate).toISOString() : undefined,
+        durationSeconds,
       };
     })
     .filter(isDefined);
@@ -96,13 +111,16 @@ export async function GET(context: APIContext) {
       .map((lesson) => {
         const videoId = lessonVideoId(lesson);
         if (!videoId) return null;
-        const uploadDate = lesson.date ?? getYoutubeMeta(videoId).uploadDate;
+        const meta = getYoutubeMeta(videoId);
+        const uploadDate = lesson.date ?? meta.uploadDate;
+        const durationSeconds = isoDurationToSeconds(meta.duration);
         const video: VideoEntry = {
           title: lesson.title,
           description: lesson.description || course.description,
           thumbnail: buildAbsoluteUrl(getYoutubeThumbnailSync(lesson.video), site),
           playerUrl: `https://www.youtube.com/embed/${videoId}`,
           publicationDate: uploadDate ? new Date(uploadDate).toISOString() : undefined,
+          durationSeconds,
         };
         return {
           loc: buildAbsoluteUrl(lessonHref(course, lesson), site),
@@ -118,15 +136,21 @@ ${[...urlEntries, ...courseEntries]
   .map(({ loc, videos }) => {
     const videoXml = videos
       .map((video) => {
-        const publicationDate = video.publicationDate
-          ? `<video:publication_date>${escapeXml(video.publicationDate)}</video:publication_date>`
-          : "";
+        const extraTags = [
+          video.durationSeconds !== undefined
+            ? `      <video:duration>${video.durationSeconds}</video:duration>`
+            : "",
+          video.publicationDate
+            ? `      <video:publication_date>${escapeXml(video.publicationDate)}</video:publication_date>`
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
         return `    <video:video>
       <video:thumbnail_loc>${escapeXml(video.thumbnail)}</video:thumbnail_loc>
       <video:title>${escapeXml(video.title)}</video:title>
       <video:description>${escapeXml(video.description)}</video:description>
-      <video:player_loc allow_embed="yes">${escapeXml(video.playerUrl)}</video:player_loc>
-${publicationDate ? `      ${publicationDate}` : ""}
+      <video:player_loc allow_embed="yes">${escapeXml(video.playerUrl)}</video:player_loc>${extraTags ? `\n${extraTags}` : ""}
     </video:video>`;
       })
       .join("\n");

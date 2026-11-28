@@ -99,7 +99,7 @@ export async function getTaxonomyPagePaths(field: TaxonomyField, locale: Support
  * x-default → EN. Empty when only one locale has the archive.
  */
 export async function taxonomyIndexHreflangs(
-  locale: SupportedLocale,
+  _locale: SupportedLocale,
   field: TaxonomyField,
   slug: string,
   site: string | URL | undefined
