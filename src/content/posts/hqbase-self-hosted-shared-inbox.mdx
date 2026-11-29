@@ -1,12 +1,13 @@
 ---
 date: 2026-08-13
+lastmod: 2026-11-29T00:00:00Z
 title: "Self-Hosted Shared Inbox for $5/Month: HQBase Review"
 meta_title: "Self-Hosted Shared Inbox on Cloudflare: HQBase Review"
-description: "HQBase review: a self-hosted shared inbox that runs on Cloudflare for ~$5/month. No VPS, no mail server. Setup, cost math, MCP, and Agentic Inbox comparison."
+description: "HQBase review: a self-hosted shared inbox on Cloudflare Workers for $5 a month. Setup steps, cost math, mailbox roles, MCP, agent mailboxes and caveats."
 image: "../../assets/images/26/08/hqbase-self-hosted-shared-inbox-cover.webp"
 categories: ["self-hosting"]
 authors: ["Dragos"]
-tags: ["Cloudflare", "shared inbox", "MCP"]
+tags: ["cloudflare-workers", "shared-inbox", "mcp"]
 canonical: "https://www.bitdoze.com/hqbase-self-hosted-shared-inbox/"
 ---
 
@@ -15,345 +16,391 @@ import Notice from "@components/widgets/Notice.astro";
 import ListCheck from "@components/widgets/ListCheck.astro";
 import Accordion from "@components/widgets/Accordion.astro";
 
-*Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
+HQBase is a self-hosted shared inbox that runs inside your own Cloudflare account for the $5 monthly Workers Paid minimum, with no VPS and no mail server to run. Mail, the search index and the Cloudflare credentials stay in that account. The latest Stable release is 1.4.0 (2026-09-06) and the Nightly channel is at 1.4.5 (2026-10-12).
 
-HQBase is a free, open-source, self-hosted shared email workspace that deploys entirely into your own Cloudflare account. No VPS. No mail server. No per-seat pricing. It gives your team shared mailboxes like `support@yourdomain.com` and `sales@yourdomain.com`, with per-mailbox access control, MCP integration for AI tools, and a PWA with push notifications. All of it runs on Cloudflare's serverless platform for roughly $5/month. This article covers what HQBase is, how the Cloudflare architecture works, real cost math compared to Google Workspace and alternatives, step-by-step setup, and the honest caveats you should know before relying on it.
+This review covers how the stack fits together, the cost math against Cloudflare's price list of 2026-11-29, the setup path and the access model. It also covers the MCP connection and the parts that can bite. The screenshots come from a local run of the repository's main branch (the 1.4.5 Nightly candidate) with its own demo data.
 
-## What is HQBase? A self-hosted shared inbox on Cloudflare
+## What is HQBase, the self-hosted shared inbox on Cloudflare?
 
-HQBase is an AGPL-3.0 licensed, TypeScript-based shared inbox that runs in **your** Cloudflare account, not a SaaS operated by someone else. It gives you:
+HQBase is an AGPL-3.0 web app that a team installs into its own Cloudflare account. With it, the team reads and answers shared mailboxes such as `support@example.com` and `billing@example.com`. hqbase.io hosts the product page and the docs, and your Worker hosts the workspace. Nothing routes customer mail through an HQBase-operated service.
 
-- **Shared mailboxes**: `support@`, `sales@`, `hello@` across multiple domains
-- **Per-mailbox team access control**: Read, Agent, Manager roles per mailbox
-- **Drafts, audit history, and trash auto-deletion** (30 days)
-- **PWA with self-hosted push notifications** (VAPID/Web Push)
-- **OAuth-protected MCP server** so AI tools can search, draft, and send mail
-- **Multiple domain support** in a single workspace
+The repository went public on 2026-08-08 and has published 18 releases since. What you get in the box:
 
-The main difference: mail, data, and Cloudflare credentials never leave your account. There's no HQBase-operated middleman. The OAuth relay at `auth.hqbase.io` only returns a short-lived authorization code to your Worker. It never sees your access tokens or email content.
+- Shared mailboxes with a per-mailbox access level for every person
+- Several email domains in one workspace, each with its own policy for unknown addresses
+- A composer with private autosaved drafts, inline images and shared signatures
+- Shared labels, personal contacts, global search and live refresh in open tabs
+- An OAuth-protected MCP server, a REST Mail API and three Agent Skills
+- Machine identities (mailbox agents and provisioning keys) with their own credentials
+- Signed updates, a checkpoint backup, a restore command and a read-only doctor
 
-As of August 2026, HQBase is at v1.0.1, about five days old. That's young, but the project ships with signed releases (Ed25519 + SHA-256 verification), e2e tests with Playwright, architecture tests, and a proper rollback story. For a brand-new project, that's more process than most. If you've been [configuring Postfix to send email via an external SMTP relay](https://www.bitdoze.com/postfix-external-smtp/) for your self-hosted tools, HQBase offers a simpler path: no mail server at all.
+It ships no LLM of its own. The AI part is whatever you connect: an MCP client acting for a signed-in person, or a mailbox agent with its own credential. If your self-hosted tools still need a [Postfix relay to send mail](/postfix-external-smtp/), this is the opposite design, with no mail server anywhere.
 
-For teams exploring [self-hosted alternatives](https://www.bitdoze.com/self-hosted-airtable-alternatives/) to SaaS tools, HQBase fits the same philosophy: own your data, run it yourself, but with far fewer moving parts than traditional self-hosted email.
+![The HQBase inbox: a left rail with Mail, Contacts and Settings, folders with unread counts, label chips on each conversation and the update banner](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-inbox.webp)
 
-## How HQBase works: Cloudflare Workers, D1, R2 and Queues
+_The inbox of a local 1.4.5 workspace seeded with the repository's demo data: folders, label chips, unread counts and the update banner._
 
-HQBase decomposes into Cloudflare services you probably already know:
+## How does HQBase run a shared inbox on Cloudflare?
+
+Six Cloudflare services do the work and one Durable Object keeps tabs and agents in sync. A Worker serves the app and the APIs and receives inbound mail. D1 holds the index and the permissions, and R2 holds the raw messages. Queues run background jobs, Email Routing delivers inbound mail, and Email Sending signs and sends the replies.
 
 | Cloudflare service | Role in HQBase |
 |---|---|
-| **Workers** | Serves the web app, APIs, receives inbound email, performs approved actions |
-| **D1** | Stores people, mailbox access, searchable email index, drafts, app state |
-| **R2** | Stores original email files and attachments |
-| **Queues** | Background and maintenance jobs; failed jobs go to a dead-letter queue |
-| **Email Routing** | Inbound delivery (catch-all rule forwards to the Worker) |
-| **Email Sending** | Outbound send from shared mailboxes |
+| Worker | Serves the web app and APIs, receives email, performs approved actions |
+| D1 | Stores people, machine agents, mailbox access, the searchable email projection, drafts, signatures and app state |
+| R2 | Stores original email files, attachments and private inline images |
+| Queues | Runs background and maintenance jobs; failed jobs move to a dead-letter queue |
+| Durable Object `MAIL_EVENTS` | Pushes live events over an authenticated WebSocket to open tabs and connected agents |
+| Email Routing | Delivers incoming email to the Worker through a catch-all rule |
+| Email Sending | Sends email from the shared mailboxes |
 
-When deployed, HQBase creates these resources in your account: a Worker named `hqbase`, a D1 database `hqbase`, an R2 bucket `hqbase-mail`, a Queue `hqbase-jobs`, a dead-letter queue `hqbase-jobs-dlq`, and a nightly cron trigger (`17 3 * * *`) for cleanup. It also generates a `BETTER_AUTH_SECRET` and VAPID keypair for push notifications.
+The installer names the resources after the deployment name you choose: Worker `hqbase-<name>`, D1 database `hqbase-<name>`, R2 bucket `hqbase-<name>-mail`, Queue `hqbase-<name>-jobs` and its dead-letter queue `hqbase-<name>-jobs-dlq`. A cron trigger at `17 3 * * *` processes deletion rules, Trash cleanup, expired sessions, retries and unused R2 objects. The first Workers Build creates three secrets: `BETTER_AUTH_SECRET` for sessions and a VAPID key pair for push notifications.
 
-There's no separate mail server, no IMAP, no Postfix, no Docker containers. Cloudflare handles email delivery and receipt at the edge. If you've [deployed apps on Cloudflare Workers with a D1 database](https://www.bitdoze.com/sink-install/) before, the deployment pattern is the same, just with more bindings. The same applies if you're familiar with [running apps on Cloudflare](https://www.bitdoze.com/migrate-astro-bun/) from other projects.
+Everything the installer creates lands in a record at `.hqbase/deployments/<name>/manifest.json`. Every later operator command reads that record, so removal deletes only what HQBase created and never touches a reused bucket.
 
-![HQBase architecture diagram showing User, Cloudflare DNS, Email Routing, Worker, D1, R2, Queues, and Email Sending](../../assets/images/26/08/hqbase-architecture.webp)
+![HQBase architecture diagram showing inbound mail through Cloudflare DNS and Email Routing, the Worker at the center, D1, R2 and Queues below, Email Sending for outbound mail, and users and AI tools connecting over HTTPS and MCP](../../assets/images/26/08/hqbase-architecture.webp)
+
+_The HQBase architecture on Cloudflare. Resource names shown are the repository defaults; the installer appends the deployment name._
 
 <Notice type="info" title="No VPS required">
-HQBase runs entirely on Cloudflare's serverless platform. There's no server to patch, no Docker containers to manage, and no IMAP/SMTP daemons to babysit.
+HQBase runs entirely on Cloudflare's serverless platform. There is no server to patch, no Docker container to manage and no IMAP or SMTP daemon to babysit. You monitor bindings and settings, not CPU and disk.
 </Notice>
 
-## HQBase pricing: the real cost of a Cloudflare shared inbox
+If you have deployed [EmDash on Workers with D1 and R2](/deploy-emdash-cloudflare-workers/), the bindings are the same kind, with two more attached: a Queue and a Durable Object.
 
-This is where HQBase gets interesting. The software itself is free (AGPL-3.0). Your only cost is the Cloudflare infrastructure it runs on.
+### How mail moves through the stack
 
-### Cloudflare cost breakdown
+HQBase gives an exact mailbox address priority, then applies the domain's policy for unknown addresses. When someone writes to `support@example.com`, Email Routing hands the message to the Worker, which stores the original file and its attachments in R2 and a searchable projection in D1. A reply goes the other way. The Worker checks that the sender may use that mailbox, Email Sending delivers the message, and HQBase adds it to Sent.
 
-| Cloudflare service | Free tier | Paid / overage |
+![Setup flow diagram with four boxes left to right, DNS zone, Email Routing catch-all rule, Worker and Inbox, three dashed arrows from the Worker down to an R2 bucket, a D1 database and Queues, and a reply path box underneath](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-setup-flow.webp)
+
+_The path HQBase configures during setup. Sources: hqbase.io/docs and Cloudflare's Email Service docs, opened 2026-11-29._
+
+## What does HQBase cost on Cloudflare Workers?
+
+The bill is the $5 Workers Paid minimum until something exceeds its included monthly amount. For a small team the first thing that moves it is outbound email. Workers Paid includes 3,000 sent emails a month per account, then charges $0.35 per 1,000.
+
+| Service | Included each month on Workers Paid | Overage |
 |---|---|---|
-| **Workers Paid** (required) | — | **$5/mo** minimum per account; 10M requests/mo included, +$0.30/M after |
-| **Email Routing** (inbound) | **Free, unlimited** | — |
-| **Email Sending** (outbound, beta) | **3,000 emails/mo** included | $0.35 per 1,000 after that |
-| **D1** (database) | 5M rows-read/day, 100K rows-written/day, 5 GB storage | +$0.001/M reads, +$1.00/M writes, +$0.75/GB-mo |
-| **R2** (attachments) | 10 GB storage, 1M Class A ops/mo | $0.015/GB-month, egress free |
-| **Queues** | 1M ops/mo included (Paid plan) | +$0.40/M ops |
+| Workers Paid | $5 minimum, 10 million requests, 30 million CPU-ms | $0.30 per million requests, $0.02 per million CPU-ms; static asset requests are free |
+| Email Routing | Unlimited inbound | None |
+| Email Sending | 3,000 emails per account | $0.35 per 1,000 emails |
+| D1 | 25 billion rows read, 50 million rows written, 5 GB | $0.001 per million reads, $1.00 per million writes, $0.75 per GB-month |
+| R2 Standard | 10 GB-month, 1 million Class A and 10 million Class B operations | $0.015 per GB-month, $4.50 per million Class A, $0.36 per million Class B; egress free |
+| Queues | 1 million operations, first 10,000 queues | $0.40 per million operations (about 3 per delivered message) |
+| Durable Objects | 1 million requests, 400,000 GB-s, 25 billion rows read, 50 million rows written, 5 GB | $0.15 per million requests, $12.50 per million GB-s |
 
-A domain costs roughly $10 to $15/year on top of that, but you probably already have one.
+_Prices from developers.cloudflare.com on 2026-11-29._
 
-### Realistic scenario
+![Bar chart titled HQBase monthly bill by outbound email volume with four bars: $5.00 at 3,000 sent emails, $7.45 at 10,000, $14.45 at 30,000 and $38.95 at 100,000](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-cost-chart.webp)
 
-Three mailboxes (`support@`, `sales@`, `hello@`), five team members, 500 inbound + 200 outbound emails/month, under 10 GB of attachments in R2:
+_Monthly HQBase bill by outbound volume, computed from Cloudflare's Workers Paid and Email Sending list prices fetched on 2026-11-29._
 
-- Workers Paid: **$5/mo** (base)
-- Email Routing: **$0** (free, unlimited inbound)
-- Email Sending: **$0** (under 3,000/mo free tier)
-- D1: **$0** (well within free tier)
-- R2: **$0** (under 10 GB free tier)
-- Queues: **$0** (under 1M ops)
+### A small team's bill
 
-**Total: ~$5/month. Flat. For unlimited seats and unlimited mailboxes.**
+Three mailboxes, five people, 500 inbound and 200 outbound emails a month and under 10 GB of attachments come to $5 a month, flat. Nothing in the table counts people or mailboxes, so ten more teammates change nothing.
 
-### How that compares
+Three things move the number:
 
-| Solution | Monthly cost (3 users, 3 mailboxes) | VPS/server needed? | MCP/AI integration? |
+- Outbound email past 3,000 a month (the chart above)
+- Stored attachments past 10 GB, at $0.015 per GB-month
+- Worker requests past 10 million, which a team of this size will not reach, since static asset requests are free
+
+One rule matters more than the price. Cloudflare's Email Service FAQ states that the service supports transactional email only. Support replies, order confirmations and alerts qualify. A newsletter does not belong in this pipeline.
+
+### How that compares with hosted shared inboxes
+
+| Solution | Monthly cost for 3 people | Verdict | Trade-off |
 |---|---|---|---|
-| **HQBase** | ~$5/mo flat | No | Built-in, scoped OAuth |
-| **Google Workspace** | ~$21/mo ($7/user × 3, annual billing) | No | None native |
-| **Zoho Mail** | ~$3 to $12/mo ($1 to $4/user × 3) | No | None native |
-| **Front** | ~$57/mo ($19/seat × 3) | No | Limited integrations |
-| **FreeScout** | ~$5/mo VPS + maintenance | Yes | None (add-ons only) |
+| HQBase | $5 (Workers Paid) | Flat bill, unlimited people and mailboxes, mail stays in your account | Young project, Cloudflare-only, Email Sending still a beta |
+| Front Starter | $75 (3 seats at $25) | Mature shared inbox with rules, assignments and analytics | Per-seat price, another SaaS holding the mail |
+| Zoho Mail Lite | $3 (3 users at $1) | Cheapest hosted mail with your domain | Yearly billing only; a mail host, not a team inbox workflow |
+| Google Workspace Business Starter | EUR 20.40 (3 users at EUR 6.80, annual plan) | Full office suite with Gmail behind it | Per-user price, EUR list price shown in the EU |
+| FreeScout | Software free; the VPS and mail relay cost extra | Proven open-source help desk on your own server | PHP, a database and an IMAP/SMTP relay to patch and monitor |
 
-HQBase's cost advantage is clearest against per-seat SaaS tools. Google Workspace charges per user: scale to 10 people and you're at $70/mo on annual billing. HQBase stays at $5. FreeScout is also cheap, but you're running a VPS, PHP, a database, and a mail relay. More moving parts. If you want that VPS path, an [affordable Hetzner VPS](https://go.bitdoze.com/hetzner) is a solid choice, but you'll be doing more ops work.
+_Prices from front.com, zoho.com, workspace.google.com and freescout.net on 2026-11-29._
 
-_VPS prices jumped across the board in 2026 — if you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
-
-<Notice type="warning" title="Cloudflare Email Sending is still in beta">
-Email Sending is in public beta as of August 2026. Pricing and limits may change. Monitor deliverability over the first few weeks and keep an eye on Cloudflare announcements.
+<Notice type="warning" title="Email Sending is still a beta">
+Cloudflare's Email Service overview still labels Email Sending a beta. New accounts start on a conservative daily sending quota that grows with reputation, and Cloudflare publishes no number for it. Watch deliverability during the first weeks before you move a busy mailbox over.
 </Notice>
 
-## How to set up HQBase step by step
+The per-seat tools win on features and polish. HQBase wins on the shape of the bill and on who holds the data, and it asks for Cloudflare in return. VPS prices moved a lot in 2026, so if the FreeScout path tempts you, read [what changed and when a mini PC wins](/vps-price-increases/) first.
 
-### Prerequisites
+## How do you set up HQBase?
+
+Six prerequisites, one install command and a four-step wizard. The wizard connects your email domain, creates the owner account and creates the first shared mailboxes, and it never asks for a pasted API token.
 
 <ListCheck>
 <ul>
-<li>Cloudflare account with a domain using Cloudflare DNS (nameservers pointed to Cloudflare)</li>
-<li>Cloudflare Workers Paid plan ($5/mo, activate in your Cloudflare dashboard)</li>
-<li>R2 subscription activated (even though it has a free tier, you must complete the R2 checkout in the dashboard)</li>
-<li>Node.js 20+ and pnpm 11+ installed locally</li>
-<li>Wrangler CLI authenticated (<code>wrangler login</code>)</li>
-<li>An email address <strong>not on any domain connected to the workspace</strong> for the owner/recovery account</li>
+<li>A domain that is active in the Cloudflare account where HQBase will run and uses Cloudflare DNS</li>
+<li>Workers Paid enabled for that account ($5 a month, separate from any Free, Pro or Business plan on the domain)</li>
+<li>The R2 subscription activated in the dashboard (Storage &amp; databases, R2, Overview, then the checkout)</li>
+<li>pnpm 11 (the repository pins <code>pnpm@11.7.0</code>) and a current Node.js</li>
+<li>Wrangler signed in to that account (<code>wrangler login</code>) for the terminal install</li>
+<li>A login address on a domain you will <strong>not</strong> connect to the workspace</li>
 </ul>
 </ListCheck>
 
 <Notice type="error" title="Owner email must be on a different domain">
-The owner's login email must NOT be on a domain you plan to connect to HQBase. If HQBase goes down, you need recovery access via an external email. Use a Gmail, Outlook, or another personal address as the owner account. This is enforced by design.
+The owner's login email cannot use a domain connected to the workspace. If HQBase is down, recovery has to arrive somewhere else, so sign in with a Gmail, Outlook or company address on another domain. HQBase blocks the connection in both directions: it rejects a person whose login domain is already connected, and rejects a domain that an existing person logs in with.
 </Notice>
 
-For [Cloudflare DNS](https://www.bitdoze.com/traefik-wildcard-certificate/) setup, if your domain's nameservers aren't pointing to Cloudflare yet, you'll need to update them at your registrar and wait for the status to show "Active." This is typically the slowest step (can take hours).
-
-### Deploy HQBase
-
-You can use the "Deploy to Cloudflare" button from the repo or deploy manually via Wrangler.
-
-**Option A: One-click deploy**
-
-Click the deploy button on the [HQBase GitHub repo](https://github.com/HQBase/hqbase). It'll prompt you to authenticate with Cloudflare and create the required resources.
-
-**Option B: Manual deploy via CLI**
+### Install from the terminal
 
 ```sh
 git clone https://github.com/HQBase/hqbase.git
 cd hqbase
 pnpm install
-wrangler login
-pnpm run deploy
+pnpm hqbase install --name production
 ```
 
-The installer creates all resources (Worker, D1 database, R2 bucket, Queues), applies database migrations, verifies the signed release, and saves a non-secret deployment record. It installs the current signed stable release and refuses to overwrite a non-empty Worker unless it can verify a valid HQBase release.
+The Deploy to Cloudflare button on the GitHub repo does the same from a browser and always uses the source commit of the latest signed Stable release. The terminal installer creates the Worker, the D1 database, the R2 bucket and the queues, then applies the schema changes. It installs the current signed Stable release even when your checkout has the same version. It refuses to overwrite a non-empty Worker unless it can verify a valid HQBase release inside it.
 
-**Verify deployment:** After the command completes, visit the Worker URL shown in the output. You should see the HQBase setup wizard.
+**Verify:** the command prints a Worker URL. Open it and the setup page should load.
 
-**What failure looks like:** If you haven't activated Workers Paid or R2, the deploy will fail with binding errors. If your domain isn't on Cloudflare DNS, email routing setup will fail later.
+**What failure looks like:** a binding error during install means Workers Paid or the R2 subscription is missing. If the install stops after recording a resource, run the same command with the same name and it resumes from the deployment record.
 
-### Configure email routing and domains
+### Finish the setup wizard
 
-The HQBase setup wizard walks you through adding your email domains. During this step, HQBase creates the required DNS records automatically:
+The wizard has four steps: check and create the Cloudflare resources, connect one or more email domains, create the workspace owner account, and create the shared mailboxes. The first screen asks you to authorize Cloudflare. HQBase requests a short-lived OAuth grant for the operation, keeps it only as a masked Worker secret and revokes it when setup ends. You can leave the wizard and come back later; it remembers where you stopped.
 
-- **MX records** — point to Cloudflare's email receiving infrastructure
-- **SPF** — authorizes Cloudflare to send on your behalf
-- **DKIM** — signing key for outbound email authentication
-- **DMARC** — policy record for email authentication alignment
+![The Set up HQBase page with two steps, Deploy HQBase resources marked Complete and Authorize and install marked In progress, a note about the public HQBase OAuth application and an Authorize Cloudflare button](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-setup.webp)
 
-HQBase also enables Email Routing with a catch-all rule that forwards all inbound mail to the Worker.
+_The first-run setup screen, captured on a local install before any workspace exists. The Authorize Cloudflare button starts the temporary grant._
 
-<Notice type="info" title="DNS records are auto-created">
-HQBase's setup wizard creates MX, SPF, DKIM, and DMARC records automatically during domain configuration. After setup, verify them in your Cloudflare DNS dashboard under your domain's DNS settings.
+### Connect an email domain and Email Routing
+
+HQBase needs the domain active in the same Cloudflare account and using Cloudflare DNS, and it does not support domains on another DNS provider. For each domain you choose the primary email domain and the subdomain where the app lives. Then you pick one of three policies for mail sent to an address that matches no mailbox: deliver it to one mailbox, keep it as owner-only Catch-all, or reject it. New installations start with delivery to the first mailbox created on that domain; domains added later start with owner-only review until you change it.
+
+With the temporary permission approved, HQBase then:
+
+- Connects the app hostname to the Worker
+- Enables Email Routing DNS for each selected domain
+- Points all incoming mail for the domain at the Worker through the catch-all rule
+- Enables Email Sending when the account has Workers Paid
+- Checks that receiving and sending are ready before it continues
+
+The catch-all rule is the one piece worth recognizing in the Cloudflare dashboard, because a receiving problem usually starts there. Cloudflare's own instructions for it:
+
+![Cloudflare docs page section titled Catch-all rule with five numbered steps: open Compute, Email Service, Email Routing, select Routing Rules, enable Catch-all rule, pick an Action and Save](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-cf-catchall.webp)
+
+_The catch-all rule in Cloudflare's Email Service docs, captured 2026-11-29. HQBase sets the action to its Worker for you, so you only come here to check it._
+
+In HQBase, Settings, Email domains lists each domain with its readiness split into Receive, Send and DNS, its unknown-address policy and the Active in HQBase switch.
+
+![The Email domains settings table with two domains, both marked Ready, one set to Reject unknown mail and one delivering unknown mail to a catch-all mailbox, each with an Active toggle](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-domains.webp)
+
+_Settings, Email domains. The note under the table is the rule to remember: exact mailbox addresses always take priority, and a policy change applies to new mail only._
+
+**Recheck** authorizes one read-only inspection of Cloudflare and refreshes the stored readiness; it changes nothing in Cloudflare. **Disconnect** stops receiving and sending through HQBase, keeps the mailboxes and existing mail readable, and disables the catch-all only when its single action points at this Worker. **Forget** removes the local domain record and only works when no mailbox, agent, signature or mail history belongs to the domain.
+
+**If mail does not arrive**, check four things. Email Routing is enabled for the domain, and the catch-all rule is enabled and points at the deployed Worker. The Worker still has its D1 binding, and it still has the `MAIL_OBJECTS` R2 binding. An "Authentication error" under Email Routing DNS means the Zone Settings / Edit permission was not approved; approve it and restart the authorization.
+
+**If HQBase cannot send**, check that Email Sending is enabled for the domain and that the Worker has the `send_email` binding named `MAIL_SENDER`. The sender mailbox must be on a connected domain, and the SPF, DKIM and DMARC records must exist. The same limits apply to every Worker that sends; the [EmDash email setup](/emdash-send-email/) walks through the binding from a CMS's point of view.
+
+### Create mailboxes and add people
+
+Each mailbox owns exactly one address on one connected domain, so `support@` and `billing@` are two mailboxes. Settings, Mailboxes lists them with each person's access level. The Default From mailbox is the one new messages and forwards use; replies use the mailbox that received the original.
+
+![The Mailboxes settings table with eight addresses, their names, status toggles and an Access column that lists people with Manager, Handle mail or Read](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-mailboxes.webp)
+
+_Settings, Mailboxes. The Access column summarizes the grants; open a cell to edit them._
+
+The mailbox details drawer holds the sender name recipients see, the people with access and Delete mailbox. Deleting is a soft delete: it hides the mailbox and stops new mail without touching the history, and an owner or admin can restore it under Deleted mailboxes.
+
+![The Mailbox details drawer for help@example.test with a sender name field, a People with access list showing Manager and Handle mail badges, a Manage access button and a Delete mailbox button](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-mailbox-settings.webp)
+
+_The mailbox settings drawer. Owners always have Manager access; everyone else needs an explicit grant._
+
+Owners and admins add people under Settings, People, in one of two ways. An invitation link works once and expires after seven days. Direct creation shows a temporary password one time, which you share over a secure channel. The person chooses a password of 8 to 128 characters before signing in and still needs mailbox access after that.
+
+![The People settings table with four rows, each with a name, a login email, an Active status and a role dropdown set to owner, admin or member](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-people.webp)
+
+_Settings, People. The Role dropdown holds the three workspace roles; mailbox access is granted per mailbox, not here._
+
+Removing someone takes effect at once. HQBase ends their sessions, revokes connected apps and removes all mailbox access. An owner or admin can restore the person later with the same login.
+
+**Verify:** send a test message from an external address to the new mailbox. It should appear in Inbox with no further step, which proves the catch-all rule, the Worker, D1 and R2 all work.
+
+## Who can read what: roles and mailbox access
+
+Two layers decide it. Workspace roles control administration and mailbox access levels control email. Neither inherits from the other, with one exception: an owner holds Manager access to every mailbox so the workspace can always be recovered.
+
+| Workspace role | Can do |
+|---|---|
+| Owner | Recovery account with Manager access to every mailbox. Only an owner can make or remove another owner or manage owner sessions |
+| Admin | Manage people, settings, agents and mailbox access, and grant themselves access to any mailbox. Cannot manage owners or read unassigned catch-all mail |
+| Member | Use only the mailboxes assigned to them |
+
+| Mailbox access level | Read mail | Send and reply | Organize mail | Set deletion rules |
+|---|---|---|---|---|
+| None | No | No | No | No |
+| Read | Yes, including attachments | No | No | No |
+| Handle mail | Yes | Yes | Yes: read state, stars, archive, Trash, labels | No |
+| Manager | Yes | Yes | Yes | Yes, plus mailbox settings and signatures |
+
+The interface calls the third level Handle mail. Internally the value is still `agent`, which is why the diagram below labels it Agent.
+
+![HQBase access control matrix showing None, Read, Agent and Manager against reading, sending, organizing and settings, with the Owner, Admin and Member roles underneath](../../assets/images/26/08/hqbase-access-control.webp)
+
+_The access matrix. "Agent" in the picture is the Handle mail level; the same rules hold in the web app, the Mail API and MCP._
+
+![The Manage access dialog for help@example.test listing three people with their access values and an open dropdown showing No access, Read, Handle mail and Manager](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-mailbox-access.webp)
+
+_Manage access on one mailbox. One dropdown per person, four values, and owners are fixed at Manager._
+
+Unassigned catch-all mail belongs to no mailbox, so only an owner can read, organize or download it. When a domain delivers unknown addresses to a catch-all mailbox instead, that mail follows the mailbox's normal rules, and the exact recipient stays visible on the message.
+
+<Notice type="success" title="One rule set for the web app, the API and MCP">
+The same mailbox access level applies in the web app, the Mail API and MCP connections. An AI tool cannot see or change mail that its user cannot access, and a machine credential cannot exceed its agent's grant. Access changes apply on the next request.
 </Notice>
 
-**Verify:** Check your Cloudflare dashboard → your domain → DNS records. You should see MX, SPF, DKIM, and DMARC entries. Cloudflare will show Email Routing as "Enabled" for the domain.
+Audit history records who changed access, deleted data, recovered an account or managed sessions, and holds no message content, passwords or tokens. The default keeps messages indefinitely; the cron job empties Trash after 30 days, and a mailbox Manager can set other deletion rules.
 
-**What failure looks like:** If Cloudflare shows "Authentication error" for Email Routing DNS, re-approve the Zone Settings / Edit permission in your Cloudflare API token settings.
+If you weigh [native tools against MCP servers](/mastra-tools-vs-mcp/) for an agent that touches mail, put the permission check on the server side as HQBase does. Then keep the client dumb about it.
 
-### Create mailboxes and invite teammates
+## How do you connect an AI tool over MCP?
 
-Once domains are configured:
+Open Agents in the sidebar, select Add connection, then AI assistant. Keep Mail actions or switch to Read only, copy the endpoint and add it to your MCP client. The client opens a sign-in and consent page, and you approve it in your own browser.
 
-1. Create shared mailboxes (`support@yourdomain.com`, `sales@yourdomain.com`, etc.)
-2. Set access levels for each mailbox (None / Read / Agent / Manager)
-3. Invite teammates — they'll receive a password-setup link (fixed in v1.0.1 to properly reach the `/set-password` form)
+![The Connect an AI assistant dialog with a connecting-as card, a Server profile toggle between Mail actions and Read only, a Streamable HTTP endpoint field ending in /mcp/full with a Copy button, and a note about OAuth 2.1 and PKCE](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-mcp-dialog.webp)
 
-**Verify:** Send a test email to `support@yourdomain.com` from an external address (Gmail, etc.). It should land in the HQBase inbox within seconds. This validates the full inbound path: Email Routing catch-all → Worker → D1 index → R2 storage.
+_Creating an MCP connection. The endpoint ends in `/mcp/full` for Mail actions or `/mcp` for Read only, and the dialog states that no API token or Cloudflare credential is required._
 
-## HQBase access control: mailbox roles and workspace permissions
-
-This is one of HQBase's strongest features. The access model has two layers:
-
-### Workspace roles
-
-| Role | Can do |
-|---|---|
-| **Owner** | Everything. Recovery account. Manager of every mailbox by default. Login email must be on a domain NOT in the workspace. |
-| **Admin** | Manage people, settings, and access — but cannot read a mailbox unless explicitly granted access. |
-| **Member** | Can only access mailboxes where they've been granted a role. |
-
-### Mailbox access levels
-
-| Level | Capabilities |
-|---|---|
-| **None** | No access to the mailbox |
-| **Read** | Read, search, download messages |
-| **Agent** | Read + send, reply, mark read, star, archive, trash |
-| **Manager** | Agent + mailbox settings and deletion rules |
-
-The critical point: **the same access rules are enforced across the web app, REST API, and MCP server.** If a team member can't read `finance@`, their AI agent connected via MCP can't read it either. You can give an MCP connection fewer abilities than its user, but never more.
-
-This matters when thinking about [MCP servers vs native agent tools](https://www.bitdoze.com/mastra-tools-vs-mcp/). With HQBase, the permission boundary is enforced at the data layer, not bolted on as an afterthought in the AI integration.
-
-![HQBase access control matrix showing Owner, Admin, Member roles against mailbox capabilities](../../assets/images/26/08/hqbase-access-control.webp)
-
-<Notice type="success" title="Unified permissions">
-The same access rules apply everywhere — web UI, REST API, and MCP. If a user can't read a mailbox, their AI agent can't either. This is a meaningful security improvement over tools with separate AI integration layers.
-</Notice>
-
-Additional safety: audit history records sensitive actions (without exposing email content, passwords, or tokens). Trash is auto-deleted after 30 days. Messages are otherwise kept indefinitely by default.
-
-## Connect AI tools to HQBase over MCP
-
-HQBase ships an OAuth-protected MCP server, so [AI coding tools like Claude Code and Cursor](https://www.bitdoze.com/ai-coding-tools/) can search, read, draft, and send email on your behalf.
-
-### MCP profiles
-
-| Profile | Endpoint | Capabilities |
+| Profile | Endpoint | Tools |
 |---|---|---|
-| **Read-only** | `/mcp` | `list_mailboxes`, `search_messages`, `list_conversations`, `get_message`, `get_thread`, `get_attachment` |
-| **Mail actions** | `/mcp/full` | Everything above + `send_email`, `reply_to_message`, `forward_message`, draft CRUD, `update_message`, `update_conversation` |
+| Read only | `/mcp` | `list_mailboxes`, `list_labels`, `search_messages`, `list_conversations`, `get_message`, `get_thread`, `get_attachment` |
+| Mail actions | `/mcp/full` | Everything in Read only, plus `update_message`, `update_conversation`, `add_label`, `remove_label`, draft tools (`list_drafts`, `get_draft`, `create_draft`, `update_draft`, `delete_draft`, `add_draft_attachment`, `remove_draft_attachment`), `send_email`, `reply_to_message`, `forward_message` |
 
-Switching from read-only to mail actions requires a new OAuth connection and approval. Scopes: `mail:read`, `mail:write`, `mail:send`, `offline_access`.
+Each profile is a separate OAuth connection. Moving from Read only to Mail actions means a new connection and a new approval, and a token for `/mcp` does not work on `/mcp/full` or on the Mail API. If the protocol is new to you, the [MCP beginner's guide](/mcp-introduction-beginners/) covers it; the [AI coding tools comparison](/ai-coding-tools/) lists which coding assistants accept a remote server URL.
 
-### OAuth flow
+### The OAuth flow, step by step
 
-HQBase uses Streamable HTTP with OAuth 2.0 discovery, dynamic client registration, authorization code flow with PKCE, and user consent. The OAuth relay at `auth.hqbase.io` only returns a short-lived authorization code to your Worker. It never exchanges the code or sees your access token or mail content.
+HQBase publishes OAuth 2.1 metadata, supports dynamic client registration and accepts two grants. Authorization Code with PKCE suits clients that can receive a callback, and the Device Authorization Grant suits command-line tools because it needs no callback URL. The permissions are `mail:read`, `mail:write`, `mail:send` and `offline_access`.
 
-For organizations that block public OAuth apps, you can register a private Cloudflare OAuth client (Authorization Code + PKCE, no client secret required).
+![Diagram of the MCP OAuth flow in six numbered boxes: connect, discover, authorize, consent, token issued for one profile, and three checks on every request, with a limits box about no live push and retry double-sends](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-mcp-oauth-flow.webp)
 
-### Connecting a client
+_The MCP connection from first request to every later call. Source: hqbase.io/docs/mcp, opened 2026-11-29._
 
-Add HQBase as an MCP server in your client configuration. For Claude Code, add to your MCP settings:
+Every request passes three checks: the selected profile, the OAuth permissions you approved, and your current role and mailbox grants. The most limited result wins. With `offline_access` in the token, a client can refresh after you sign out; revoke the connection under Agents to stop it, and a password reset revokes tokens too. One caveat for ChatGPT users: the 1.4.3 fix that lets ChatGPT discover the HQBase tools sits in the Nightly channel only on 2026-11-29.
 
-```json
-{
-  "mcpServers": {
-    "hqbase": {
-      "url": "https://your-worker.your-subdomain.workers.dev/mcp",
-      "oauth": true
-    }
-  }
-}
-```
+### Agents without MCP: the Mail API skill
 
-For the full mail-actions profile, use `/mcp/full` instead of `/mcp`.
+`/skills/hqbase-mail/SKILL.md` is a deployment-local Agent Skill for agents that can follow instructions and make HTTP requests. It uses the Mail API at `/api/v2`, sends the human to a short-code verification link and waits for approval, and links to the installation's own OpenAPI document at `/api/v2/openapi.json`. The dialog's "Use the Mail API skill instead" row has Copy URL and Download Skill.
+
+### Mailbox agents and provisioning keys
+
+A mailbox agent is a software identity with its own bearer credential and access to one exact mailbox, Read or Handle mail. It has no login and no workspace role, cannot see another mailbox, and cannot see unassigned catch-all mail. Create it under Agents, Add connection, Automation with its own mailbox. HQBase shows the credential once and stores only its hash; Rotate credential replaces it and kills the old one at once.
+
+![The Create mailbox agent dialog filled with the name Orders bot, a new mailbox at orders@example.test, an Access dropdown set to Read only and a warning about full mailbox access](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-mailbox-agent.webp)
+
+_Creating a mailbox agent. Either grant covers the whole mailbox, current and future mail included; HQBase does not filter individual messages for an agent._
+
+The agent calls the same Mail API at `/api/v2` with the credential as a bearer token and follows `/skills/hqbase-mailbox/SKILL.md`. It can listen on `/api/v2/events` to wake up when new work may exist; the event carries no mail content. A machine credential never works on `/mcp` or `/mcp/full`.
+
+A provisioning key is for control-plane software. It calls `/management/v1` to create a dedicated mailbox, a mailbox agent and its grant on one approved domain, one agent per request. It cannot read mail or connect a domain, but it receives every child credential, so run it as a trusted service and never as the mail-processing agent itself.
+
+### MCP limits
+
+- Attachments through MCP are capped at 10 MiB each, against 25 MiB for a message written in the web app
+- There is no live new-mail subscription; the client searches or lists conversations again
+- Drafts are private to the identity that created them, so a person cannot open an agent's draft
+- The tool list has no administration tools; people, mailboxes, domains, updates and sessions stay in the web app and the CLI
 
 <Notice type="warning" title="MCP double-send risk">
-HQBase docs explicitly warn that send/reply/forward can send more than once if an MCP client retries. Start with read-only mode and test thoroughly before enabling mail actions for production workflows. Do not blindly retry failed sends.
+HQBase's docs warn that a repeated send, reply or forward request can send mail more than once. Start with the Read only profile, test the full profile on a spare mailbox, and never blindly retry a failed send from a client.
 </Notice>
 
-**Other MCP limitations to know:**
+## The rest of the feature list
 
-- Attachments via MCP are capped at **10 MiB**
-- No live push/streaming of new mail: you must poll via search or list
-- MCP cannot manage people, mailboxes, domains, setup, updates, audit, sessions, or secrets
-- HQBase does **not** ship a built-in LLM. It exposes mail to external AI tools via MCP (unlike Cloudflare Agentic Inbox, which has a built-in AI agent)
+Everything above is the working core. The rest, grouped by the job it does, with the default:
 
-## HQBase ops: updates, backups, rollback and doctor
+| Area | Feature | What it does | Default |
+|---|---|---|---|
+| Mail | Conversations | Full-page threaded reading, reply, forward, archive, restore and Trash on single messages | On |
+| Mail | Composer | New, reply and forward in one window that stays open while you navigate. Drafts autosave and stay private. Inline images, attachments up to 25 MiB combined and 20 files | On |
+| Mail | Signatures | Personal, mailbox and domain defaults. Only a mailbox Manager edits its signatures; owners and admins manage domain signatures | None until set |
+| Mail | Labels | Shared labels with colors, filterable in every folder. Handle mail or Manager access can apply them | Off until created |
+| Mail | Contacts | Personal contacts with private notes, recent outbound recipients, suggestions in To, Cc and Bcc | On |
+| Mail | Search | Global search across mail, contacts, drafts and app pages; the D1 projection covers the first 256 KiB of plain text | On |
+| Mail | Live refresh | Open tabs and agents update without a reload; the HTTP changes feed with deletion tombstones is the fallback | On |
+| Mail | Retention | Per-mailbox deletion rules set by a Manager | Trash 30 days, everything else kept |
+| Client | Web app | Responsive rail and drawer navigation, `/mail/*` routes, remote-image controls | Dark theme until you switch |
+| Client | PWA | Installable, offline page, service worker caches the public shell and versioned assets, never authenticated responses | On |
+| Client | Push | Web Push with a VAPID key pair; the payload is an encrypted unread count and a route, no sender or subject | Needs the generated keys |
+| Client | Herald | Native macOS client made by community developers, compatibility tested by HQBase | Optional |
+| Domains | Multi-domain | Several domains per workspace, readiness per domain, Recheck, Disconnect, Reconnect, Forget | One primary domain |
+| Domains | Portal move | `pnpm hqbase domain --name production --app-domain mail.example.com --keep-service-origin` moves the app to a new hostname and redirects the old one | Manual |
+| API | Mail API v1 and v2 | REST for mailboxes, messages, conversations, attachments, drafts, send, reply, forward, labels and signatures, with OpenAPI 3.1 and Postman collections | v2 for new clients |
 
-HQBase treats operations seriously — signed releases, verification, backup, and rollback are all first-class CLI features.
+![A conversation view with a subject header, Customer and Priority label chips, two message cards each with Reply and Forward actions, and a Sent badge on the reply](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-conversation.webp)
 
-### Updates
+_A conversation with label chips in the header and Reply and Forward on every message._
 
-The updater downloads the release, verifies the `stable.json` manifest (Ed25519 signature + SHA-256 digest), checks product/channel/version and database compatibility, then deploys. If an update fails, the updater prints exact recovery commands.
+![The compose window docked at the bottom of the inbox with From set to a shared mailbox, empty To and Subject fields, a formatting toolbar and a Signature row](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-compose.webp)
 
-Never skip the verification step. The signed manifest is what protects you from deploying a tampered or incompatible release.
+_The composer. "Draft saved" appears as soon as you type, and the Signature row picks the personal, mailbox or domain default._
 
-### Backups
+## How do you update, back up and repair HQBase?
 
-```sh
-pnpm hqbase -- backup
-```
+Settings, Updates handles versions, and three CLI commands handle recovery. `backup` records a checkpoint, `restore` puts it back and is destructive, and `doctor` reads the installation and changes nothing.
 
-**Critical caveat:** this records D1 bookmarks, the active Worker version, and an R2 inventory. It does **not** download email or attachments to your local machine. It's a deployment snapshot, not an offline mail export. For offline copies, you'd need to export from R2 separately.
+![Terminal capture showing pnpm hqbase help with the operator command list, then a wrangler d1 execute query on the local database returning product hqbase, installed_version 0.1.11 and installed_schema_version 4](../../assets/images/26/08/hqbase-self-hosted-shared-inbox-terminal.webp)
 
-Always run `backup` before any manual change.
-
-### Rollback
-
-```sh
-pnpm hqbase -- restore
-```
-
-Worker rollback and D1 restore are deliberately separate operations. D1 restore is **destructive** — it discards all mail received after the restore point. Never restore D1 casually. The recommended sequence:
-
-1. Run `backup` first
-2. Roll back the Worker
-3. Only if necessary, restore D1 (understanding you'll lose newer messages)
-
-### The doctor command
+_The operator command list, then the `release_state` query that doctor runs. Captured against the local Wrangler emulator; on a real install doctor runs it with `--remote` against the deployed D1 and prints your version instead of the demo one._
 
 ```sh
-pnpm hqbase -- doctor            # diagnostics (read-only)
-pnpm hqbase -- doctor --repair --yes   # fix detected issues
+pnpm hqbase doctor --name production
+pnpm hqbase backup --name production --output backup.json
+pnpm hqbase restore --name production --backup backup.json --yes
 ```
 
-`doctor` checks version, database, Worker health, storage, queues, email domains, and update channel. Run it before and after any manual change.
+`doctor` checks the version, database, Worker, storage, queues, email domains and the public update channel. It reports problems and fixes them only when you add `--repair --yes`. Run it before and after any manual change.
 
-<Notice type="error" title="D1 restore is destructive">
-Restoring D1 discards all mail received after the restore point. Worker rollback and D1 restore are separate operations — never restore D1 without understanding you'll lose newer messages. Always back up first.
-</Notice>
+`backup` writes a `hqbase-backup-v2` checkpoint with the resource identities, a D1 Time Travel bookmark, the active Worker version, the database release state and the R2 bucket metadata. It does not inventory or download messages and attachments, and it cannot recover R2 objects deleted after the checkpoint. Keep an independent copy of the bucket when deletion protection matters; the [Dokploy to R2 backup guide](/dokploy-backups-cloudflare-r2/) shows the S3-style sync.
 
-Unlike VPS-based self-hosted email where you need [self-hosted monitoring tools](https://www.bitdoze.com/sever-monitoring/) to watch your mail server, HQBase removes the server entirely — Cloudflare handles the infrastructure health. You're monitoring bindings and configuration, not CPU and disk.
+`restore` verifies the checkpoint, records one more bookmark, needs `--yes`, restores D1 and activates the recorded Worker version. It replaces current state, so mail that arrived after the bookmark is gone. A Worker rollback and a D1 restore are separate commands on purpose, because a code problem should never silently replace newer mail. The bookmark only works inside D1's Time Travel window, 30 days on Workers Paid.
 
-## HQBase vs Cloudflare Agentic Inbox vs FreeScout
+### Updates: Stable by default, Nightly by choice
 
-There are three main paths to "AI-aware shared email." They solve different problems.
+Stable is the default channel. Owners and admins check and start updates from Settings, Updates. The page shows the changelog of the target release before anything happens, asks for a temporary Cloudflare permission and installs only the version that was reviewed. Before touching D1, the updater verifies the signed `stable.json`: Ed25519 signature, SHA-256 archive digest, product, channel, version and database compatibility. It then records the active Worker version and creates a Time Travel bookmark. If a step fails after that checkpoint, it prints separate recovery commands for the Worker and for D1.
 
-| Feature | HQBase | Cloudflare Agentic Inbox | FreeScout | Google Workspace |
-|---|---|---|---|---|
-| **Hosting** | Your Cloudflare account | Cloudflare-managed | Your VPS | Google SaaS |
-| **Cost (3 users, 3 mailboxes)** | ~$5/mo | TBD (beta/preview) | ~$5/mo VPS + your time | ~$21.60/mo |
-| **Mailbox-level RBAC** | Yes (None/Read/Agent/Manager) | No — single trust boundary | Basic roles | Yes |
-| **MCP / AI integration** | Built-in, scoped OAuth | Native (Cloudflare AI + built-in agent) | None (add-ons only) | None native |
-| **Data ownership** | Full (your Cloudflare account) | Cloudflare-managed | Full (your VPS) | Google |
-| **Open source** | Yes (AGPL-3.0) | Yes (Apache-2.0) | Yes (GPL-3.0) | No |
-| **Maturity** | Days old | Public preview, no releases | Years, established | Enterprise-grade |
-| **Mail server ops needed** | None | None | Yes (Postfix/relay + DB) | None |
+An owner can turn on Receive Nightly updates to test signed pre-releases before they become Stable. Nightly builds can contain faults. Turning the switch off keeps the installed version and shows Waiting for Stable until Stable catches up, and changing the channel never installs anything by itself.
 
-### The sharpest difference: HQBase vs Agentic Inbox
+Two more operator commands cover the edges. Organizations that block the public HQBase OAuth app register a private Cloudflare client (Authorization Code with PKCE, no client secret) and run `pnpm hqbase oauth --name production --mode customer --auth-url https://mail.example.com --client-id YOUR_CLIENT_ID`. When you want out, `pnpm hqbase destroy --name production --scope all --yes` removes only the recorded resources and empties an R2 bucket it created before deleting it, so copy the bucket first.
 
-Agentic Inbox's README states directly: "Any user who passes the shared Cloudflare Access policy can access all mailboxes... There is no per-mailbox authorization." That single trust boundary is fine for a personal AI experiment, but it's a non-starter for teams. You can't give an AI agent access to `support@` while blocking it from `finance@`.
+## HQBase vs Agentic Inbox vs FreeScout
 
-HQBase solves this with proper per-mailbox RBAC, enforced consistently across web, API, and MCP. It also ships signed releases, rollback tooling, backup commands, and audit history — none of which Agentic Inbox provides.
+Three ways to get a shared inbox that an AI can touch, with different trust models.
 
-Agentic Inbox's advantage: it has a built-in AI agent (using Workers AI / kimi-k2.5) with auto-drafting. HQBase takes the opposite approach — no built-in LLM, but full MCP support so you bring your own AI tools.
+| | HQBase | Cloudflare Agentic Inbox | FreeScout |
+|---|---|---|---|
+| Hosting | Your Cloudflare account | Your Cloudflare account | Your VPS (PHP with MySQL, MariaDB or PostgreSQL) |
+| Monthly cost for 3 people | $5 (Workers Paid) | The Workers plan; no releases on GitHub | Software free; VPS and mail relay extra |
+| Per-mailbox access | None, Read, Handle mail, Manager per person | None. One shared Cloudflare Access policy is the trust boundary | Mailboxes shared with agents; mail arrives over IMAP, POP3 or SMTP |
+| AI integration | OAuth-protected MCP, Mail API, Agent Skills, mailbox agents | Built-in agent on Workers AI (`kimi-k2.5`) with 9 email tools, plus MCP at `/mcp` | Modules, including an AI integration module |
+| License | AGPL-3.0 | Apache-2.0 | AGPL-3.0 |
+
+### The sharpest difference: one trust boundary or per mailbox
+
+Agentic Inbox's README states it directly: "Any user who passes the shared Cloudflare Access policy can access all mailboxes in this app by design... There is no per-mailbox authorization; the Cloudflare Access policy is the single trust boundary." That is fine for a personal experiment and a non-starter for a team. You cannot give an agent `support@` while blocking `finance@`.
+
+HQBase enforces the grant per mailbox on every path, web app, API and MCP alike, and adds signed releases, the checkpoint backup, restore and audit history. Agentic Inbox keeps one advantage: a built-in agent that auto-drafts replies and asks before sending. HQBase ships no model and leaves that to the tool you connect.
 
 ### HQBase vs FreeScout
 
-FreeScout is the battle-tested self-hosted option (PHP, GPL-3.0, years of production use). But you're running a VPS, a database, and an SMTP relay. That's more moving parts, more things to patch, and more things to break. HQBase eliminates all of that by running on Cloudflare's serverless stack.
+FreeScout is the proven self-hosted route, and its README lists unlimited agents and mailboxes, a PWA, mobile apps and native S3 storage. The cost is operational: a server, PHP, a database and mail flowing through IMAP, POP3 and SMTP, all yours to patch and monitor. HQBase removes all of that and puts the same job on Cloudflare, where the only things you operate are bindings, domains and updates.
 
-If you're already invested in VPS-based self-hosting and want the full control, FreeScout makes sense. If you want fewer moving parts and a flat $5/month bill with no server maintenance, HQBase is the simpler path.
+## Limitations to accept before you rely on it
 
-## HQBase limitations and caveats before you rely on it
-
-Be honest about the trade-offs:
-
-1. **Brand-new project.** Well-architected and tested, but no production track record yet. Small team, fast-moving. Re-check the GitHub repo before adopting for anything critical.
-
-2. **Cloudflare lock-in.** Requires Cloudflare DNS, Workers Paid, Email Routing, and Email Sending. You cannot run this on AWS, GCP, or a VPS. If you leave Cloudflare, you leave HQBase.
-
-3. **Email Sending is beta.** Pricing, limits, and deliverability may change. Cloudflare auto-configures SPF/DKIM/DMARC, but the service is young. Monitor deliverability over the first few weeks.
-
-4. **AGPL-3.0 license.** If you modify HQBase and offer it as a service, you must release your changes under AGPL. Fine for internal use — understand the implications for commercial products.
-
-5. **"Backup" is not offline mail export.** The backup command snapshots deployment state (D1 bookmarks, Worker version, R2 inventory). It does not download email to your machine. Plan separately for compliance or data portability needs.
-
-6. **No IMAP/POP.** All access is via the web UI, REST API, or MCP. No traditional email clients like Thunderbird or Apple Mail.
-
-7. **MCP limitations.** 10 MiB attachment cap, no live push notifications for new mail (must poll), and double-send risk on retries.
+1. **Cloudflare lock-in.** Workers Paid, D1, R2, Queues, Email Routing and Email Sending are the product. There is no AWS, GCP or VPS deployment.
+2. **Email Sending is a beta with an unpublished daily quota.** It is transactional only. Watch deliverability during the first weeks.
+3. **Backup is a checkpoint, not an export.** Nothing downloads your mail, and a D1 bookmark older than 30 days is gone on Workers Paid. Copy the R2 bucket yourself.
+4. **No IMAP or POP.** Mail arrives through Email Routing and leaves through Email Sending. Clients are the web app, the Mail API, MCP, the Agent Skills and Herald.
+5. **The Nightly channel carries the newest fixes.** On 2026-11-29 the ChatGPT tool-discovery fix and the installed-app cache fixes exist only in Nightly releases, and Stable is 1.4.0.
+6. **MCP limits.** 10 MiB per attachment, no live push, and a repeated send can send twice.
+7. **AGPL-3.0.** If you modify HQBase and offer it as a service, you must release your changes under the same license. Internal use is unaffected.
+8. **Three months old.** The repository went public on 2026-08-08. It publishes signed releases on two channels, but has no long production track record yet.
 
 ## Verification checklist: is your inbox working?
 
@@ -361,51 +408,51 @@ Run through this after setup and after any manual change:
 
 <ListCheck>
 <ul>
-<li>Send a test email to <code>support@yourdomain.com</code> → confirm it lands in the HQBase inbox (validates Email Routing catch-all + D1 + R2)</li>
-<li>Reply from the shared mailbox → check received headers for passing SPF/DKIM/DMARC (look for "signed-by" in Gmail, or test at mail-tester.com)</li>
-<li>Run <code>pnpm hqbase -- doctor</code> and confirm all checks pass</li>
-<li>Run <code>pnpm hqbase -- backup</code> and note the Worker version + D1 bookmark</li>
-<li>Connect an MCP client in read-only mode → confirm <code>list_mailboxes</code> and <code>search_messages</code> return expected data</li>
-<li>(Optional) Re-connect MCP with Mail actions → draft and send a test reply</li>
-<li>Check Cloudflare dashboard: Worker analytics, D1 metrics, R2 bucket, Queue health</li>
-<li>Confirm Email Sending is enabled and check the first outbound emails for deliverability</li>
+<li>Settings, Email domains shows Ready for every domain, with Receive, Send and DNS all green</li>
+<li>A test message from an external address lands in the mailbox you expected</li>
+<li>A reply from the shared mailbox passes SPF, DKIM and DMARC (check the received headers in Gmail or run it through mail-tester.com)</li>
+<li><code>pnpm hqbase doctor --name production</code> reports no problems</li>
+<li><code>pnpm hqbase backup --name production --output backup.json</code> records the Worker version and the D1 bookmark</li>
+<li>An MCP client on <code>/mcp</code> lists only the mailboxes its user can access</li>
+<li>Settings, People shows the role you expect for every person, and the mailbox Access cells match</li>
+<li>Settings, Updates shows the installed version with no repair pending</li>
 </ul>
 </ListCheck>
 
-## FAQ
-
-<Accordion label="Does HQBase cost anything beyond the $5/month Cloudflare Workers plan?" group="faq">
-The base HQBase software is free (AGPL-3.0). Your only cost is Cloudflare Workers Paid ($5/mo) plus any overage from Email Sending (first 3,000 emails/month are free, then $0.35/1,000). For most small teams with 3 mailboxes and a few hundred emails, the total stays at ~$5/month. Optional paid setup or support may be offered separately but doesn't gate any product features.
-</Accordion>
-
-<Accordion label="Can I use HQBase with Google Workspace or Microsoft 365 domains?" group="faq">
-No. HQBase requires Cloudflare to manage DNS for your email domains (for Email Routing and Sending). If your domain's nameservers point to Google or Microsoft, you'd need to migrate DNS to Cloudflare first. The owner/recovery email must also be on a domain NOT connected to the workspace.
-</Accordion>
-
-<Accordion label="Is my email data encrypted at rest?" group="faq">
-Email files and attachments are stored in Cloudflare R2, and the searchable index lives in Cloudflare D1. Cloudflare encrypts data at rest by default. However, HQBase itself doesn't add a separate application-level encryption layer. Your data's security depends on your Cloudflare account security — enable 2FA and use API tokens with minimal scopes.
-</Accordion>
-
-<Accordion label="How does HQBase compare to Cloudflare Agentic Inbox?" group="faq">
-HQBase gives you per-mailbox RBAC (Read/Agent/Manager), so you can give an AI agent access to support@ but not finance@. Cloudflare's Agentic Inbox uses a single trust boundary — all mail is accessible or none is. HQBase is also fully open source (AGPL-3.0) and self-hosted in your account, while Agentic Inbox is a Cloudflare-managed service. If you need granular team permissions and data ownership, HQBase is the stronger choice. If you want a built-in AI agent with auto-drafting and don't need per-mailbox control, Agentic Inbox might be simpler.
-</Accordion>
-
-<Accordion label="Can I export my email if I decide to leave HQBase?" group="faq">
-HQBase's `backup` command records deployment state (D1 bookmarks, Worker version, R2 inventory) but does not download email to your local machine. To export mail, you'd need to access the R2 bucket directly and copy the raw email files. There's no built-in one-click export to MBOX or EML format as of v1.0.1. Plan for this if compliance or data portability matters to your team.
-</Accordion>
-
-## Updates
-
-| Date | Change |
-|---|---|
-| **2026-08-13** | Article published. HQBase v1.0.1. Cloudflare Email Sending in public beta. |
-
-## Wrapping up
-
-HQBase is a genuinely different approach to shared team email. Serverless, open-source, with real per-mailbox access control and MCP integration — all for about $5/month with unlimited seats and mailboxes. The trade-off is hard Cloudflare platform lock-in and a brand-new project with no production track record.
-
-For teams already on Cloudflare who want to eliminate mail-server ops and flatten per-seat email costs, it's worth evaluating. Start with read-only MCP, run `doctor` regularly, and back up before every change. HQBase is one of [29 self-hosted apps that run entirely on Cloudflare Workers](/self-hosted-apps-cloudflare-workers/) — password managers, note-taking apps, analytics, and more, all on the same serverless platform.
-
-The cost math is hard to argue with: $5/month flat vs $7+/user/month on Google Workspace, with better AI integration and full data ownership. Just understand what you're signing up for — Cloudflare is the platform, Email Sending is beta, and the project is days old.
+HQBase fits a team that already lives in Cloudflare, wants shared mailboxes without a mail server, and would rather pay $5 flat than $25 a seat. Start with a spare domain, connect an MCP client in Read only mode, run `doctor` before and after every change, and back up first. It is one of the [self-hosted apps that run entirely on Cloudflare Workers](/self-hosted-apps-cloudflare-workers/), next to password managers, note-taking apps and analytics on the same serverless platform.
 
 <Button text="View HQBase on GitHub" link="https://github.com/HQBase/hqbase" variant="solid" color="blue" size="md" icon="arrow-right" />
+
+## FAQ
+
+<Accordion label="Does HQBase cost anything beyond the $5 Workers Paid minimum?" group="faq">
+The software is free under AGPL-3.0. The bill stays at $5 while outbound email is under 3,000 a month, attachments under 10 GB in R2 and Worker requests under 10 million. Past 3,000 sends, Cloudflare charges $0.35 per 1,000, which puts 30,000 sends at $14.45 a month.
+</Accordion>
+
+<Accordion label="Can I use HQBase with a domain on Google or Microsoft DNS?" group="faq">
+No. The domain has to be active in the same Cloudflare account as HQBase and use Cloudflare DNS, because HQBase configures Email Routing and Email Sending through it. HQBase does not support domains on another DNS provider, and the owner's login address must sit on a domain that is not connected to the workspace.
+</Accordion>
+
+<Accordion label="Does the backup command download my email?" group="faq">
+No. `pnpm hqbase backup` writes a checkpoint with the resource identities, a D1 Time Travel bookmark, the active Worker version and the R2 bucket metadata. It does not inventory or download messages and attachments, and it cannot recover R2 objects deleted afterwards. Copy the bucket yourself when you need an offline copy.
+</Accordion>
+
+<Accordion label="How long can I restore from an HQBase backup?" group="faq">
+As long as its D1 bookmark is inside the Time Travel window, which is 30 days on Workers Paid. `restore` checks the checkpoint's identities and age, needs `--yes`, and replaces current state, so mail that arrived after the bookmark is discarded.
+</Accordion>
+
+<Accordion label="Can an AI agent read every mailbox through MCP?" group="faq">
+Only if its user can. An MCP connection runs with the signed-in person's role and mailbox grants. HQBase checks every request against the profile, the approved scopes and those live grants, so the most limited result wins. A mailbox agent is narrower still: one mailbox, Read or Handle mail, and no access to unassigned catch-all mail.
+</Accordion>
+
+<Accordion label="Is there a desktop or mobile client for HQBase?" group="faq">
+The web app installs as a PWA on phones and desktops, with an offline page and Web Push alerts that carry only an unread count. Herald is a native macOS client made by community developers; HQBase tested it for compatibility but does not maintain it.
+</Accordion>
+
+<Accordion label="Can I use Thunderbird or Apple Mail with HQBase?" group="faq">
+No. Nothing in the docs or the repository exposes IMAP or POP. Mail arrives through Cloudflare Email Routing and leaves through Email Sending. Clients reach it through the web app, the REST Mail API at `/api/v2`, the MCP profiles or the Agent Skills.
+</Accordion>
+
+<Accordion label="What happens to mail sent to an address that does not exist?" group="faq">
+The domain's unknown-address policy decides. It can reject the message, keep it as owner-only unassigned mail that only an owner can read, or deliver it to one catch-all mailbox that follows its normal access rules. An exact mailbox address always takes priority, and a policy change applies to new mail only.
+</Accordion>

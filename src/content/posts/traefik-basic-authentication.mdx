@@ -19,11 +19,11 @@ import Tab from "@components/widgets/Tab.astro";
 
 *Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
 
+Traefik's Basic Authentication middleware adds a username/password prompt in front of any Docker service through two labels: `traefik.http.middlewares.nginx-auth.basicauth.users` and a router `middlewares=nginx-auth` reference to that name. Use it for dev tools and internal services that have no login of their own; an app with native auth such as Grafana or Portainer should keep that instead.
+
 If you're running self-hosted Docker services through Traefik, you probably have a few endpoints that don't have their own authentication: the Traefik dashboard, a whoami container, maybe some internal dev tools. Exposing those to the internet without any access control is a risk you don't need to take.
 
-Traefik's Basic Authentication middleware adds a username/password prompt in front of any service with just a couple of Docker labels. It's not a replacement for proper app-level auth, but for dev tools and internal services it's a quick first layer.
-
-This guide covers the full setup: generating secure bcrypt passwords, adding auth labels in Docker Compose, using `usersFile` for multi-service setups, customizing the login prompt, chaining middlewares for defense in depth, and protecting the Traefik dashboard itself. Everything targets Traefik v3.x (the current stable line).
+The setup below generates bcrypt hashes with `htpasswd`, adds auth labels in Docker Compose, keeps shared credentials in a `usersFile`, chains middlewares and protects the Traefik dashboard itself. Everything targets Traefik v3.x (the current stable line).
 
 If you're looking for more Docker containers to protect, check the [best self-hosted Docker containers for home server](/docker-containers-home-server/).
 
@@ -175,7 +175,7 @@ TRAEFIK_USER_PASS=admin:$$2y$$05$$KJ3RixvQ.Zabc123...rest_of_hash
 
 Note the `$$` doubling. This file is still evaluated by Docker Compose as environment variable substitution. Your `docker-compose.yml` references it with `${TRAEFIK_USER_PASS}` as shown in Step 2.
 
-### Step 4: Using usersFile for multiple services
+### Step 4: Use `usersFile` for multiple services
 
 When you have several services sharing the same credentials, inline `users` labels get repetitive. The `usersFile` approach lets you maintain one plain-text file that Traefik reads at startup.
 
@@ -221,9 +221,9 @@ docker exec traefik cat /etc/traefik/users.txt
 ```
 </Notice>
 
-**Precedence note:** If you set both `users` and `usersFile` on the same middleware, the values in `users` take precedence over `usersFile` in current Traefik v3.x. In v3.1 through v3.3, `usersFile` had priority — the flip happened in a later v3.x release, so the behavior depends on your version.
+**Precedence note:** If you set both `users` and `usersFile` on the same middleware, the values in `users` take precedence over `usersFile` in current Traefik v3.x. In v3.1 through v3.3, `usersFile` had priority. The flip happened in a later v3.x release, so the behavior depends on your version.
 
-### Step 5: Customizing the login prompt with `realm`
+### Step 5: Customize the login prompt with `realm`
 
 By default, the browser's basic auth dialog shows "traefik" as the realm name. You can customize it with the `realm` option:
 
@@ -232,7 +232,7 @@ labels:
   - "traefik.http.middlewares.my-auth.basicauth.realm=My App - Restricted Access"
 ```
 
-This is a small UX improvement, but it makes the prompt look intentional rather than default. Users see "My App - Restricted Access" instead of "traefik" in the login dialog.
+This is a small UX improvement, but it makes the prompt look intentional rather than default. Users see that realm name instead of the default "traefik" in the login dialog.
 
 ### Step 6: Remove the Authorization header for security
 
@@ -243,7 +243,7 @@ labels:
   - "traefik.http.middlewares.my-auth.basicauth.removeheader=true"
 ```
 
-Why this matters: if your backend service logs request headers (and most do), you don't want credentials sitting in those logs. Defense in depth — strip what you don't need.
+Why this matters: if your backend service logs request headers (and most do), you don't want credentials sitting in those logs. Strip what you don't need.
 
 ### Step 7: Pass the authenticated username to backends
 
@@ -259,6 +259,8 @@ This sets `X-WebAuth-User: <username>` on proxied requests. Useful for logging, 
 ## Chaining Traefik middlewares for defense in depth
 
 Basic auth alone is a single layer. For services exposed to the internet, chain it with rate limiting and IP allowlisting.
+
+Auth at the proxy only helps when the backend port itself is closed; the [fix for an exposed Docker server](/bsi-security-report-docker-ufw/) binds backends to `127.0.0.1` and adds the DOCKER-USER rules ufw needs.
 
 <Notice type="info" title="Middleware chaining syntax">
 Use comma-separated middleware references: `my-auth@docker,rate-limit@docker`. Order matters. Traefik applies them left to right. Put the fastest-failing middleware first (rate limit, IP allowlist) before the more expensive ones (auth).
@@ -298,7 +300,7 @@ Note: `ipWhiteList` was renamed to `ipAllowList` in Traefik v3. If you're migrat
 
 For broader server security including CrowdSec integration, see [how to secure a VPS with CrowdSec](/crowdsec-secure-server/).
 
-### Protecting specific paths only
+### Protect specific paths only
 
 Use case: protect `/admin` but leave `/public` open. Define two routers on the same host:
 
@@ -317,9 +319,9 @@ labels:
 
 The more specific router (`/admin`) needs a higher priority value to match first. Traefik's default priority is calculated from rule length, but explicit values are more reliable.
 
-## Protecting the Traefik dashboard with basic auth
+## How do you protect the Traefik dashboard with basic auth?
 
-One of the most common use cases — securing the Traefik dashboard itself. Add these labels to the **Traefik** container:
+Add a `basicauth` middleware and a router `middlewares=` reference to the **Traefik** container's own labels, and keep the hash in a separate env variable (`TRAEFIK_DASHBOARD_USERS`). The dashboard router points at the `api@internal` service:
 
 ```yaml
 services:
@@ -342,20 +344,20 @@ services:
       - traefik-net
 ```
 
-Use a separate env variable for the dashboard credentials (`TRAEFIK_DASHBOARD_USERS`) — don't share the same password across all your services.
+Keep `TRAEFIK_DASHBOARD_USERS` separate from the password your other services share.
 
 **Verify:** Navigate to `https://traefik.example.com` in your browser. You should see a login prompt. After entering credentials, the Traefik dashboard should load.
 
 ## Common issues and troubleshooting
 
-<Accordion label="401 Unauthorized — credentials not working" group="faq" expanded="false">
+<Accordion label="401 Unauthorized: credentials not working" group="faq" expanded="false">
 **Symptom:** Login prompt appears but credentials are always rejected.
 
 **Common causes:**
 - Hash generated with `htpasswd -nb` (MD5) instead of `htpasswd -nB` (bcrypt). Regenerate with bcrypt.
-- Password mismatch — the hash in `.env` doesn't match what you're typing.
-- `$$` not doubled in `.env` file — Docker Compose stripped the `$` characters from the hash.
-- Wrong hash format — Traefik expects `username:hash`, not just the hash.
+- Password mismatch: the hash in `.env` doesn't match what you're typing.
+- `$$` not doubled in the `.env` file: Docker Compose stripped the `$` characters from the hash.
+- Wrong hash format: Traefik expects `username:hash`, not just the hash.
 
 **Fix:** Regenerate and verify:
 
@@ -368,7 +370,7 @@ curl -I -u admin:yourpassword https://myapp.example.com
 ```
 </Accordion>
 
-<Accordion label="404 Not Found — auth prompt doesn't appear" group="faq" expanded="false">
+<Accordion label="404 Not Found: auth prompt doesn't appear" group="faq" expanded="false">
 **Symptom:** No login prompt, just a 404.
 
 **Common causes:**
@@ -384,8 +386,8 @@ curl -I -u admin:yourpassword https://myapp.example.com
 - "traefik.http.middlewares.myapp-auth.basicauth.users=..."
 ```
 
-- Labels on the wrong container — the labels must be on the service container, not the Traefik container (unless you're configuring dashboard auth).
-- The router isn't matching the request — check `Host()` rule and `entrypoints`.
+- Labels on the wrong container: the labels must be on the service container, not the Traefik container (unless you're configuring dashboard auth).
+- The router isn't matching the request: check `Host()` rule and `entrypoints`.
 </Accordion>
 
 <Accordion label="usersFile not loading" group="faq" expanded="false">
@@ -407,13 +409,13 @@ volumes:
 ```
 </Accordion>
 
-<Accordion label="Configuration errors — middleware not applied" group="faq" expanded="false">
+<Accordion label="Configuration errors: middleware not applied" group="faq" expanded="false">
 **Symptom:** Auth works on one service but not another, or middleware seems ignored.
 
 **Common causes:**
-- Duplicate middleware names across services — if two services define a middleware called `auth`, one silently overrides the other. Use unique names: `nginx-auth`, `grafana-auth`, etc.
-- Labels on the wrong container — labels must be on the service that needs auth, not on a shared proxy container.
-- Typos in label keys — `basicauth` not `basicAuth`, `usersfile` not `usersFile` (case-insensitive in labels but be consistent).
+- Duplicate middleware names across services: if two services define a middleware called `auth`, one silently overrides the other. Use unique names: `nginx-auth`, `grafana-auth`, etc.
+- Labels on the wrong container: labels must be on the service that needs auth, not on a shared proxy container.
+- Typos in label keys: `basicauth` not `basicAuth`, `usersfile` not `usersFile` (case-insensitive in labels but be consistent).
 
 **Verify:** Check Traefik's discovered configuration:
 
@@ -424,7 +426,7 @@ docker logs traefik 2>&1 | grep -i "middleware"
 Or check the dashboard (once you can access it) under the Middleware tab.
 </Accordion>
 
-<Accordion label="bcrypt hash incompatible — auth always fails" group="faq" expanded="false">
+<Accordion label="bcrypt hash incompatible: auth always fails" group="faq" expanded="false">
 **Symptom:** Hash looks correct but auth always rejects.
 
 **Cause:** The `httpd:alpine` Docker image can produce incompatible bcrypt hashes in some versions.
@@ -461,32 +463,23 @@ docker logs traefik 2>&1 | grep -i "authentication"
 <Notice type="warning" title="Basic auth is a first layer, not a complete solution">
 Basic Auth has real limitations. Know them before relying on it for anything sensitive:
 
-- **No logout mechanism** — the browser caches credentials until you close the tab
-- **No MFA support** — single-factor password only
-- **No session management** — credentials are sent on every request
-- **No granular permissions** — it's all-or-nothing access
-- **Credentials are Base64-encoded, not encrypted** — without HTTPS, they're trivially readable
+- **No logout mechanism**: the browser caches credentials until you close the tab
+- **No MFA support**: single-factor password only
+- **No session management**: credentials are sent on every request
+- **No granular permissions**: all-or-nothing access
+- **Credentials are Base64-encoded, not encrypted**: without HTTPS, anyone can read them
 
 For anything truly sensitive (production dashboards, user-facing apps), use a proper auth proxy like Authelia or Authentik, or the app's native authentication. Basic Auth is a good first layer for dev tools, internal utilities, and services without their own auth.
 </Notice>
 
-## Conclusion
+## Use basic auth for dev tools, Authelia or Authentik for sensitive apps
 
-Traefik's Basic Authentication middleware is a quick way to add access control to Docker services that don't have their own auth. With bcrypt password hashing, the `usersFile` approach for shared credentials, and middleware chaining with rate limiting or IP allowlisting, you get a solid first layer of protection.
+The working setup is small: a bcrypt hash from `htpasswd -nB`, a `basicauth.users` label or a `usersFile` mounted into the Traefik container, and a router `middlewares=` reference that matches the middleware name.
 
-Here's what we covered:
-
-- Generating secure bcrypt passwords with `htpasswd -nB`
-- Adding auth labels to Docker Compose services
-- Using `.env` files and `usersFile` for credential management
-- Customizing the login prompt with `realm`
-- Stripping the `Authorization` header with `removeHeader`
-- Passing the authenticated username to backends with `headerField`
-- Chaining middlewares for defense in depth
-- Protecting the Traefik dashboard
+To confirm it is on, run `curl -I https://myapp.example.com`: `401` without credentials and `200` with them means the middleware is applied.
 
 If you're still setting up Traefik, start with the [Traefik reverse proxy in Docker](/traefik-proxy-docker/) guide and [configure wildcard certificates](/traefik-wildcard-certificate/). For more services to protect behind auth, see the [best Docker containers for home server](/docker-containers-home-server/). If you want a managed deployment platform, check out [self-hosting with Dokploy](/dokploy-install/).
 
-Need a reliable VPS to run all this on? [Hetzner](https://go.bitdoze.com/hetzner) offers affordable VPS hosting with solid performance for self-hosted Docker stacks.
+Need a VPS to run this on? [Hetzner](https://go.bitdoze.com/hetzner) is the host I default to for Docker stacks (affiliate link).
 
-_VPS prices jumped across the board in 2026 — if you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
+_VPS prices jumped across the board in 2026. If you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._

@@ -1,9 +1,10 @@
 ---
 date: 2026-08-05T00:00:00Z
 translationKey: "bsi-security-report-docker-ufw"
-title: "Informe de seguridad del BSI en Hetzner: cómo protegí mi servidor Docker"
-meta_title: "Informe BSI en Hetzner: Proteger Docker con ufw"
-description: "Hetzner me reenvió un informe del BSI por un servidor expuesto. Cómo audité puertos Docker abiertos, activé ufw sin romper mi proxy y endurecí SSH."
+lastmod: 2026-11-29T00:00:00Z
+title: "Informe del BSI en Hetzner: cierra los puertos Docker expuestos"
+meta_title: "Informe del BSI de Hetzner: arreglo de Docker + ufw"
+description: "Informe del BSI de Hetzner: un escáner alcanzó un puerto abierto. Audita los puertos Docker, activa ufw sin romper el proxy y añade reglas DOCKER-USER."
 image: "@assets/images/26/08/bsi-security-report-docker-ufw.webp"
 categories: ["self-hosting"]
 authors: ["Dragos"]
@@ -15,38 +16,52 @@ import Notice from "@components/widgets/Notice.astro";
 import ListCheck from "@components/widgets/ListCheck.astro";
 import Accordion from "@components/widgets/Accordion.astro";
 
-Hace unos días recibí un correo de [Hetzner](https://www.hetzner.com/) que empezaba así:
+Un informe de seguridad del BSI enviado por Hetzner significa que un escáner alcanzó un puerto de tu servidor. Solución: vincula los puertos de Docker a `127.0.0.1`, añade reglas de ufw para el host y añade una regla DOCKER-USER para los contenedores. ufw se salta los puertos de los contenedores.
 
-> Hemos recibido una notificación de la Oficina Federal Alemana para la Seguridad de la Información (BSI) sobre (la dirección IP de) un servidor que tienes con nosotros.
+Unos días antes de escribir esto, recibí un correo de [Hetzner](https://www.hetzner.com/) que empezaba así:
 
-No, no me habían hackeado. No, el BSI no me acusaba de nada. Esto es rutina: el BSI ejecuta escáneres de seguridad sobre el espacio de IPs alemán, encuentra puertos abiertos y servicios expuestos, y notifica al proveedor de hosting. El proveedor reenvía el informe al cliente. El correo incluso dice que no hace falta responder, y que el problema es "normalmente bastante fácil de solucionar".
+> We have received a notification from the German Federal Office for Information Security (BSI) for (the IP address of) a server you have with us.
 
-Había un detalle: el informe original (con el puerto exacto y el CVE) era un adjunto que tenía que rescatar del hilo de correos. No quería esperar, así que audité el servidor yo mismo. Tardé unos 20 minutos, y resultó que el escáner del BSI había elegido un buen objetivo: la máquina estaba completamente abierta.
+No, no me habían hackeado. No, el BSI no me acusaba de nada. Esto es rutina: la Shadowserver Foundation escanea todo el espacio IPv4 cada día en busca de servicios accesibles abiertamente, CERT-Bund convierte los resultados en informes para los operadores de redes alemanas, y el proveedor reenvía el informe al cliente. El correo incluso dice que no hace falta responder, y que el problema "usually fairly easy to secure".
 
-Aquí va la historia completa: cómo audité el servidor, el conjunto de reglas de ufw que lo arregló, la trampa que rompió brevemente mi reverse proxy (y la única regla que lo solucionó), y los pasos de defensa en profundidad que tomé después. Si tienes un VPS con Docker, haz esta auditoría hoy.
+Había un detalle: el informe original (con el puerto exacto y el CVE) era un adjunto que tuve que rescatar del hilo de correos. No quería esperar a encontrarlo, así que audité el servidor yo mismo. Tardé unos 20 minutos, y el escáner había elegido un buen objetivo: la máquina estaba completamente abierta.
 
-## Qué es un informe del BSI (y qué no es)
+Aquí va la historia completa: cómo audité el servidor, el conjunto de reglas de ufw que arregló el host, el fallo que rompió mi reverse proxy durante un rato (y la única regla que lo solucionó), y la parte de Docker que ufw no puede arreglar por sí solo. Si administras un VPS con Docker, haz esta auditoría hoy.
 
-El [BSI](https://www.bsi.bund.de/) es la Oficina Federal Alemana para la Seguridad de la Información. Su equipo de respuesta a emergencias informáticas, CERT-Bund, escanea los rangos de IP alemanes en busca de vulnerabilidades conocidas y servicios expuestos: bases de datos abiertas, paneles de administración sin autenticación, software desactualizado con CVEs públicos. Cuando encuentran algo en una IP de un proveedor alemán, envían un informe y el proveedor te lo reenvía.
+## Qué es un informe del BSI y quién lo envía
+
+El [BSI](https://www.bsi.bund.de/) es la Oficina Federal Alemana para la Seguridad de la Información. Su equipo de respuesta a emergencias informáticas, CERT-Bund, recibe a diario resultados de escaneos de socios como la [Shadowserver Foundation](https://www.shadowserver.org/), Team Cymru y Spamhaus, e informa de servicios accesibles abiertamente y de sistemas con vulnerabilidades conocidas. CERT-Bund no puede ver quién alquila una IP, así que envía cada informe al contacto de abuso registrado para esa red en RIPE y pide al proveedor que lo reenvíe ([BSI, informes de CERT-Bund](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Cyber-Sicherheitslage/Reaktion/CERT-Bund/CERT-Bund-Reports/cert-bund-reports_node.html), comprobado el 2026-11-29).
 
 Los datos importantes:
 
-- No es una acusación, una amenaza ni una orden de retirada. No hubo abuso de por medio.
-- No necesitas responder al BSI ni a tu proveedor.
-- El informe nombra el servicio exacto, el puerto y/o el CVE. Arréglalo y listo.
-- El mismo escaneo se ejecuta contra cada IP alemana. El hallazgo significa que alguien verificó que tu exposición era alcanzable.
+- No es una acusación, una amenaza ni un aviso de retirada. No hubo ningún abuso.
+- No hace falta responder al BSI ni a tu proveedor.
+- El informe indica el servicio exacto, el puerto y el CVE, con una marca de tiempo, y cada informe está firmado con la clave PGP de CERT-Bund.
+- El escaneo cubre cada dirección IPv4 a diario, así que el hallazgo significa que alguien verificó que tu puerto respondía desde internet.
 
-Mi informe se reducía a un tema: **servicios escuchando en `0.0.0.0` sin ningún firewall**.
+Mi informe se reducía a un solo tema: **servicios escuchando en `0.0.0.0` sin ningún firewall**.
 
-## Paso 1: Audita qué está escuchando realmente
+## ¿Qué tienes que hacer después de un informe del BSI?
 
-Tres comandos te dan el 95% del panorama.
+Cierra el puerto que nombra el informe y espera al siguiente escaneo. No respondas al correo: el mensaje de reenvío de Hetzner dice "You do not need to send us, or the BSI, a response", y las preguntas frecuentes del BSI dicen que, una vez solucionado el problema, no llega ningún informe con una marca de tiempo posterior ([Preguntas frecuentes del BSI](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Cyber-Sicherheitslage/Reaktion/CERT-Bund/CERT-Bund-Reports/FAQ/faq_node.html)).
 
-**1. Puertos en escucha y sus procesos:**
+Cada caso se reduce a tres preguntas. Resuélvelas en orden antes de tocar una regla:
+
+![Diagrama de flujo para un puerto denunciado: comprueba desde fuera si el puerto responde, decide si el servicio debe ser público y elige el arreglo según quién necesita el puerto](@assets/images/26/08/bsi-security-report-docker-ufw-triage-flow.webp)
+
+*Tres preguntas deciden el arreglo para un puerto denunciado: responde desde fuera, debe ser público y quién lo necesita.*
+
+## Paso 1: audita qué está escuchando
+
+Tres comandos te dan el 95% de la imagen, y los tres son de solo lectura.
+
+**1. Puertos a la escucha y sus procesos:**
 
 ```bash
 sudo ss -tulpn
 ```
+
+`0.0.0.0:5432` significa que el socket escucha en todas las interfaces. `127.0.0.1:5432` significa solo el host.
 
 **2. Contenedores Docker y sus puertos publicados:**
 
@@ -54,113 +69,229 @@ sudo ss -tulpn
 docker ps --format 'table {{.Names}}\t{{.Ports}}\t{{.Image}}'
 ```
 
+`0.0.0.0:5432->5432/tcp` en la columna PORTS es un puerto al que internet puede llegar.
+
 **3. Estado del firewall:**
 
 ```bash
 sudo ufw status verbose
 ```
 
-Esto es lo que revelaron los dos primeros en mi servidor:
+`Status: inactive` significa que nada filtra el host.
+
+![Captura de terminal de la auditoría en un servidor de laboratorio: ufw está inactivo, los contenedores web y db publican en 0.0.0.0, ss lista docker-proxy en 0.0.0.0:8080 y 0.0.0.0:5432, y las sondas desde fuera alcanzan los tres](@assets/images/26/08/bsi-security-report-docker-ufw-audit.webp)
+
+*El laboratorio antes de cualquier arreglo (2026-11-29): ufw está inactivo, web y db publican en `0.0.0.0`, y las sondas desde fuera del servidor alcanzan 5432, 8080 y la app del host en 8000.*
+
+Los dos primeros comandos mostraron esto en mi servidor:
 
 | Puerto | Servicio | Riesgo |
 |---|---|---|
-| 5432 | PostgreSQL (contenedor pgvector) | 🔴 Base de datos expuesta |
-| 5532 | PostgreSQL (segunda instancia) | 🔴 Base de datos expuesta |
-| 8055 | Directus CMS | 🔴 Panel de administración expuesto |
-| 9999, 18888 | App Hindsight | 🔴 App expuesta |
-| 6806 | Notas Siyuan | 🔴 App expuesta |
-| 3552 | Arcane | 🟡 App expuesta |
-| 22 | SSH | 🟡 Login de root + autenticación por contraseña |
-| 80, 443 | Reverse proxy Caddy | 🟢 Intencionado |
+| 5432 | PostgreSQL (contenedor pgvector) | Base de datos expuesta |
+| 5532 | PostgreSQL (segunda instancia) | Base de datos expuesta |
+| 8055 | Directus CMS | Panel de administración expuesto |
+| 9999, 18888 | App Hindsight | Aplicación expuesta |
+| 6806 | Notas Siyuan | Aplicación expuesta |
+| 3552 | Arcane | Aplicación expuesta |
+| 22 | SSH | Login de root y autenticación por contraseña activados |
+| 80, 443 | Reverse proxy Caddy | Previsto |
 
-Y el tercer comando dijo `Status: inactive`. Nada filtraba nada. Cada puerto Docker publicado era alcanzable desde internet, y SSH aceptaba logins de root con contraseña.
+Y el tercer comando dijo `Status: inactive`. Nada filtraba nada. Todos los puertos Docker publicados eran accesibles desde internet, y SSH aceptaba logins de root con contraseña.
 
-¿Cómo pasa esto? Es el patrón clásico de Docker: publicas un puerto durante la configuración para poder alcanzar el servicio, luego pones un reverse proxy (Caddy, Traefik, nginx) delante, y nunca eliminas el bloque `ports:`. El proxy funciona, la app funciona, y nadie nota que los puertos en crudo siguen vinculados a `0.0.0.0` — directamente alcanzables desde internet, evitando tu proxy, su rate limiting y cualquier autenticación que hayas añadido ahí.
+¿Cómo pasa esto? Es el patrón clásico de Docker: publicas un puerto durante la instalación para poder acceder al servicio, luego pones un reverse proxy (Caddy, Traefik, nginx) delante y nunca eliminas el bloque `ports:`. El proxy funciona, la app funciona y nadie nota que los puertos sin proxy siguen vinculados a `0.0.0.0`, accesibles desde internet sin el proxy, su limitación de tasa y cualquier autenticación que hayas añadido allí. La documentación de Docker califica la publicación como insegura por defecto por este motivo ([Publicación de puertos](https://docs.docker.com/engine/network/port-publishing/)).
 
-El BSI lo nota. También lo nota cada escáner de botnet que recorre el espacio de IPs alemán. A los pocos minutos de levantar el firewall, vi cómo las sondas hacia exactamente el puerto señalado eran descartadas.
+El BSI lo nota. También cada botnet que rastrea el espacio de IPs alemán. Solo el informe de PostgreSQL de Shadowserver contaba 820.090 instancias en IPv4 a fecha de 2022-07-11 ([Shadowserver](https://www.shadowserver.org/what-we-do/network-reporting/accessible-postgresql-server-report/)).
 
-## Paso 2: Activa el firewall
+## Por qué tu puerto publicado sigue abierto con ufw activado
 
-La solución más rápida, y la que cerró todos los puertos de una vez, es ufw. Este es el conjunto completo de reglas que funciona para un servidor Docker con un reverse proxy público:
+Porque Docker responde al paquete antes de que se ejecuten las reglas de ufw. Docker reescribe el destino en la tabla nat y acepta el paquete reenviado en sus propias cadenas FORWARD, y las cadenas de ufw están después ([Documentación de Docker](https://docs.docker.com/engine/network/packet-filtering-firewalls/)).
+
+![Diagrama del recorrido del paquete: un paquete hacia un puerto publicado lo reescribe Docker, se reenvía por DOCKER-USER y DOCKER-FORWARD y nunca llega a las cadenas forward de ufw. Un contenedor proxy que llama a un servicio del host llega a la cadena INPUT de ufw en su lugar](@assets/images/26/08/bsi-security-report-docker-ufw-packet-path.webp)
+
+*Arriba: un paquete hacia un puerto publicado se acepta en las cadenas de Docker y nunca llega a ufw. Abajo: un contenedor proxy que llama a un servicio del host pasa por INPUT, donde ufw sí se aplica.*
+
+En un host con Docker 29 sin modificar y ufw activo, la cadena FORWARD se lee en este orden: `DOCKER-USER`, `DOCKER-FORWARD` y después las cadenas `ufw-*-forward`. Un paquete hacia un puerto publicado recibe ACCEPT dentro de `DOCKER-FORWARD` y nunca llega a ufw. `DOCKER-USER` es la única cadena que Docker te deja: se ejecuta primero, y un DROP ahí cierra el puerto ([Docker con iptables](https://docs.docker.com/engine/network/firewall-iptables/)).
+
+Dos versiones mayores cambiaron la disposición. Docker 28.0.1 movió la mayoría de las reglas de FORWARD a `DOCKER-FORWARD`, `DOCKER-CT` y `DOCKER-BRIDGE`, y 28.2.2 eliminó el RETURN implícito al final de `DOCKER-USER`, así que `-A` vuelve a funcionar ([Notas de la versión v28](https://docs.docker.com/engine/release-notes/28/)). Docker 29.0.0 añadió la opción `firewall-backend` (`iptables` por defecto, `nftables` experimental) y `docker info` ahora imprime el backend ([Notas de la versión v29](https://docs.docker.com/engine/release-notes/29/)). Con nftables el daemon no añade el salto a `DOCKER-USER` ([Docker con nftables](https://docs.docker.com/engine/network/firewall-nftables/)), así que las reglas de abajo asumen el backend `iptables` por defecto.
+
+![Gráfico de resultados del laboratorio del 2026-11-29: activar ufw cierra la app del host en 8000 y deja abiertos los puertos publicados de los contenedores hasta que una regla DOCKER-USER o una vinculación a loopback los cierra](@assets/images/26/08/bsi-security-report-docker-ufw-lab-results.webp)
+
+*Medido en un laboratorio el 2026-11-29 (Docker 29.2.1, ufw 0.36.2): activar ufw cierra la app del host en 8000. Los puertos publicados de web y db siguen abiertos hasta que una regla DOCKER-USER o una vinculación a loopback los cierra.*
+
+<Notice type="warning" title="ufw no cubre los puertos Docker publicados">
+El conjunto de reglas del Paso 2 protege solo los servicios del host. Docker publica puertos con sus propias reglas nat y FORWARD, que se ejecutan antes que las de ufw, así que `5432` sigue accesible después de `ufw enable`. El Paso 4 añade la parte de DOCKER-USER y el Paso 5 cierra los puertos en compose.
+</Notice>
+
+## Paso 2: activa ufw para el host
+
+El arreglo más rápido para el host, y el que cerró todos los puertos del host de una vez, es ufw. Este es el conjunto de reglas que uso en un servidor Docker con un reverse proxy público:
 
 ```bash
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
+sudo ufw default deny routed
 sudo ufw allow 22/tcp
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
 sudo ufw allow 443/udp
-sudo ufw allow from 172.16.0.0/12 comment 'Docker bridge networks -> host services'
+sudo ufw allow from 172.16.0.0/12 comment 'Docker bridge networks to host services'
 sudo ufw allow in on tailscale0   # only if you use Tailscale
 sudo ufw --force enable
 ```
 
 Regla por regla:
 
-- `default deny incoming` — descarta toda nueva conexión entrante que no esté explícitamente permitida. Las conexiones establecidas siguen vivas, así que tu sesión SSH actual sobrevive a la activación.
-- `22/tcp` — SSH. Si solo accedes por SSH a través de Tailscale, omite esta regla y deja que la regla `tailscale0` lo cubra.
-- `80/tcp` y `443/tcp` — tu reverse proxy. Es la única puerta que el tráfico público debería usar.
-- `from 172.16.0.0/12` — **no te saltes esta**; es la regla que mantiene funcionando tu reverse proxy de Docker. Se explica en el Paso 3.
-- `in on tailscale0` — si usas Tailscale, la mesh puede alcanzar todo (incluidos los puertos de administración) sin abrirlos a internet.
-- `--force` — omite el aviso de "this may disrupt existing ssh connections".
+- `default deny incoming` descarta cada conexión entrante nueva que no esté permitida de forma explícita. Las conexiones establecidas siguen vivas, así que tu sesión SSH actual sobrevive a la activación.
+- `default deny routed` descarta el tráfico que el host reenvía entre interfaces, por ejemplo un enrutador de subred de Tailscale. No hace nada contra los puertos publicados de Docker, como muestra el laboratorio de arriba.
+- `22/tcp` es SSH. Si solo usas SSH por Tailscale, salta esta regla y deja que la regla `tailscale0` lo cubra (la [guía de configuración de Tailscale](/es/guia-configuracion-tailscale/) tiene la parte de la malla).
+- `80/tcp` y `443/tcp` son tu reverse proxy. Es la única puerta que debería usar el tráfico público.
+- `from 172.16.0.0/12` mantiene funcionando tu reverse proxy en contenedor. El Paso 3 lo explica.
+- `in on tailscale0` permite que la malla lo alcance todo, puertos de administración incluidos, sin abrirlos a internet.
+- `--force` omite el aviso "this may disrupt existing ssh connections".
 
-Luego verifica:
+Añade la regla `22/tcp` antes de `--force enable`, y mantén abierta tu sesión SSH actual mientras pruebas un segundo login.
+
+Después verifica:
 
 ```bash
 sudo ufw status verbose
 ```
 
-Quieres ver `Default: deny (incoming), allow (outgoing), deny (routed)` y tu lista de permisos debajo.
+Debes ver `Default: deny (incoming), allow (outgoing), deny (routed)` y, debajo, tu lista de permisos.
 
-<Notice type="info" title="La política routed es tu aliada">
-Las versiones recientes de ufw añaden una tercera política por defecto: `deny (routed)`. Se aplica al tráfico reenviado a través del host — que es exactamente cómo funcionan los puertos publicados de Docker. Así que una vez que ufw está activo, puertos publicados como `5432` se descartan desde internet aunque sigan en tus archivos compose. Si estás en un ufw más antiguo y los puertos de Docker aún se cuelan, la solución es la cadena iptables `DOCKER-USER`, explicada en [cómo arreglar que Docker evite el firewall](/es/docker-evita-firewall/).
-</Notice>
-
-## Paso 3: La trampa — ufw mató mi reverse proxy
+## Paso 3: el 502 del reverse proxy
 
 Aquí está la parte que te ahorrará un ataque de pánico.
 
-Mi configuración: una app de agente de IA corriendo en el host en el puerto 4111, con un contenedor Caddy haciendo reverse proxy de un subdominio hacia ella vía `host.docker.internal:4111`. Patrón estándar: el proxy vive en Docker, el backend vive en el host, y `host.docker.internal` (con `host-gateway` en `extra_hosts`) mapea a la IP del gateway del bridge del host.
+Mi configuración: una app de agente de IA ejecutándose en el host en el puerto 4111, con un contenedor Caddy haciendo de reverse proxy de un subdominio hacia ella vía `host.docker.internal:4111`. Patrón estándar: el proxy vive en Docker, el backend vive en el host, y `host.docker.internal` (con `host-gateway` en `extra_hosts`) apunta a la IP de la puerta de enlace del puente del host. La documentación de Docker usa el mismo patrón para un `python3 -m http.server 8000` en el host ([referencia de docker run](https://docs.docker.com/reference/cli/docker/container/run/)).
 
-Después de `ufw enable`, el subdominio devolvió **502 Bad Gateway**. El contenedor de Caddy ya no podía alcanzar el host. Mi primera idea fue que había configurado mal el firewall. No era eso.
+Después de `ufw enable`, el subdominio devolvía **502 Bad Gateway**. El contenedor Caddy ya no podía llegar al host. Mi primer pensamiento fue que había configurado mal el firewall. No era así.
 
-La razón: `default deny incoming` no bloquea solo la interfaz expuesta a internet. Descarta **cualquier nueva conexión entrante a un puerto del host, desde cualquier interfaz — incluidos tus bridges de Docker**. El contenedor de Caddy conectando desde `172.20.0.6` al gateway del host `172.17.0.1:4111` es tráfico "entrante" en lo que respecta al host. Denegado. Resultado: Caddy recibe una conexión rechazada y devuelve 502.
+El motivo: `default deny incoming` bloquea más que la interfaz mirando a internet. Descarta cualquier conexión entrante nueva a un puerto del host, desde cualquier interfaz, incluidos tus puentes Docker. El contenedor Caddy conectando desde `172.20.0.6` a la puerta de enlace del host `172.17.0.1:4111` es, para el host, tráfico entrante. Denegado. El deny de ufw es un DROP, no un reject: el SYN desaparece, el intento de conexión del proxy expira y Caddy responde 502.
 
-La solución es la regla `172.16.0.0/12` del Paso 2:
-
-```bash
-sudo ufw allow from 172.16.0.0/12 comment 'Docker bridge networks -> host services'
-```
-
-Docker crea sus redes bridge en `172.17.0.0/16` (`docker0`), `172.18.x`, `172.19.x`, `172.20.x`, y así sucesivamente. `172.16.0.0/12` las cubre todas. Esto solo permite que *tus propios contenedores* alcancen los puertos del host — internet no puede falsificar una dirección de origen en tus bridges privados, así que nada se reabre hacia afuera.
-
-Añade la regla, revisa de nuevo `ufw status verbose`, y tu proxy vuelve. En mi caso el sitio devolvió 200 inmediatamente después.
-
-## Paso 4: Verifica — y observa cómo los bots chocan contra el muro
-
-Tres comprobaciones.
-
-**1. Tu sitio público sigue funcionando** (ejecuta desde el propio servidor para que salga por la interfaz pública):
+El arreglo es la regla `172.16.0.0/12`:
 
 ```bash
-curl -sk -o /dev/null -w 'HTTP %{http_code}\n' https://your-domain.com
+sudo ufw allow from 172.16.0.0/12 comment 'Docker bridge networks to host services'
 ```
 
-Espera un `200`.
+Docker crea sus redes de puente en `172.17.0.0/16` (`docker0`), `172.18.x`, `172.19.x`, `172.20.x` y así sucesivamente. `172.16.0.0/12` cubre todas. Solo tus propios contenedores pueden usar esos puentes como origen, así que no se reabre nada al exterior. Una forma más restrictiva permite una red y un puerto: `sudo ufw allow from 172.20.0.0/16 to any port 4111 proto tcp`.
 
-**2. El estado del firewall:**
+Añade la regla, vuelve a comprobar `ufw status verbose` y tu proxy vuelve. En mi caso el sitio devolvió 200 justo después.
+
+![Captura de terminal del laboratorio: ufw activado con deny incoming y deny routed, después sondas desde fuera. La app del host responde 000, web 8080 y db 5432 siguen accesibles, el proxy responde 504 hasta que la regla 172.16.0.0/12 lo convierte en 200](@assets/images/26/08/bsi-security-report-docker-ufw-ufw-502.webp)
+
+*El mismo fallo en el laboratorio: después de `ufw --force enable` la app del host en 8000 queda cerrada desde fuera, web y db siguen accesibles y el `/backend/` del proxy responde 504. Una regla `allow from 172.16.0.0/12` después responde 200. El proxy del laboratorio es nginx con un tiempo de espera de conexión de 3 segundos, así que informa de 504 donde Caddy informa de 502.*
+
+## Paso 4: reglas DOCKER-USER para que ufw se aplique a los puertos de los contenedores
+
+Dos herramientas cierran un puerto publicado: una regla para ahora mismo, y un bloque que hace que las propias reglas `route` de ufw se apliquen a los contenedores.
+
+### Cierra un puerto ahora mismo
+
+```bash
+sudo iptables -I DOCKER-USER -i eth0 -p tcp --dport 5432 -j DROP
+```
+
+Usa el puerto del contenedor, no el del host. Cuando un paquete llega a `DOCKER-USER`, Docker ya ha reescrito el destino, así que `8080:80` coincide con `--dport 80`. La regla vive en memoria, y un reinicio la elimina.
+
+Verifica:
+
+```bash
+sudo iptables -S DOCKER-USER
+```
+
+La nueva regla aparece como `-A DOCKER-USER -i eth0 -p tcp -m tcp --dport 5432 -j DROP`, y `nc -zv -w 3 your-server-ip 5432` desde otra máquina expira.
+
+### Haz que las reglas route de ufw se apliquen a los contenedores
+
+Las reglas `route` de ufw acaban en `ufw-user-forward`, una cadena a la que Docker nunca salta. El [proyecto ufw-docker](https://github.com/chaifeng/ufw-docker) lo arregla con un bloque al final de `/etc/ufw/after.rules` que envía `DOCKER-USER` por `ufw-user-forward` y descarta el resto. ufw carga `before.rules`, `user.rules` y `after.rules` en cada recarga y arranque (`man ufw-framework`).
+
+La guía completa del script ufw-docker, Traefik y firewalld está en [cómo arreglar que Docker evite el firewall](/es/docker-evita-firewall/).
+
+```
+# BEGIN UFW AND DOCKER
+*filter
+:ufw-user-forward - [0:0]
+:ufw-docker-logging-deny - [0:0]
+:DOCKER-USER - [0:0]
+-A DOCKER-USER -j ufw-user-forward
+
+-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+-A DOCKER-USER -m conntrack --ctstate INVALID -j DROP
+-A DOCKER-USER -i docker0 -o docker0 -j ACCEPT
+
+-A DOCKER-USER -j RETURN -s 10.0.0.0/8
+-A DOCKER-USER -j RETURN -s 172.16.0.0/12
+-A DOCKER-USER -j RETURN -s 192.168.0.0/16
+
+-A DOCKER-USER -j ufw-docker-logging-deny -m conntrack --ctstate NEW -d 10.0.0.0/8
+-A DOCKER-USER -j ufw-docker-logging-deny -m conntrack --ctstate NEW -d 172.16.0.0/12
+-A DOCKER-USER -j ufw-docker-logging-deny -m conntrack --ctstate NEW -d 192.168.0.0/16
+
+-A DOCKER-USER -j RETURN
+
+-A ufw-docker-logging-deny -m limit --limit 3/min --limit-burst 10 -j LOG --log-prefix "[UFW DOCKER BLOCK] "
+-A ufw-docker-logging-deny -j DROP
+
+COMMIT
+# END UFW AND DOCKER
+```
+
+Después recarga y permite los puertos que siguen públicos:
+
+```bash
+sudo ufw reload
+sudo ufw route allow proto tcp from any to any port 80
+```
+Con el bloque cargado, ningún puerto publicado responde desde fuera hasta que una regla `route` lo permite. El laboratorio midió que web y db quedaban cerrados justo después de la recarga. Las reglas `route` también coinciden con el puerto del contenedor: `80` aquí es el puerto del contenedor detrás de `8080:80`. Si tu reverse proxy corre como contenedor, permite 80 y 443 de esta forma.
+
+![Captura de terminal del laboratorio: el final de after.rules con el bloque DOCKER-USER, ufw reload, una regla route allow para el puerto 80 que se muestra como ALLOW FWD, después sondas desde fuera que alcanzan web 8080 pero no db 5432 ni la app del host](@assets/images/26/08/bsi-security-report-docker-ufw-after-rules.webp)
+
+*El bloque al final de `/etc/ufw/after.rules`, después `ufw reload` y `ufw route allow proto tcp from any to any port 80`. La regla route se muestra como `ALLOW FWD`; web sigue accesible y db no.*
+
+![Captura de terminal del laboratorio: sudo iptables -S DOCKER-USER lista las reglas del bloque, una sonda a 5432 no obtiene respuesta y los contadores de paquetes de la cadena de denegación crecen](@assets/images/26/08/bsi-security-report-docker-ufw-docker-user-chain.webp)
+
+*Verifica con `sudo iptables -S DOCKER-USER`: las reglas del bloque están en la cadena. `sudo iptables -L DOCKER-USER -n -v` muestra los paquetes que vio cada regla, y el contador de la cadena de denegación crece con cada sonda bloqueada.*
+
+El laboratorio mostró una cosa más que el README de ufw-docker solo insinúa: `ufw reload` no limpia las reglas que un `after.rules` anterior puso en `DOCKER-USER`. Cuando elimines el bloque, vacía la cadena a mano (`sudo iptables -F DOCKER-USER`) o reinicia, o las reglas antiguas siguen ejecutándose.
+
+## Reglas de firewall para un host Docker: la tabla completa
+
+Cada regla de este artículo en un solo sitio. "Vive en" te dice qué sobrevive a un reinicio.
+
+| Objetivo | Comando | Vive en | Úsalo cuando |
+|---|---|---|---|
+| Descartar conexiones entrantes nuevas por defecto | `sudo ufw default deny incoming` | ufw | Siempre, para servicios del host |
+| Descartar tráfico enrutado por defecto | `sudo ufw default deny routed` | ufw | Siempre; importa para VPN y enrutamiento de subredes, no para las reglas de Docker |
+| Mantener SSH accesible | `sudo ufw allow 22/tcp` | ufw | Antes de `ufw enable`, siempre |
+| Permitir que los contenedores alcancen servicios del host | `sudo ufw allow from 172.16.0.0/12` | ufw | Un contenedor proxy llama a `host.docker.internal` |
+| Mantener los puertos de administración en la malla | `sudo ufw allow in on tailscale0` | ufw | Usas Tailscale |
+| Cerrar un puerto publicado ahora | `sudo iptables -I DOCKER-USER -i eth0 -p tcp --dport 5432 -j DROP` | memoria (`DOCKER-USER`) | Una emergencia; desaparece tras un reinicio |
+| Hacer que las reglas `ufw route` se apliquen a los contenedores | el bloque `after.rules` del Paso 4 | `/etc/ufw/after.rules` | Cada host Docker; bloquea todos los puertos publicados hasta que se permitan |
+| Permitir un puerto publicado | `sudo ufw route allow proto tcp from any to any port 80` | ufw, a través del bloque | El proxy o un servicio corre en un contenedor |
+| Permitir solo un contenedor | `sudo ufw route allow proto tcp from any to 172.18.0.3 port 5432` | ufw, a través del bloque | Un único contenedor necesita un puerto |
+| Limitar un puerto a un rango de origen | `sudo iptables -I DOCKER-USER -i eth0 ! -s 203.0.113.0/24 -j DROP` | memoria (`DOCKER-USER`) | Puertos de administración para una sola oficina, sin VPN |
+| Mantener un puerto solo en el host | `"127.0.0.1:5432:5432"` | `compose.yml` | Por defecto para todo lo que esté detrás del proxy |
+| Poner cada nueva red en loopback por defecto | `default-network-opts` con `host_binding_ipv4=127.0.0.1` | `/etc/docker/daemon.json` | Muchos stacks, un valor por defecto seguro |
+| Permitir que CrowdSec bloquee también en puertos de contenedores | `iptables_chains` con `DOCKER-USER` | la configuración del firewall bouncer | Después de instalar CrowdSec |
+
+Tres de estas necesitan una nota. La regla de rango de origen necesita una regla de aceptación por encima, para que las respuestas a las propias conexiones salientes de los contenedores sigan pasando: ejecuta primero el DROP y después `sudo iptables -I DOCKER-USER -m state --state RELATED,ESTABLISHED -j ACCEPT` ([Docker con iptables](https://docs.docker.com/engine/network/firewall-iptables/)). El valor por defecto de todo el daemon está documentado en [Setting the default bind address](https://docs.docker.com/engine/network/port-publishing/): `"default-network-opts": {"bridge": {"com.docker.network.bridge.host_binding_ipv4": "127.0.0.1"}}` en `daemon.json` hace que cada nueva red definida por el usuario publique en loopback a menos que un servicio indique otra cosa. La fila de CrowdSec es la lista `iptables_chains` en `/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml`: añade `DOCKER-USER` cuando expongas un contenedor, o las IPs baneadas siguen alcanzándolo ([Firewall bouncer de CrowdSec](https://docs.crowdsec.net/u/bouncers/firewall/)).
+
+### Verifica
+
+Ejecuta estos desde el servidor, y el último desde otra máquina:
 
 ```bash
 sudo ufw status verbose
+sudo iptables -S DOCKER-USER
+docker ps --format 'table {{.Names}}\t{{.Ports}}\t{{.Image}}'
+nc -zv -w 3 your-server-ip 5432
 ```
 
-**3. La parte satisfactoria — las sondas bloqueadas:**
+`nc` debe expirar en todos los puertos excepto en los que permites. Un `succeeded!` en 5432 significa que el puerto sigue abierto. Los flags y tiempos de espera de `nc` están en [comprobar puertos remotos con nc](/es/comprobar-puerto-remoto-linux-nc/).
 
-```bash
-sudo journalctl -k --no-pager | grep 'UFW BLOCK' | tail -10
-```
-
-A los pocos minutos de activar ufw, el mismo tipo de escáneres que provocaron mi informe chocó contra el muro:
+La parte del host aparece en el log del kernel. A los pocos minutos de activar ufw, el mismo tipo de escáneres que me delataron chocaron contra el muro:
 
 ```
 kernel: [UFW BLOCK] IN=eth0 ... SRC=186.236.254.56 ... DPT=5432 SYN
@@ -168,20 +299,44 @@ kernel: [UFW BLOCK] IN=eth0 ... SRC=178.128.214.243 ... DPT=23 SYN
 kernel: [UFW BLOCK] IN=eth0 ... SRC=91.230.168.148 ... DPT=50050 SYN
 ```
 
-Puerto 5432 — exactamente lo que el informe del BSI señaló — además de Telnet (23) y puertos aleatorios. Todo descartado. Ese es el punto: la exposición que provocó mi informe ahora es invisible desde internet.
+Puerto 5432, justo lo que marcó el informe del BSI, más Telnet (23) y puertos aleatorios. Esas líneas vienen del recorrido de INPUT, así que demuestran que ufw filtra el host. Un puerto Docker publicado nunca las produce, y por eso las reglas DOCKER-USER y el cambio en compose importan tanto como la propia activación.
 
-## Paso 5: Defensa en profundidad (haz esto también)
+### Modos de fallo
 
-El firewall cierra las puertas, pero está a un `sudo ufw disable` de abrirlas de nuevo. Haz que la exposición sea estructural:
+- Bloqueado fuera de SSH: ejecutaste `--force enable` antes de `allow 22/tcp`. Usa la consola web del proveedor para entrar y añadir la regla.
+- El sitio responde 502 después de activar: Paso 3. El contenedor proxy no puede alcanzar el servicio del host.
+- El puerto sigue abierto después de `ufw enable`: Paso 4 o Paso 5. `ufw status` luce bien porque ufw nunca vio el paquete.
+- `ufw route allow` no cambia nada: falta el bloque `after.rules`, o usaste el puerto del host en lugar del puerto del contenedor.
+- Reglas DOCKER-USER desaparecidas tras un reinicio: vivían en memoria. Muévelas a `after.rules`.
+- Reglas DOCKER-USER antiguas después de eliminar el bloque: `ufw reload` las conserva. Ejecuta `sudo iptables -F DOCKER-USER` o reinicia.
+- Docker corre con el backend nftables: el daemon no añade el salto a `DOCKER-USER`, así que esas reglas no hacen nada. Comprueba el backend en `docker info`.
 
-**1. Despublica puertos en tus archivos compose.** Si solo otros contenedores necesitan alcanzar un servicio, borra el bloque `ports:` por completo — los contenedores se comunican por el bridge de Docker usando el nombre del servicio. Si necesitas acceso local en el host (por ejemplo, un `psql` local), vincúlalo a loopback en vez de `0.0.0.0`:
+## Paso 5: cierra los puertos en Compose
+
+El firewall cierra las puertas, pero está a un `sudo ufw disable` de volver a abrirlas. Haz la exposición estructural:
+
+**1. Deja de publicar puertos en tus archivos compose.** Si solo otros contenedores necesitan alcanzar un servicio, elimina el bloque `ports:` por completo: los contenedores hablan por el puente Docker usando el nombre del servicio. Si necesitas acceso local desde el host (por ejemplo, un `psql` local), vincula a loopback en lugar de `0.0.0.0`:
 
 ```yaml
 ports:
   - "127.0.0.1:5432:5432"
 ```
 
-**2. Endurece SSH.** Mi servidor tenía `PermitRootLogin yes` y autenticación por contraseña activada. Como ya tienes claves (confírmalo con `ls ~/.ssh/id_ed25519.pub`), añade una configuración drop-in:
+Solo el host Docker puede alcanzar un puerto publicado en `127.0.0.1`, y desde Docker 28.0.0 las reglas del kernel también impiden que los hosts del mismo segmento L2 lo alcanzen ([Publicación de puertos](https://docs.docker.com/engine/network/port-publishing/)). Un stack pgvector como el de la [guía de pgvector y pgAdmin](/es/desplegar-pgvector-pgadmin-docker/) es el candidato evidente: su 5432 pertenece a loopback.
+
+![Captura del laboratorio después del arreglo de compose: docker ps y ss muestran db en 127.0.0.1:5432, DOCKER-USER está vacío, una sonda desde fuera no obtiene respuesta, el contenedor web y el host siguen alcanzando db](@assets/images/26/08/bsi-security-report-docker-ufw-loopback-bind.webp)
+
+*El arreglo de compose en el laboratorio: db está en `127.0.0.1:5432`, DOCKER-USER está vacío y el puerto está cerrado desde fuera. El contenedor web alcanza `db:5432` por nombre de servicio y el host alcanza `127.0.0.1:5432`.*
+
+**2. Haz de loopback el valor por defecto.** Con muchos stacks, la línea `default-network-opts` de la tabla de arriba en `/etc/docker/daemon.json` publica cada nueva red definida por el usuario en `127.0.0.1` a menos que un servicio indique otra dirección.
+
+**3. Pon un proxy delante.** Un contenedor es dueño de 80 y 443 y enruta por nombre de host; cada backend se queda en la red Docker. La guía del [reverse proxy Traefik en Docker](/es/traefik-proxy-docker/) tiene las etiquetas y las notas de endurecimiento.
+
+## Paso 6: endurece SSH y añade CrowdSec
+
+El firewall no toca los dos hallazgos que quedan, ambos en el propio host.
+
+**1. Endurece SSH.** Mi servidor tenía `PermitRootLogin yes` y la autenticación por contraseña activada. Como tienes claves (confirma con `ls ~/.ssh/id_ed25519.pub`), añade una configuración drop-in:
 
 ```bash
 sudo tee /etc/ssh/sshd_config.d/99-hardening.conf <<'EOF'
@@ -191,55 +346,67 @@ KbdInteractiveAuthentication no
 EOF
 ```
 
-Prueba antes de reiniciar, y mantén una segunda sesión SSH abierta:
+Prueba antes de reiniciar, y mantén abierta una segunda sesión SSH:
 
 ```bash
 sudo sshd -t && sudo systemctl restart ssh
 ```
 
-Una guía completa de autenticación por claves, fail2ban y el resto está en la [guía de endurecimiento del servidor SSH](/es/securizar-servidor-ssh-linux/).
+La guía completa de autenticación por clave, fail2ban y el resto está en la [guía para securizar el servidor SSH](/es/securizar-servidor-ssh-linux/).
 
-**3. Pon autenticación a todo lo que no la tenga.** Los paneles de administración y herramientas de desarrollo sin login propio deberían estar detrás de basic auth en el proxy — la misma idea que en [Traefik basic authentication](/es/traefik-autenticacion-basica/).
+**2. Pon autenticación en todo lo que no la tenga.** Los paneles de administración y las herramientas de desarrollo sin propio login deberían estar detrás de basic auth en el proxy, la misma idea que [Traefik autenticación básica](/es/traefik-autenticacion-basica/).
 
-**4. Añade una capa de comportamiento.** Un firewall es estático; herramientas como [CrowdSec](/es/crowdsec-servidor-seguro/) vigilan los logs y bloquean IPs infractoras dinámicamente. Vale la pena tenerla encima.
+**3. Añade una capa de comportamiento.** Un firewall es estático; [CrowdSec](/es/crowdsec-servidor-seguro/) vigila los logs y bloquea IPs infractoras de forma dinámica. Añade `DOCKER-USER` a su lista `iptables_chains` para que los bloqueos alcancen también a tus contenedores. La guía de [configuración de VPS para agentes de IA de programación](/es/vps-configuracion-codificacion-ia/) recorre el orden completo en un servidor nuevo: SSH primero, CrowdSec segundo, reglas de firewall tercero.
 
-## Checklist
+## Checklist para un servidor nuevo previamente expuesto
 
-Aquí está la secuencia exacta que ejecutaría en un servidor nuevo, previamente expuesto:
+Esta es la secuencia exacta que ejecutaría en un servidor nuevo previamente expuesto:
 
 <ListCheck>
 <ul>
 <li>Audita con <code>sudo ss -tulpn</code>, <code>docker ps</code> y <code>sudo ufw status verbose</code></li>
-<li>Anota qué puertos deberían ser públicos (normalmente solo 80 y 443)</li>
-<li>Añade las reglas de ufw del Paso 2 <strong>antes</strong> de activar — incluida la regla del bridge de Docker <code>172.16.0.0/12</code></li>
+<li>Anota qué puertos se supone que deben ser públicos (normalmente solo 80 y 443)</li>
+<li>Vincula cada puerto de backend a <code>127.0.0.1</code> o elimina su bloque <code>ports:</code></li>
+<li>Añade las reglas de ufw del Paso 2 <strong>antes</strong> de activar, incluida la regla del puente Docker <code>172.16.0.0/12</code></li>
 <li>Activa con <code>sudo ufw --force enable</code></li>
-<li>Verifica que tu sitio devuelve 200 y revisa <code>journalctl -k | grep 'UFW BLOCK'</code></li>
-<li>Elimina o vincula a loopback los puertos publicados en cada archivo compose</li>
+<li>Añade el bloque <code>after.rules</code> y <code>ufw route allow</code> para los puertos que siguen públicos</li>
+<li>Verifica desde otra máquina con <code>nc -zv -w 3</code> y comprueba <code>sudo iptables -L DOCKER-USER -n -v</code></li>
+<li>Comprueba <code>sudo journalctl -k | grep 'UFW BLOCK'</code> para ver las sondas que se descartaron</li>
 <li>Endurece SSH (configuración drop-in, <code>sudo sshd -t</code>, reinicio, mantén una segunda sesión)</li>
-<li>Comprueba desde una red externa que solo 22, 80 y 443 responden</li>
+<li>Vuelve a comprobar desde una red externa que solo responden 22, 80 y 443</li>
 </ul>
 </ListCheck>
 
-## FAQ
+## Preguntas frecuentes
 
-<Accordion label="¿Tengo que responder al BSI o a mi proveedor de hosting?" group="faq" expanded="false">
-No. La notificación es informativa. El correo de reenvío de Hetzner lo dice explícitamente: "No necesitas enviarnos una respuesta, ni a nosotros ni al BSI." Si quieres confirmar el hallazgo exacto, busca el número de ticket (`CB-Report#...`) en el informe original y úsalo si alguna vez contactas con [certbund@bsi.bund.de](mailto:certbund@bsi.bund.de). No respondas a la dirección del remitente del correo del informe — no está monitorizada.
+<Accordion label="¿Tengo que responder al informe del BSI o al correo de Hetzner?" group="faq" expanded="false">
+No. El correo de reenvío de Hetzner dice "You do not need to send us, or the BSI, a response", y el informe en sí va al contacto de abuso de la red, no a ti. El único trabajo es cerrar el puerto. Si alguna vez contactas con CERT-Bund, guarda el número de ticket `CB-Report#` del informe original y escribe a certbund@bsi.bund.de, nunca a la dirección del remitente del correo del informe.
 </Accordion>
 
-<Accordion label="¿ufw realmente bloquea los puertos publicados de Docker?" group="faq" expanded="false">
-En las versiones modernas, sí. La política por defecto `deny (routed)` de ufw se aplica al tráfico reenviado, que es cómo los puertos publicados de Docker llegan a los contenedores, así que se descartan desde internet. En versiones antiguas de ufw, las reglas iptables propias de Docker se evaluaban antes que el firewall y podían evitarlo por completo — la solución con la cadena `DOCKER-USER` está documentada en [cómo arreglar que Docker evite el firewall](/es/docker-evita-firewall/). En cualquier caso, el enfoque de doble seguridad es despublicar los puertos en compose.
+<Accordion label="¿ufw bloquea los puertos que Docker publica?" group="faq" expanded="false">
+No. Las reglas nat y FORWARD de Docker se ejecutan antes que las cadenas de ufw, y la documentación de Docker describe las dos como incompatibles para puertos publicados. En el laboratorio del 2026-11-29, web 8080 y db 5432 siguieron accesibles después de `sudo ufw --force enable` con `deny (routed)`, mientras la app del host en 8000 quedó cerrada. Cierra los puertos de los contenedores con una vinculación a loopback, una regla DOCKER-USER o el bloque `after.rules` del Paso 4.
 </Accordion>
 
-<Accordion label="¿Por qué mi reverse proxy devolvió 502 después de activar ufw?" group="faq" expanded="false">
-Porque `default deny incoming` también bloquea el tráfico de contenedor a host a través del bridge de Docker. Si tu contenedor proxy alcanza un servicio del host vía `host.docker.internal:PORT`, la conexión llega a la cadena INPUT del host como tráfico entrante y se descarta. Permite el rango del bridge de Docker con `sudo ufw allow from 172.16.0.0/12` y el proxy vuelve a conectar.
+<Accordion label="¿Por qué mi reverse proxy devuelve 502 después de activar ufw?" group="faq" expanded="false">
+El contenedor proxy alcanza los servicios del host a través de la cadena INPUT del host, y `default deny incoming` descarta esos paquetes, así que el intento de conexión del proxy expira. `sudo ufw allow from 172.16.0.0/12` deja pasar los puentes Docker. En el laboratorio el proxy pasó de 504 a 200 justo después de la regla, así que añádela antes de activar en un servidor nuevo.
 </Accordion>
 
-<Accordion label="¿Debería arreglar los puertos aunque el firewall los bloquee?" group="faq" expanded="false">
-Sí. El firewall está a un comando de ser desactivado (accidentalmente o durante una depuración), y entonces cada puerto publicado vuelve a ser público. Eliminar o vincular a loopback los `ports:` en compose hace que la exposición sea estructural en vez de incidental. También reduce la superficie de ataque desde la perspectiva del contenedor — menos sockets alcanzables, menos CVEs que importan.
+<Accordion label="¿Una regla DOCKER-USER debe usar el puerto del host o el del contenedor?" group="faq" expanded="false">
+El puerto del contenedor. Docker reescribe el destino antes de que el paquete llegue a `DOCKER-USER`, así que un mapeo `8080:80` coincide con `--dport 80`, nunca con `8080`. Para coincidir con el puerto que escribió el cliente, usa la extensión conntrack: `-m conntrack --ctorigdstport 8080`.
 </Accordion>
 
-## Conclusión
+<Accordion label="¿Cómo hago que una regla DOCKER-USER sobreviva a un reinicio?" group="faq" expanded="false">
+Ponla en `/etc/ufw/after.rules` con el bloque del Paso 4 y después ejecuta `sudo ufw reload`. ufw carga `before.rules`, `user.rules` y `after.rules` en cada arranque, así que el bloque vuelve por sí solo. Una regla añadida con `sudo iptables -I DOCKER-USER` vive en memoria hasta el siguiente reinicio.
+</Accordion>
 
-La notificación del BSI no era una amenaza — era un escaneo de vulnerabilidades gratuito, cortesía del gobierno alemán. Los servicios expuestos eran culpa mía: puertos Docker publicados olvidados tras la configuración, ningún firewall en el host y valores SSH débiles por defecto. Veinte minutos de auditoría más un conjunto de reglas de firewall lo cerraron todo, y la única sorpresa real (la trampa del bridge de Docker vs. ufw) ahora es una regla de una línea en mi configuración estándar de servidores.
+<Accordion label="¿Qué cambió en Docker 28 y 29 para estas reglas?" group="faq" expanded="false">
+Docker 28.0.1 movió la mayoría de las reglas a `DOCKER-FORWARD`, `DOCKER-CT` y `DOCKER-BRIDGE`, y 28.2.2 eliminó el RETURN implícito de `DOCKER-USER`. Docker 29.0.0 añadió la opción `firewall-backend` e imprime el backend en `docker info`. Con `nftables` el daemon no añade el salto a `DOCKER-USER`, así que mantén el backend `iptables` por defecto para estas reglas.
+</Accordion>
 
-Si estás autoalojando en un VPS, dedica esos 20 minutos hoy. Los escáneres lo harán sin duda.
+<Accordion label="¿Debo desactivar las reglas iptables de Docker en daemon.json?" group="faq" expanded="false">
+No. La documentación de Docker califica la opción como inadecuada para la mayoría de usuarios: los contenedores pierden el enmascaramiento y todos los puertos de los contenedores pasan a ser accesibles desde la red local. Vincula los puertos a `127.0.0.1` y usa `DOCKER-USER` en su lugar.
+</Accordion>
+
+<Accordion label="¿Cuándo dejan de llegar informes del BSI después de cerrar el puerto?" group="faq" expanded="false">
+En el siguiente escaneo. Shadowserver escanea a diario, y las preguntas frecuentes del BSI dicen que, una vez solucionado el problema, no llega ningún informe con una marca de tiempo posterior. Compara la marca de tiempo del informe con la hora a la que cerraste el puerto, y un informe posterior significa que el puerto sigue respondiendo.
+</Accordion>

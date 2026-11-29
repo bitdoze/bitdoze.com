@@ -351,18 +351,18 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 99 | [Mastra MCP vs Native Tools: Which Should Your Agent Use?](../src/content/posts/mastra-tools-vs-mcp.mdx) | 2026-07-30 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 100 | [100+ Essential Linux Commands You MUST Know (2026 Guide)](../src/content/posts/linux-commands.mdx) | 2024-07-10 | 2026-07-31 | updated | 2026-07-31 | n/a |
 | 101 | [How to Secure an SSH Server in Linux: Hardening Guide](../src/content/posts/secure-ssh-server-linux.mdx) | 2024-07-12 | 2026-07-31 | updated | 2026-07-31 | n/a |
-| 102 | [60+ Best AI GitHub Repos in 2026 (Actively Maintained Only)](../src/content/posts/top-ai-github-repos.mdx) | 2026-07-31 | 2026-07-31 | not updated | not updated (file 2026-10-19) | not updated (file 2026-11-15) |
+| 102 | [70 best AI GitHub repos in 2026 (actively maintained)](../src/content/posts/top-ai-github-repos.mdx) | 2026-07-31 | 2026-11-29 | updated | 2026-11-29 | 2026-11-29 |
 | 103 | [Docmost Docker Compose Install: Self-Hosted Wiki for Teams](../src/content/posts/docmost-docker-install.mdx) | 2024-07-29 | 2026-08-01 | updated | 2026-08-01 | n/a |
 | 104 | [FileBrowser Quantum Docker Setup: Self-Hosted File Manager](../src/content/posts/deploy-filebrowser-docker.mdx) | 2024-07-26 | 2026-08-02 | updated | 2026-08-02 | n/a |
 | 105 | [Traefik Reverse Proxy in Docker: Complete Setup Guide](../src/content/posts/traefik-proxy-docker.mdx) | 2024-07-30 | 2026-08-02 | updated | 2026-08-02 | n/a |
 | 106 | [Traefik Wildcard Certificate: Free Let's Encrypt + Cloudflare](../src/content/posts/traefik-wildcard-certificate.mdx) | 2024-08-01 | 2026-08-02 | updated | 2026-08-02 | n/a |
-| 107 | [Kie.ai Video Generation Guide: Veo 3.1, Kling 3.0 & Seedance API](../src/content/posts/kie-ai-video-generation.mdx) | 2026-08-03 | 2026-08-03 | not updated | not updated (file 2026-10-19) | n/a |
-| 108 | [Get DeepSeek V4 Flash, GPT 5.6 Luna, Qwen 3.8 Max and Kimi K3 for Cheap: OpenCode Go vs ClinePass](../src/content/posts/opencode-go-vs-clinepass-cheap-models.mdx) | 2026-08-03 | 2026-08-03 | not updated | not updated (file 2026-10-19) | n/a |
+| 107 | [Kie.ai Video Generation Guide: Veo 3.1, Kling 4.0, Seedance](../src/content/posts/kie-ai-video-generation.mdx) | 2026-08-03 | 2026-11-29 | updated | 2026-11-29 | n/a |
+| 108 | [OpenCode Go vs ClinePass: Cheap Coding Models Compared](../src/content/posts/opencode-go-vs-clinepass-cheap-models.mdx) | 2026-08-03 | 2026-11-29 | updated | 2026-11-29 | n/a |
 | 109 | [Traefik Basic Authentication: Secure Your Docker Services](../src/content/posts/traefik-basic-authentication.mdx) | 2024-08-02 | 2026-08-03 | updated | 2026-08-03 | n/a |
 | 110 | [Traefik HTTP to HTTPS Redirect: Complete v3 Setup Guide](../src/content/posts/traefik-redirect-http-https.mdx) | 2024-08-02 | 2026-08-03 | updated | 2026-08-03 | n/a |
 | 111 | [How to Add a Floating Menu to a Carrd Website](../src/content/posts/carrd-floating-menu.mdx) | 2024-08-28 | 2026-08-04 | updated | 2026-08-04 | 2026-08-04 |
 | 112 | [How to Install Memos with Docker Compose: EASY STEPS!](../src/content/posts/memos-install.mdx) | 2024-08-14 | 2026-08-04 | updated | 2026-08-04 | n/a |
-| 113 | [BSI Security Report from Hetzner: How I Secured My Docker Server](../src/content/posts/bsi-security-report-docker-ufw.mdx) | 2026-08-05 | 2026-08-05 | not updated | not updated (file 2026-10-19) | n/a |
+| 113 | [BSI Security Report from Hetzner: Fix Exposed Docker Ports](../src/content/posts/bsi-security-report-docker-ufw.mdx) | 2026-08-05 | 2026-11-29 | updated | 2026-11-29 | n/a |
 | 114 | [How To Deploy A Docker Compose App in Dokploy](../src/content/posts/dokploy-docker-compose-app.mdx) | 2024-08-29 | 2026-08-05 | updated | 2026-08-05 | n/a |
 | 115 | [Nexterm Docker Install: Self-Hosted SSH, VNC & RDP Management](../src/content/posts/nexterm-docker-install.mdx) | 2024-09-05 | 2026-08-05 | updated | 2026-08-05 | n/a |
 | 116 | [Configure Postfix to Send Email Using External SMTP Servers](../src/content/posts/postfix-external-smtp.mdx) | 2024-09-18 | 2026-08-06 | updated | 2026-08-06 | n/a |
@@ -381,7 +381,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 129 | [Creative Sound Blaster GS5 Review: Still Worth It in 2026?](../src/content/posts/sound-blaster-gs5-review.mdx) | 2025-02-10 | 2026-08-12 | updated | 2026-08-12 | n/a |
 | 130 | [FastHTML Multi-Page Website: Complete Structure Tutorial](../src/content/posts/fasthtml-multiple-pages.mdx) | 2025-02-26 | 2026-08-13 | updated | 2026-08-13 | n/a |
 | 131 | [FastHTML for Beginners: Build a UI for Your Python App](../src/content/posts/fasthtml-start.mdx) | 2025-02-26 | 2026-08-13 | updated | 2026-08-13 | n/a |
-| 132 | [Self-Hosted Shared Inbox for $5/Month: HQBase Review](../src/content/posts/hqbase-self-hosted-shared-inbox.mdx) | 2026-08-13 | 2026-08-13 | not updated | not updated (file 2026-10-19) | n/a |
+| 132 | [Self-Hosted Shared Inbox for $5/Month: HQBase Review](../src/content/posts/hqbase-self-hosted-shared-inbox.mdx) | 2026-08-13 | 2026-11-29 | updated | 2026-11-29 | n/a |
 | 133 | [FastHTML AI Tools: Build a Multi-Page Website Guide](../src/content/posts/fasthtml-complex-ai-tools.mdx) | 2025-03-03 | 2026-08-14 | updated | 2026-08-14 | n/a |
 | 134 | [FastHTML + PydanticAI: Build an AI Web App in Python](../src/content/posts/fasthtml-pydenticai-tools.mdx) | 2025-03-03 | 2026-08-14 | updated | 2026-08-14 | n/a |
 | 135 | [Add a SQLite Database to Your FastHTML App with Fastlite](../src/content/posts/fasthtml-sqlite-db.mdx) | 2025-03-03 | 2026-08-15 | updated | 2026-08-15 | n/a |
@@ -390,7 +390,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 138 | [Deploy a Python uv Project with Git and Railpack in Dokploy](../src/content/posts/dokploy-python-railpack-uv.mdx) | 2025-03-12 | 2026-08-18 | updated | 2026-08-18 | n/a |
 | 139 | [Getting Started with uv: Python Project Setup in 2026](../src/content/posts/uv-get-start.mdx) | 2025-03-12 | 2026-08-18 | updated | 2026-08-18 | n/a |
 | 140 | [Getting Started with Agno Agents: uv, RAG & Memory](../src/content/posts/agno-get-start.mdx) | 2025-03-17 | 2026-08-19 | updated | 2026-08-19 | n/a |
-| 141 | [Fish Audio Image & Video Generation: Lip-Sync, Creative Suite 2026](../src/content/posts/fish-audio-image-video-generation.mdx) | 2026-08-20 | 2026-08-20 | not updated | not updated (file 2026-10-19) | n/a |
+| 141 | [Fish Creative by Fish Audio: Lip-Sync, Image & Video](../src/content/posts/fish-audio-image-video-generation.mdx) | 2026-08-20 | 2026-11-29 | updated | 2026-11-29 | n/a |
 | 142 | [Google ADK Multi-Agent Research Team with Tavily & Crawl4AI](../src/content/posts/google-adk-multi-agent-search.mdx) | 2025-04-14 | 2026-08-20 | updated | 2026-08-20 | n/a |
 | 143 | [Agno Workflows Tutorial: AI Article Writer with Streamlit](../src/content/posts/agno-workflow-writing-team.mdx) | 2025-04-15 | 2026-08-21 | updated | 2026-08-21 | n/a |
 | 144 | [Pluton: Self-Hosted Backups with Restic and Rclone](../src/content/posts/pluton-self-hosted-backup.mdx) | 2026-08-21 | 2026-08-21 | not updated | not updated (file 2026-10-19) | n/a |
@@ -654,7 +654,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 402 | [Tailscale Setup Guide: MagicDNS, Subnets & Exit Nodes](../src/content/posts/tailscale-setup-guide.mdx) | 2026-11-19 | 2026-11-19 | not updated | not updated (file 2026-11-19) | not updated (file 2026-11-19) |
 | 403 | [VPS Setup for AI Coding Agents: Secure & Ready to Code](../src/content/posts/vps-ai-coding-setup.mdx) | 2026-04-20 | 2026-11-19 | updated | not updated (file 2026-10-19) | n/a |
 | 404 | [Best Docker Desktop Alternatives 2026: OrbStack, Colima, Kiri](../src/content/posts/best-docker-desktop-alternatives.mdx) | 2026-11-20 | 2026-11-20 | not updated | not updated (file 2026-11-20) | not updated (file 2026-11-20) |
-| 405 | [Black Friday Home Server & Homelab Deals 2026](../src/content/posts/black-friday-home-server-deals.mdx) | 2026-09-21 | 2026-11-27 | updated | 2026-11-27 | 2026-11-27 |
+| 405 | [Black Friday Home Server & Homelab Deals 2026](../src/content/posts/black-friday-home-server-deals.mdx) | 2026-09-21 | 2026-11-28 | updated | 2026-11-27 | 2026-11-27 |
 | 406 | [How to block ads, malware, and ISP tracking with encrypted DNS](../src/content/posts/block-ads-malware-dns-protection.mdx) | 2026-01-12 | 2026-11-20 | updated | 2026-11-20 | 2026-11-20 |
 | 407 | [Forgejo vs Gitea (2026): Differences & Actions Runner Guide](../src/content/posts/forgejo-vs-gitea-self-hosted.mdx) | 2026-11-20 | 2026-11-20 | not updated | not updated (file 2026-11-20) | not updated (file 2026-11-20) |
 | 408 | [GitHub Copilot Alternatives: 5 Cheaper Picks for 2026](../src/content/posts/github-copilot-alternatives-2026.mdx) | 2026-04-30 | 2026-11-20 | updated | 2026-11-20 | 2026-11-20 |
