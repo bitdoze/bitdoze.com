@@ -405,7 +405,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 153 | [Add Users to a Docker Container: Non-Root User Guide](../src/content/posts/add-users-to-docker-container.mdx) | 2023-07-03 | 2026-08-26 | updated | 2026-08-26 | n/a |
 | 154 | [Rsync Exclude Files & Directories: Copy to a Remote Machine](../src/content/posts/exclude-directories-files-copy-remote-machine.mdx) | 2023-07-07 | 2026-08-26 | updated | 2026-08-26 | n/a |
 | 155 | [Bulk URL Checker with uv: Find Broken Links in Python](../src/content/posts/uv-url-checker-script.mdx) | 2025-07-24 | 2026-08-27 | updated | 2026-08-27 | n/a |
-| 156 | [Best AI skills for web design: Agent Skills compared (2026)](../src/content/posts/best-ai-skills-for-web-design.mdx) | 2026-08-28 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 156 | [Best AI skills for web design: Agent Skills compared (2027)](../src/content/posts/best-ai-skills-for-web-design.mdx) | 2026-08-28 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
 | 157 | [Podman vs Docker: Which Container Tool in 2026-2027?](../src/content/posts/podman-vs-docker.mdx) | 2024-07-17 | 2026-08-28 | updated | 2026-08-28 | n/a |
 | 158 | [What Postgres can replace: Redis, Elasticsearch and more](../src/content/posts/what-postgres-replaces.mdx) | 2026-08-28 | 2026-11-30 | updated | 2026-11-30 | n/a |
 | 159 | [Why You Need a Home Server in 2026: Digital Independence](../src/content/posts/why-need-home-server.mdx) | 2025-07-28 | 2026-08-28 | updated | 2026-08-28 | n/a |
@@ -425,7 +425,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 173 | [Astro Build Speed Optimization: 35 to 127 Pages/Second](../src/content/posts/astro-ssg-build-optimization.mdx) | 2025-09-05 | 2026-09-04 | updated | 2026-09-04 | n/a |
 | 174 | [AI Affiliate Websites with Amazon Products (2026 Guide)](../src/content/posts/ai-affiliate-websites-amazon.mdx) | 2025-10-06 | 2026-09-10 | updated | 2026-09-10 | n/a |
 | 175 | [Amp Code Free Is Paused: What It Was and What to Use Instead](../src/content/posts/amp-code-free-ai-coding-agent.mdx) | 2025-10-16 | 2026-09-10 | updated | 2026-09-10 | n/a |
-| 176 | [Astro vs WordPress in 2026: costs, security and ops](../src/content/posts/astro-vs-wordpress.mdx) | 2026-09-10 | 2026-11-30 | updated | 2026-11-30 | n/a |
+| 176 | [Astro vs WordPress in 2027: costs, security and ops](../src/content/posts/astro-vs-wordpress.mdx) | 2026-09-10 | 2026-11-30 | updated | 2026-11-30 | n/a |
 | 177 | [Best 32-Inch 4K OLED Monitors 2026: 9 Picks Compared](../src/content/posts/best-32-inch-oled-monitors-guide.mdx) | 2025-09-29 | 2026-09-10 | updated | 2026-09-10 | n/a |
 | 178 | [Best Headless CMS for Astro in 2026: From No CMS to Enterprise](../src/content/posts/best-headless-cms-for-astro.mdx) | 2026-07-21 | 2026-09-10 | updated | 2026-09-10 | n/a |
 | 179 | [BrightData MCP: AI Web Scraping Guide (5000 Free Requests)](../src/content/posts/brightdata-mcp-guide.mdx) | 2025-10-06 | 2026-09-10 | updated | 2026-09-10 | n/a |
@@ -448,8 +448,8 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 196 | [Docker Compose Secrets: What Works & Secure Alternatives](../src/content/posts/docker-compose-secrets.mdx) | 2024-09-06 | 2026-09-20 | updated | 2026-09-20 | n/a |
 | 197 | [Starship + Ghostty: Turbocharge Your Mac Terminal Setup](../src/content/posts/starship-ghostty-terminal.mdx) | 2025-05-20 | 2026-09-20 | updated | 2026-09-20 | 2026-09-20 |
 | 198 | [How to Build a Link Shortener in Astro (Static Redirect Pages)](../src/content/posts/astro-link-shortener.mdx) | 2026-09-20 | 2026-09-21 | updated | not updated (file 2026-10-19) | n/a |
-| 199 | [The Best 2.5GbE and 10GbE Switch for a Homelab (2026)](../src/content/posts/best-2-5-10gbe-switch-homelab.mdx) | 2026-09-22 | 2026-11-30 | updated | 2026-11-30 | n/a |
-| 200 | [Best Mini PC for Local LLMs and Ollama (2026 Picks)](../src/content/posts/best-mini-pc-local-llm.mdx) | 2026-09-22 | 2026-11-30 | updated | 2026-11-30 | n/a |
+| 199 | [The Best 2.5GbE and 10GbE Switch for a Homelab (2027)](../src/content/posts/best-2-5-10gbe-switch-homelab.mdx) | 2026-09-22 | 2026-11-30 | updated | 2026-11-30 | n/a |
+| 200 | [Best Mini PC for Local LLMs and Ollama (2027 Picks)](../src/content/posts/best-mini-pc-local-llm.mdx) | 2026-09-22 | 2026-11-30 | updated | 2026-11-30 | n/a |
 | 201 | [Best Mini PC for Proxmox in 2026](../src/content/posts/best-mini-pc-proxmox.mdx) | 2026-09-22 | 2026-09-21 | not updated | 2026-11-05 | n/a |
 | 202 | [Best Thunderbolt 5 Dock for MacBook Pro (2026)](../src/content/posts/best-tb5-dock-macbook-pro.mdx) | 2026-09-22 | 2026-09-21 | not updated | 2026-09-21 | n/a |
 | 203 | [Best Thunderbolt 5 NVMe SSD Enclosures 2026: 80Gbps Picks Compared](../src/content/posts/best-tb5-nvme-enclosures.mdx) | 2026-09-21 | 2026-09-21 | not updated | 2026-11-13 | 2026-09-21 |
