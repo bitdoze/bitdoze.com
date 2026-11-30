@@ -1,9 +1,10 @@
 ---
 date: 2026-08-28T00:00:00Z
+lastmod: 2026-11-30T00:00:00Z
 translationKey: "what-postgres-replaces"
-title: "What Postgres Can Replace: Redis, Elasticsearch, MongoDB and More (2026)"
+title: "What Postgres can replace: Redis, Elasticsearch and more"
 meta_title: "What Postgres Can Replace: Redis, Elasticsearch, MongoDB"
-description: "Postgres can replace Redis, Elasticsearch, MongoDB, Pinecone, cron tools and light queues. Real SQL for each swap, honest limits, and what it still can't do."
+description: "What Postgres can replace: Redis, Elasticsearch, MongoDB, Pinecone, cron and light queues, with SQL tested on PostgreSQL 19, real output and honest limits."
 image: "../../assets/images/26/08/what-postgres-replaces-cover.webp"
 categories: ["self-hosting"]
 authors: ["Dragos"]
@@ -16,215 +17,479 @@ import Tabs from "@components/widgets/Tabs.astro";
 import Tab from "@components/widgets/Tab.astro";
 import Accordion from "@components/widgets/Accordion.astro";
 
-My VPS used to run four services for one side project: Postgres for app data, Redis for sessions and rate limits, Meilisearch for product search, and a cron container that restarted things when they broke. Three of the four are gone now. Postgres does the work, and the project has been boring ever since, which is the highest compliment I can give infrastructure.
+Postgres can replace Redis as a cache, Elasticsearch for site search and typo tolerance, MongoDB for document data, cron containers, light queues and managed vector stores. Below is the SQL for each swap, run on PostgreSQL 19.0 on 2026-11-29, with the limit of each one. A crash truncates an `UNLOGGED` table, one primary takes every write, and `ts_rank` is not BM25.
 
-This is not a "Postgres can do everything" manifesto. Some of these swaps are free wins. Others have sharp limits that show up under load. For each one I'll give you the mechanism, SQL you can run today, and the point where you should go back to the dedicated tool.
+My VPS used to run four services for one side project. Postgres held the app data, Redis the sessions and rate limits, Meilisearch the product search, and a cron container restarted things when they broke. Three of the four are gone now. Postgres does the work, and the project has been boring ever since, which is the highest compliment I can give infrastructure.
 
-If you're still deciding whether you need a server at all, read [why a home server makes sense](/why-need-home-server/) first. Everyone else, here's the map.
+This is not a "Postgres can do everything" manifesto. If you are still deciding whether you need a server at all, read [why a home server makes sense](/why-need-home-server/) first.
+
+![One PostgreSQL box in the centre with twelve service boxes around it, each paired with the Postgres feature that takes over its job](../../assets/images/26/08/what-postgres-replaces-map.webp)
+
+*One Postgres, twelve fewer services. Each box names the service you drop and the feature that does the job.*
 
 | Instead of | Use in Postgres | The catch |
 |---|---|---|
-| Redis (cache) | `UNLOGGED` tables | Wiped on crash, not on replicas |
-| Redis (locks, counters) | Advisory locks, atomic upserts | Slower than memory |
-| Pinecone, Qdrant | `pgvector` + HNSW | Index RAM above ~1M vectors |
-| Elasticsearch (most search) | `tsvector` + GIN, `pg_trgm` | Weak relevance ranking |
-| MongoDB | `JSONB` + GIN | One primary, no horizontal writes |
-| Cron containers | `pg_cron` | Dies with the database |
-| RabbitMQ (light use) | `SKIP LOCKED`, `pgmq` | Thousands per second, not millions |
-| InfluxDB | TimescaleDB | Community license terms |
-| Neo4j (light use) | Apache AGE, recursive CTEs | Rare on managed hosts |
-| One-off ETL scripts | Foreign data wrappers | Not a real pipeline |
+| Redis (cache) | `UNLOGGED` table | Postgres truncates it after a crash and never replicates it (2 rows became 0 in the lab) |
+| Redis (locks, counters) | Advisory locks, atomic upserts | One primary holds the lock, and the lock does not span databases |
+| Pinecone, Qdrant | `pgvector` 0.8.7 with HNSW | An index build that no longer fits in `maintenance_work_mem` slows down |
+| Elasticsearch | `tsvector` + GIN, `pg_trgm` | `ts_rank` is not BM25; the GIN plan took 9.909 ms against 476.895 ms for the scan |
+| MongoDB | `jsonb` + GIN | One primary takes the writes; horizontal write scaling is what you give up |
+| cron container | `pg_cron` 1.6.8 (PostgreSQL 19 support since 2026-09-08) | Jobs stop when the database stops |
+| RabbitMQ | `FOR UPDATE SKIP LOCKED` | One primary acknowledges every job; no fan-out, no replay log |
+| Redlock | Advisory locks | Locks keyed by two integers on one primary; not a lock across several databases |
+| InfluxDB | TimescaleDB | No `pg19` image on 2026-11-29 |
+| Neo4j | Recursive CTEs, Apache AGE | AGE's newest tag is a PG 18 release candidate |
+| ETL scripts | `postgres_fdw` (in contrib) | Row by row reads, no scheduling |
 
-## 1. Cache: UNLOGGED tables instead of Redis
+Every capture and every statement marked "lab" ran in the scratch container below. The pgvector, pg_cron, PostGIS, TimescaleDB and Apache AGE statements come from project docs, not from the lab.
 
-Redis earns its keep at sub-millisecond scale. Below that, a table does the job.
+## Run the swaps on PostgreSQL 19 first
 
-`UNLOGGED` tables skip the write-ahead log, which is where Postgres pays for crash safety. Writes get faster, and you accept the trade: if the database crashes, Postgres truncates the table on restart. For a cache, that's the correct behavior anyway. Nobody mourns a lost session cache.
+A scratch container takes a minute and publishes no port. Every capture below came out of it on 2026-11-29.
 
-```sql
-CREATE UNLOGGED TABLE sessions (
-  token text PRIMARY KEY,
-  user_id int NOT NULL,
-  expires_at timestamptz NOT NULL
-);
+```yaml
+services:
+  db:
+    image: postgres:19
+    restart: "no"
+    environment:
+      POSTGRES_PASSWORD: lab-only
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+volumes:
+  pgdata:
 ```
 
-Two limits before you migrate anything. First, UNLOGGED tables are not replicated, so the cache lives only on the primary. Second, a Postgres lookup crosses the network and the query planner, so you get single-digit milliseconds where Redis gives you microseconds. For session storage, response caching, and rate-limit counters on a self-hosted stack, that difference has never mattered on anything I run. It starts to matter around high traffic, and by then you can afford Redis.
+```bash
+docker compose up -d
+docker compose exec db psql -U postgres -c "SELECT version()"
+docker compose down -v   # when you are done, data included
+```
 
-## 2. Vector search: pgvector instead of Pinecone
+The `postgres:19` tag answered `PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)` in the lab. Three things to know before you reuse the file anywhere real:
 
-[pgvector](https://github.com/pgvector/pgvector) adds a vector column type, distance operators, and indexes to Postgres. Embeddings live next to the rows they belong to, which kills the sync job between your database and a managed vector service.
+- No `ports:` line means psql reaches the server only through `docker compose exec`. A published `5432:5432` bypasses ufw, the subject of [the Hetzner BSI report on exposed Docker ports](/bsi-security-report-docker-ufw/).
+- The volume mounts at `/var/lib/postgresql`, not `/var/lib/postgresql/data`, because PostgreSQL 18 and 19 keep the version in the path.
+- A plain `POSTGRES_PASSWORD` is fine for a throwaway; for a box that matters, read [Docker Compose secrets](/docker-compose-secrets/). Several databases fit in one container with the init script from [multiple Postgres databases in one Compose service](/multiple-postgres-databases-docker/), and the [Docker commands you need](/docker-commands/) here are `exec`, `logs` and `down`.
+
+## Can Postgres replace Redis as a cache?
+
+Yes for sessions, response caches and counters, with `UNLOGGED` tables. No for a hot path that needs answers in microseconds, because every lookup is a planned query.
+
+![Terminal capture of an UNLOGGED sessions table with 2 rows before a docker kill and 0 rows after the restart, while a logged audit_probe table keeps its row](../../assets/images/26/08/what-postgres-replaces-unlogged-crash.webp)
+
+*The lab on 2026-11-29: SIGKILL to the postmaster, one restart, and the unlogged table is empty while the logged table is intact.*
+
+`UNLOGGED` tables skip the write-ahead log, so writes cost less than on a normal table. The price is in the [CREATE TABLE docs](https://www.postgresql.org/docs/19/sql-createtable.html#SQL-CREATETABLE-UNLOGGED). Postgres truncates the table after a crash or an unclean shutdown, and its rows never reach replicas. For a cache that is the correct trade, as the capture above shows.
+
+A crash empties the cache, so every reader has to tolerate a miss and rebuild. Sessions survive that; data you cannot rebuild needs a logged table. Replicas do not carry the cache either, and there is no native TTL, so keep an `expires_at` column and delete expired rows on a schedule.
+
+PostgreSQL 19 removes one annoyance of get-or-create code. `ON CONFLICT DO SELECT` returns the existing row without writing a dead tuple first (lab):
+
+```sql
+CREATE UNLOGGED TABLE cache (key text PRIMARY KEY, value jsonb, expires_at timestamptz NOT NULL);
+
+INSERT INTO cache (key, value, expires_at)
+VALUES ('home', '{"v": 3}', now() + interval '5 minutes')
+ON CONFLICT (key) DO SELECT RETURNING key, value;
+
+DELETE FROM cache WHERE expires_at < now();
+```
+
+Against an existing `home` key the insert returned the stored `{"v": 1}` instead of overwriting it. Keep Redis where a layer already depends on it, for example the object cache in [this WordPress, Cloudflare and Redis setup](/speed-up-wordpress-with-cloudflare-varnish-and-redis/).
+
+## Can Postgres replace RabbitMQ as a job queue?
+
+Yes, up to what one primary can write. `FOR UPDATE SKIP LOCKED` lets any number of workers claim rows from one table without waiting for each other.
+
+![Terminal capture where session A locks job 2, session B lists jobs 1, 3, 4 and 5 with FOR UPDATE SKIP LOCKED, and a plain FOR UPDATE fails with a lock timeout](../../assets/images/26/08/what-postgres-replaces-skip-locked.webp)
+
+*Two psql sessions against five jobs, 2026-11-29. The locked row is skipped, never waited for.*
+
+Session A locks job 2 and holds it for twelve seconds. Session B gets every other job at once, then shows what a plain `FOR UPDATE` does instead:
+
+```text
+$ docker compose exec -T db psql -U postgres <<'SQL'
+CREATE TABLE jobs (
+  job_id serial PRIMARY KEY,
+  payload text NOT NULL,
+  status text NOT NULL DEFAULT 'queued'
+);
+INSERT INTO jobs (payload) VALUES ('resize img-1'), ('resize img-2'), ('resize img-3'), ('send invoice 41'), ('send invoice 42');
+SQL
+CREATE TABLE
+INSERT 0 5
+# terminal A: lock job 2 and hold it for 12 seconds
+$ docker compose exec -T db psql -U postgres -c "BEGIN" -c "SELECT job_id FROM jobs WHERE job_id = 2 FOR UPDATE" -c "SELECT pg_sleep(12)" -c "COMMIT" &
+BEGIN
+ job_id 
+--------
+      2
+(1 row)
+
+# terminal B: the other workers get every job except the locked one
+$ docker compose exec -T db psql -U postgres -c "SELECT job_id FROM jobs ORDER BY job_id FOR UPDATE SKIP LOCKED"
+ job_id 
+--------
+      1
+      3
+      4
+      5
+(4 rows)
+
+# without SKIP LOCKED the same claim waits; a one second lock_timeout shows it
+$ docker compose exec -T db psql -U postgres -c "SET lock_timeout = '1s'" -c "SELECT job_id FROM jobs WHERE job_id = 2 FOR UPDATE"
+SET
+ERROR:  canceling statement due to lock timeout
+CONTEXT:  waiting for ShareLock on transaction 687
+while locking tuple (0,2) in relation "jobs"
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT
+```
+
+Without `SKIP LOCKED`, session B sat on `ShareLock` until `lock_timeout` killed the statement. With it, the locked row drops out of the result and session B moves on. The commands here use `docker compose exec -T db`, which works whatever the folder is called; the capture shows the lab's own container name.
+
+![Three workers on the left pulling from a jobs table on the right: jobs 1, 3 and 4 are claimed, job 2 is held by a dead worker and skipped, job 5 waits for the next poll](../../assets/images/26/08/what-postgres-replaces-skip-locked-queue.webp)
+
+*A worker that died mid-job leaves its row locked until the server reclaims its connection. Every other worker skips that row and keeps draining the queue.*
+
+A worker claims with one statement (lab). The subquery locks the oldest queued row, the outer `UPDATE` marks it running, and `RETURNING` hands the payload back:
+
+```sql
+UPDATE jobs SET status = 'running', run_count = run_count + 1, claimed_at = now()
+WHERE job_id = (
+  SELECT job_id FROM jobs WHERE status = 'queued'
+  ORDER BY job_id FOR UPDATE SKIP LOCKED LIMIT 1
+)
+RETURNING job_id, payload;
+```
+
+In the lab this returned jobs 1, 3, 4 and 5 in turn, then `UPDATE 0` while job 2 stayed locked, then job 2 the moment session A committed. The row lock dies with the transaction that holds it.
+
+Two more statements make it a queue you can leave alone. A reclaim sweep puts back rows whose worker died after claiming them, and `NOTIFY` lets workers sleep on `LISTEN new_job` instead of polling. PostgreSQL 19 wakes only the backends listening on that channel.
+
+```sql
+UPDATE jobs SET status = 'queued', claimed_at = NULL
+WHERE status = 'running' AND claimed_at < now() - interval '5 minutes'
+RETURNING job_id;
+
+NOTIFY new_job;   -- producer side
+```
+
+It breaks in three places. One primary acknowledges every job. There is no fan-out of one job to several workers, and a new worker has no replay log to catch up from. For a queue with archiving, [pgmq](https://github.com/pgmq/pgmq) (v1.13.2) wraps the pattern, and pg-boss, Oban and River build job systems on the same clause.
+
+## Can Postgres replace Redlock with advisory locks?
+
+For one primary, yes: `pg_try_advisory_lock` never blocks and needs no extra service. The lock does not span databases, so several primaries still need Redlock or etcd.
+
+![Terminal capture of a two slot advisory lock limiter: worker A acquires slot 1, worker B gets f for slot 1 and t for slot 2, pg_locks shows the holder, then slot 1 is acquired and released after A disconnects](../../assets/images/26/08/what-postgres-replaces-advisory-lock-terminal.webp)
+
+*Session locks in the lab on 2026-11-29. `classid` is `hashtext('tenant-acme')`, `objid` is the slot number.*
+
+The limiter in the capture allows two concurrent jobs per tenant. Worker A takes slot 1 and sleeps. Worker B asks for both slots and gets only the free one:
+
+![Flow of the advisory lock limiter: a request calls pg_try_advisory_lock, a true branch runs the job and later releases the slot, a false branch rejects with 429 or queues](../../assets/images/26/08/what-postgres-replaces-advisory-lock.webp)
+
+*Try a slot, run or reject, release the slot.*
+
+```sql
+SELECT pg_try_advisory_lock(hashtext('tenant-acme'), 1);   -- A: t
+SELECT pg_try_advisory_lock(hashtext('tenant-acme'), s) AS acquired
+FROM generate_series(1, 2) AS s;                            -- B: f, then t
+```
+
+Three rules from the [advisory lock docs](https://www.postgresql.org/docs/19/explicit-locking.html#ADVISORY-LOCKS) and the capture:
+
+- Session locks live until `pg_advisory_unlock` or the session ends. B's lock on slot 2 vanished with B's connection, which is why `pg_locks` showed only A's row.
+- A pooler in transaction mode breaks session locks, because the release can land on another connection. Use `pg_try_advisory_xact_lock` inside a transaction; in the lab, `pg_locks` held one advisory lock before `COMMIT` and zero after.
+- Keys are two integers, `hashtext()` of the tenant name and the slot number. Anyone can compute the same key, so keep the namespace to yourself.
+
+Slots cap concurrency, not requests per minute. For that, an `INSERT ... ON CONFLICT (key, minute) DO UPDATE SET hits = hits + 1` counter returns the running total; two calls in one lab minute returned `1` then `2`.
+
+## Can Postgres replace Elasticsearch for search?
+
+For site search, admin filters and typo tolerance, yes: a `tsvector` column with a GIN index covers them. For faceted product search with tuned relevance, no.
+
+![Terminal capture with EXPLAIN ANALYZE plans: a Seq Scan at 476 ms before the index and a Bitmap Index Scan on the GIN index at 9.9 ms after it](../../assets/images/26/08/what-postgres-replaces-fts-gin-explain.webp)
+
+*Same predicate, 100,000 rows, lab run on 2026-11-29. The second plan reads 1,429 heap blocks through the GIN index instead of scanning the table.*
+
+The code behind the capture seeds 100,000 rows, times the query with no index, adds a stored `tsvector` column with a GIN index, and times it again:
+
+```sql
+CREATE TABLE notes (id int PRIMARY KEY, body text NOT NULL);
+INSERT INTO notes (id, body)
+SELECT g, CASE WHEN g % 7 = 0 THEN 'replication lag fix ' || g ELSE 'ordinary note text ' || g END
+FROM generate_series(1, 100000) AS g;
+
+ALTER TABLE notes ADD COLUMN search tsvector
+  GENERATED ALWAYS AS (to_tsvector('english', body)) STORED;
+CREATE INDEX notes_search_gin ON notes USING gin (search);
+
+EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT count(*) FROM notes WHERE search @@ websearch_to_tsquery('english', 'replication lag');
+```
+
+The two `Execution Time` lines read 476.895 ms when Postgres had to parse every row, and 9.909 ms with the index. `websearch_to_tsquery` takes the syntax people type: quotes for phrases, `OR`, `-word` to exclude. The lab returned 0 rows for `"replication lag" -fix` and 100,000 for `replication OR ordinary`.
+
+Keep the `tsvector` column `STORED`. Virtual generated columns are the default form since PostgreSQL 18, but `CREATE INDEX` on one fails on 19.0 with `indexes on virtual generated columns are not supported` (lab).
+
+Typos are `pg_trgm` territory. A trigram index matches `ThnkPad T14` to `ThinkPad T14` with a similarity of 0.64, above the default `pg_trgm.similarity_threshold` of 0.3:
+
+![Terminal capture of a pg_trgm query where the typo ThnkPad T14 matches ThinkPad T14 with score 0.64285713 and a Bitmap Index Scan on the trigram GIN index](../../assets/images/26/08/what-postgres-replaces-trgm-gin-explain.webp)
+
+*Typo tolerance in the lab on 2026-11-29: the trigram GIN index answers the typo query with a Bitmap Index Scan instead of a Seq Scan.*
+
+```sql
+CREATE TABLE products (id int PRIMARY KEY, name text NOT NULL);
+INSERT INTO products (id, name)
+SELECT g, (ARRAY['ThinkPad T14', 'MacBook Air M4', 'Dell Latitude 7450', 'GeForce RTX 4070', 'Samsung 990 Pro'])[1 + g % 5]
+FROM generate_series(1, 100000) AS g;
+CREATE EXTENSION pg_trgm;
+CREATE INDEX products_name_trgm ON products USING gin (name gin_trgm_ops);
+
+SELECT name, similarity(name, 'ThnkPad T14') AS score, count(*)
+FROM products WHERE name % 'ThnkPad T14' GROUP BY 1, 2;
+```
+
+Ranking is where Postgres loses. Elasticsearch scores with BM25 and exposes per-field boosting. `ts_rank` is a simpler weight, 0.099 for a two-word match in the lab. If search is the product, look at ParadeDB's [pg_search](https://github.com/paradedb/paradedb) (v0.27.1), which runs BM25 inside Postgres, or keep the search engine.
+
+PostgreSQL 19 also made full text search and `pg_trgm` follow the database's locale provider when they classify characters. On a database built with `ICU` or `builtin`, reindex those indexes and recompute stored `tsvector` columns after `pg_upgrade`. The [19 release notes](https://www.postgresql.org/docs/19/release-19.html) recommend both.
+
+## Can Postgres replace MongoDB for documents?
+
+Yes, for document-shaped data that fits one server. `jsonb` keeps each document in a parsed form, a GIN index answers containment queries, and you keep transactions and joins; horizontal write scaling is what you give up.
+
+```sql
+CREATE TABLE events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  payload jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX events_payload_gin ON events USING gin (payload jsonb_path_ops);
+CREATE INDEX events_type_idx ON events ((payload->>'type'));
+
+INSERT INTO events (payload)
+VALUES ('{"type": "login", "user": 42}'),
+       ('{"type": "login", "user": 43, "mfa": true}'),
+       ('{"type": "logout", "user": 42}');
+
+SELECT id, payload FROM events WHERE payload @> '{"type": "login", "mfa": true}';
+```
+
+In the lab the query returned only the event with `mfa` set. `jsonb_path_ops` makes the index smaller and faster for `@>` and supports only that operator; an expression index like `events_type_idx` serves equality on one key. What you do not get is a second primary to write to. If an app needs the MongoDB wire protocol, [FerretDB](https://github.com/FerretDB/FerretDB) (v2.7.0) speaks it on top of Postgres.
+
+## Can Postgres replace cron containers with pg_cron?
+
+Yes, for jobs that need only SQL or an HTTP call. pg_cron runs inside the database, and [v1.6.8](https://github.com/citusdata/pg_cron/blob/main/CHANGELOG.md) added PostgreSQL 19 support on 2026-09-08.
+
+The setup is one line in `postgresql.conf`, a restart and one extension per cluster (from the [pg_cron README](https://github.com/citusdata/pg_cron), not run here):
+
+```sql
+-- postgresql.conf: shared_preload_libraries = 'pg_cron'   (restart required)
+CREATE EXTENSION pg_cron;
+
+SELECT cron.schedule(
+  'nightly',
+  '0 3 * * *',
+  $$DELETE FROM sessions WHERE expires_at < now();
+    REFRESH MATERIALIZED VIEW daily_stats;
+    INSERT INTO job_log (step) VALUES ('nightly done')$$
+);
+
+SELECT jobid, status, return_message, start_time
+FROM cron.job_run_details ORDER BY start_time DESC LIMIT 5;
+```
+
+![Chain of three steps inside one pg_cron job: purge expired sessions, roll up the daily stats view, insert a job_log row, with every run recorded in cron.job_run_details](../../assets/images/26/08/what-postgres-replaces-pg-cron-chain.webp)
+
+*One job, three steps in order, one log row per run. The diagram follows the README; this lab did not run the schedule.*
+
+Every run lands in `cron.job_run_details` with a status and the error text, so debugging is a SELECT. The README notes that nothing cleans that table, so schedule the cleanup like any other job; `cron.unschedule('nightly')` removes a job.
+
+A multi-statement command string runs as one transaction unless it contains `BEGIN` or `COMMIT` (the [psql docs](https://www.postgresql.org/docs/19/app-psql.html); pg_cron sends its command the same way, with one `PQsendQuery` call). A lab check with a failing second statement left zero rows behind, so a failing roll-up rolls the purge back too.
+
+Two limits: `pg_cron` installs into one database per cluster (`cron.schedule_in_database()` covers the others), and the scheduler dies with the database. Pair it with pg_net when a job has to call a URL.
+
+## Which other services can Postgres replace?
+
+Five more: Pinecone and Qdrant, a GIS engine, InfluxDB, Neo4j and ETL scripts.
+
+- Vector search: pgvector 0.8.7 instead of Pinecone (project docs, not run here)
+- Geospatial data: PostGIS 3.7.0 (project docs, not run here)
+- Time-series: TimescaleDB 2.32.1 (project docs, not run here)
+- Graphs: a recursive CTE (ran in the lab) or Apache AGE (project docs)
+- ETL glue: `postgres_fdw` (ran in the lab)
+
+### Vector search: pgvector instead of Pinecone
+
+[pgvector](https://github.com/pgvector/pgvector) 0.8.7 (2026-10-01) supports Postgres 13 and up and has a `pgvector/pgvector:pg19` image. Embeddings live next to the rows they belong to, which removes the sync job to a managed vector service (README, not run here):
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;
 
-CREATE TABLE docs (
-  id bigserial PRIMARY KEY,
-  body text,
-  embedding vector(1536)
-);
-
+CREATE TABLE docs (id bigserial PRIMARY KEY, body text, embedding vector(1536));
 CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops);
 
-SELECT id, body FROM docs
-ORDER BY embedding <=> $1
-LIMIT 5;
+SELECT id, body FROM docs ORDER BY embedding <=> $1 LIMIT 5;
 ```
 
-The HNSW index handles approximate nearest-neighbor search and comfortably serves the RAG-sized datasets most projects actually have. Somewhere above a million vectors you start caring about index memory and build time, and that's where pgvectorscale from Timescale or a dedicated engine earns its place back.
+The `vector` type holds up to 2,000 dimensions, so 1,536-dimension embeddings fit. The catch is memory. A HNSW graph that no longer fits in `maintenance_work_mem` during a build slows down, per the README. I keep a full setup guide for [pgvector on Docker](/deploy-pgvector-pgadmin-docker/), and the [Mastra assistant guide](/build-ai-agent-mastra/) wires retrieval into a working loop.
 
-I keep a full setup guide for [pgvector on Docker](/deploy-pgvector-pgadmin-docker/), compose file to HNSW index. If you're building agents, the [Mastra assistant guide](/build-ai-agent-mastra/) wires retrieval into a working loop.
+### Geospatial: PostGIS
 
-## 3. Full-text search: tsvector instead of Elasticsearch
-
-Most projects that install Elasticsearch use about five percent of it. The other 95 percent is a document store with an index, which describes Postgres just as well.
-
-The built-in engine parses text, drops stop words, and stems words to their roots, so a search for "running" matches "run". A generated column keeps the index updated without triggers:
+PostGIS 3.7.0 (2026-10-30) requires PostgreSQL 14 to 19 and ships as `postgis/postgis:19-3.7`. The `geography` type measures in meters on a spheroid, and a GiST index serves radius queries ([manual](https://postgis.net/docs/manual-3.7/en/), not run here):
 
 ```sql
-ALTER TABLE articles ADD COLUMN search tsvector
-  GENERATED ALWAYS AS (
-    to_tsvector('english', coalesce(title, '') || ' ' || coalesce(body, ''))
-  ) STORED;
+CREATE EXTENSION postgis;
+CREATE INDEX ON depots USING gist (location);
 
-CREATE INDEX idx_articles_search ON articles USING gin (search);
-
-SELECT title FROM articles
-WHERE search @@ websearch_to_tsquery('english', 'postgres cache');
-```
-
-`websearch_to_tsquery` accepts the sloppy syntax users actually type, quotes and all.
-
-Where Postgres loses: ranking. Elasticsearch scores with BM25 and gives you knobs for everything. `ts_rank` is cruder. For site search, admin panels, and "find my blog post" this is genuinely fine. If search is the product itself, look at ParadeDB's [pg_search](https://github.com/paradedb/paradedb), which puts BM25 inside Postgres, or accept that you need the dedicated tool.
-
-## 4. Documents: JSONB instead of MongoDB
-
-MongoDB's original pitch was "schemaless". JSONB gives you the same shape with transactions and joins attached, which turns out to be what people wanted anyway.
-
-```sql
-CREATE TABLE events (
-  id bigserial PRIMARY KEY,
-  payload jsonb NOT NULL,
-  created_at timestamptz DEFAULT now()
-);
-
-CREATE INDEX ON events USING gin (payload);
-
--- every event whose payload contains {"type": "login"}
-SELECT * FROM events WHERE payload @> '{"type": "login"}';
-```
-
-JSONB is stored in a parsed binary form, GIN indexes make containment queries fast, and you can index individual keys inside documents. What you don't get is horizontal write scaling. One Postgres primary writes as fast as one server writes. For the document-shaped workloads of a typical app, that ceiling is far away. If you need the MongoDB wire protocol specifically, FerretDB and AWS's open-sourced DocumentDB extension both sit on top of Postgres.
-
-## 5. Cron: pg_cron instead of schedulers and glue scripts
-
-[pg_cron](https://github.com/citusdata/pg_cron) runs inside the database and speaks real cron syntax:
-
-```sql
-SELECT cron.schedule(
-  'nightly-cleanup',
-  '0 3 * * *',
-  $$DELETE FROM sessions WHERE expires_at < now()$$
-);
-```
-
-Every run and its errors land in `cron.job_run_details`, so debugging is a SELECT instead of a container log dive.
-
-The underrated move is pairing it with pg_net, which fires async HTTP requests from SQL. Scheduled API pings, webhook retries, cache warmups: jobs that used to need a script container now need one line. One catch, and it's an honest one: the scheduler lives where the database lives. A dead database stops your jobs. On a single VPS that was always true anyway; your cron container died with the same box.
-
-## 6. Geospatial: PostGIS instead of a GIS engine
-
-PostGIS is the oldest entry on this list and the least debated. It adds geometry and geography types, spatial indexes, and a few hundred functions.
-
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
-
--- depots within 3 km of a point in Lisbon
 SELECT name FROM depots
-WHERE ST_DWithin(
-  location::geography,
-  ST_MakePoint(-9.14, 38.72)::geography,
-  3000
-);
+WHERE ST_DWithin(location::geography, ST_MakePoint(-9.14, 38.72)::geography, 3000);
 ```
 
-The `geography` type does math on a spheroid, so distances come back in real meters instead of degrees. `ST_Contains` handles polygon checks for delivery zones or flood areas. The catch is operational: PostGIS is a big install, and managed providers each ship their own version. If your app needs "find stores near me", plain lat/lng columns cover it. PostGIS is for when geometry gets serious.
+### Time-series: TimescaleDB
 
-## More swaps, rapid fire
+TimescaleDB 2.32.1 chunks big tables by time and compresses old chunks. Code outside its `tsl/` directory is Apache 2.0. Compression and continuous aggregates sit inside `tsl/` under the Timescale License, free to use but not open source (repo `LICENSE`, 2026-11-29). On that day neither `timescale/timescaledb` nor `timescale/timescaledb-ha` had a `pg19` tag, so this swap pins you to PostgreSQL 18 for now. The two-line start, from the README, not run here:
 
-### Queues: SKIP LOCKED instead of RabbitMQ
+```sql
+CREATE EXTENSION timescaledb;
+SELECT create_hypertable('metrics', 'created_at');
+```
 
-The whole worker pattern is one WHERE clause. `FOR UPDATE SKIP LOCKED` lets many workers pull different rows from the same table without stepping on each other. The [pgmq](https://github.com/pgmq/pgmq) extension wraps it into a proper message queue, and frameworks like pg-boss (Node), Oban (Elixir), and River (Go) already build job systems on this pattern. Honest ceiling: thousands of jobs per second, not hundreds of thousands.
+### Graphs: recursive CTEs and Apache AGE
 
-### Time-series: TimescaleDB instead of InfluxDB
+Org charts, category trees and threaded comments need no extension. A recursive CTE walks them (lab):
 
-TimescaleDB chunks big tables by time, compresses old chunks, and maintains continuous aggregates in the background. For server metrics, sensor data, and dashboards, a hypertable replaces an InfluxDB instance. RDS supports it. Read the community license terms before you build a product on it.
+```sql
+WITH RECURSIVE tree AS (
+  SELECT id, parent_id, name, 1 AS depth FROM categories WHERE parent_id IS NULL
+  UNION ALL
+  SELECT c.id, c.parent_id, c.name, t.depth + 1
+  FROM categories c JOIN tree t ON c.parent_id = t.id
+)
+SELECT repeat('  ', depth - 1) || name AS path FROM tree;
+```
 
-### Locks and rate limits: advisory locks instead of Redlock
+For openCypher queries, [Apache AGE](https://github.com/apache/age) is alive but quiet. On 2026-11-29 its repository is open and the project remains part of Apache. The board appointed a new vice president on 2026-09-16 after months without a report. Its newest tag is a PG 18 release candidate and Docker Hub carries only a `dev_snapshot_PG19` image, so expect to self-host it and check the build for your version.
 
-`SELECT pg_advisory_lock(42)` is a distributed lock with zero extra infrastructure. For rate limits, an atomic upsert counter with a timestamp column does what people deploy Redis for. Slower than memory, yes. Sufficient, usually.
+### ETL glue: foreign data wrappers
 
-### Graphs: recursive CTEs and Apache AGE instead of Neo4j
+`postgres_fdw` reads another Postgres as if it were a local table. This loopback ran in the lab and joined a table to its own foreign copy:
 
-Org charts, category trees, threaded comments: a recursive CTE does these with no extension at all. For real graph queries, [Apache AGE](https://github.com/apache/age) adds openCypher to Postgres. Managed providers rarely ship it, so this swap usually means self-hosting.
+```sql
+CREATE EXTENSION postgres_fdw;
+CREATE SERVER loopback FOREIGN DATA WRAPPER postgres_fdw
+  OPTIONS (host '127.0.0.1', port '5432', dbname 'postgres');
+CREATE USER MAPPING FOR CURRENT_USER SERVER loopback OPTIONS (user 'postgres', password '');
+CREATE SCHEMA app;
+IMPORT FOREIGN SCHEMA public LIMIT TO (events) FROM SERVER loopback INTO app;
 
-### Federated reads: FDWs instead of one-off ETL scripts
+SELECT count(*) FROM app.events;
+```
 
-Foreign data wrappers let Postgres query other databases, CSV files, and Parquet on S3 as if they were local tables. `postgres_fdw` joins across databases, `file_fdw` reads logs. It won't replace your data pipeline, but it retires a surprising number of export scripts.
+PostgreSQL 19 passes `READ ONLY` transactions through to the remote server and can import planner statistics with `import_stats`. It will not replace your data pipeline, but it retires an export script such as the one that would copy `events` into a second database only to read it.
 
-### Fuzzy matching: pg_trgm instead of a search service
+## Why did people move off Redis and Elasticsearch?
 
-Trigram similarity powers "did you mean" autocomplete with one GIN index and `similarity(name, 'ibm') > 0.3`. Typo tolerance for an admin panel does not need its own infrastructure.
+Four of the six rows below trace back to a licence change; RabbitMQ kept MPL 2.0 throughout and InfluxDB 3 Core ships as Apache-2.0. The facts come from the projects' own pages, read on 2026-11-29.
+
+| Service | What changed | Today |
+|---|---|---|
+| Redis | March 2024: version 7.4 moved from BSD-3-Clause to RSALv2 or SSPLv1 | Redis 8 and later add AGPLv3 as a third option; latest 8.12.0 |
+| Valkey | BSD fork created right before the Redis licence change, backed by the Linux Foundation | 9.2.1, released 2026-11-26 |
+| Elasticsearch | 2021: 7.11 moved from Apache 2.0 to SSPL and the Elastic License | AGPLv3 option since 8.16 (September 2024); latest 9.5.7 |
+| MongoDB | SSPL since 2018-10-16; section 13 covers offering the software as a service | Still SSPL |
+| RabbitMQ | MPL 2.0 throughout | 4.4.1; the cost is one more stateful service to run |
+| InfluxDB | 3 Core is the open source release (Apache-2.0); historical queries, HA and read replicas are Enterprise | 3.12.3 |
+
+The Valkey row is the exit that the Redis row explains: a BSD fork taken right before the March 2024 licence change. Consolidating onto Postgres is a different move, and the `pg_cron` row above shows its price. When the one database stops, its jobs stop with it.
 
 ## What Postgres will not replace
 
-Every "Postgres does everything" post skips this part, so here it is.
+| Stays | Why |
+|---|---|
+| Object storage | Large `bytea` values bloat WAL, backups and vacuum. Keep the files in S3-compatible storage such as [RustFS](/rustfs-self-host/) and only the keys in Postgres |
+| Kafka, when several workers need a replay log | One primary acknowledges every message; there is no partitioned fan-out and no replay log for new workers |
+| Redis or Valkey for microsecond hot paths | Every lookup is a planned query (0.142 ms for a primary key lookup in the lab) |
+| A search engine or pg_search for tuned relevance | `ts_rank` has no BM25 and no per-field boosting; it scored 0.099 for a two-word match in the lab |
+| Horizontal writes across several servers | One primary takes every write, replicas scale reads only, sharding needs Citus |
 
-**Object storage** stays. Blobs in the database bloat backups, slow down vacuums, and cost more than S3 or B2. Keep files outside, keep the keys in Postgres.
+The latency line comes from a measurement. On 2026-11-29, `pgbench -S` (one primary key lookup per transaction) reported `latency average = 0.142 ms` with one client and `0.132 ms` with eight, over the unix socket inside the lab container. A page load that does ten lookups spends about 1.4 ms on them. A hot path doing thousands per second per client feels every microsecond.
 
-**Kafka-class throughput** is out of reach. The SKIP LOCKED pattern serves thousands of messages per second. Kafka serves millions, with replay and partitions. Past that line they stop being the same tool.
+## Which Postgres version do these swaps need?
 
-**Microsecond latency** belongs to Redis. Postgres crosses a network and plans a query. When every millisecond costs real money, keep the cache in memory.
+Everything in the core sections runs on any supported version, and PostgreSQL 14 stopped receiving fixes on 2026-11-12. Upgrade before you add swaps to a 14 cluster.
 
-**Relevance tuning** is Elasticsearch's home turf. Postgres search is good enough for most sites and not good enough for search-centric products. Typesense or Meilisearch also fit here.
+![Bar chart of PostgreSQL support windows from the versioning table: PG 19 to PG 15 in blue as supported, PG 14 and PG 13 in grey as unsupported, a dashed today line at 2026-11-29](../../assets/images/26/08/what-postgres-replaces-support-timeline.webp)
 
-**Horizontal writes** don't come free. One Postgres primary writes with one machine's budget. Citus and read replicas stretch that far, but MongoDB-style write scaling is a different architecture.
+*Support windows from the [PostgreSQL versioning policy](https://www.postgresql.org/support/versioning/), read on 2026-11-29. Each major version gets five years, then a final minor release.*
 
-<Notice type="warning" title="Check your provider's extension list first">
-Every swap above assumes you can enable the extension. Supabase and Neon ship most of them: pgvector, pg_cron, pg_net, pgmq. Amazon RDS has a shorter list and no pg_net or pgmq. Self-hosted Postgres has everything one CREATE EXTENSION away, which is part of why this pattern took off in homelab circles. Check before you design around a swap, not after.
-</Notice>
+Virtual generated columns, `uuidv7()` and asynchronous I/O arrived in [PostgreSQL 18](https://www.postgresql.org/docs/18/release-18.html). `ON CONFLICT DO SELECT`, `pg_stat_lock` and targeted `NOTIFY` arrived in [PostgreSQL 19](https://www.postgresql.org/docs/19/release-19.html). The pgvector 0.8.7 release covers Postgres 13 and up, PostGIS 3.7.0 covers 14 to 19, and TimescaleDB had no `pg19` image on 2026-11-29.
 
-## Which swaps to actually make
+A major upgrade is a `pg_upgrade` or a dump and restore, not a new image tag, which the generic [Compose update procedure](/updating-container-docker-compose/) does not cover. The [PostgreSQL 19 guide](/postgresql-19-whats-new/) walks through it, including the `io_workers` setting that 19 removed.
+
+## Which swaps should you make?
+
+The project sets the scope. A side project or homelab consolidates everything, a growing SaaS consolidates selectively, and an established product swaps only the edges.
 
 <Tabs>
 <Tab name="Side project or homelab">
-Consolidate everything. One Postgres container plus pgvector, pg_cron, and pg_trgm replaces four or five services on a $5 box, and it slots into any [homelab container stack](/docker-containers-home-server/) you already run. Backups get simpler too: one dump covers app data, search, and the cache.
+Consolidate everything. One Postgres container plus pgvector, pg_cron and pg_trgm replaces four or five services on a small VPS, and it slots into any [homelab container stack](/docker-containers-home-server/) you already run. One dump covers app data, search and the cache. [Dokploy can ship that dump to R2](/dokploy-backups-cloudflare-r2/) on a schedule.
 </Tab>
 <Tab name="Growing SaaS">
-Consolidate selectively. Vectors, JSON, cron, and full-text search are safe swaps early. Keep Redis if session load is real. Pick a managed Postgres that ships the extensions you need on day one, because changing providers later is a migration project.
+Consolidate selectively. Vectors, JSON, cron and full-text search are safe swaps early. Keep Redis if session load is real. Pick a managed Postgres that ships the extensions you need on day one, because changing providers later is a migration project.
 </Tab>
 <Tab name="Established product">
-Swap the edges. Move cron jobs and glue scripts into pg_cron, retire a managed vector database if the bill annoys you, and leave Elasticsearch and Kafka alone unless someone owns the migration full-time.
+Swap the edges. Move cron jobs and glue scripts into pg_cron, and retire a managed vector database if the bill annoys you. Leave Elasticsearch and Kafka alone unless someone owns the migration full-time. Put a [server and container monitor](/sever-monitoring/) on the box first, because one server doing four jobs needs its memory graph watched.
 </Tab>
 </Tabs>
 
-## Questions that come up
-
-<Accordion label="Is Postgres as fast as Redis?" group="faq" expanded="true">
-No, and pretending otherwise would be dishonest. Redis answers in tens of microseconds from memory. Postgres answers indexed lookups in single-digit milliseconds. The useful question is whether your feature can tell the difference. Session validation during a page load can't.
-</Accordion>
-
-<Accordion label="Can I migrate off Redis gradually?" group="faq">
-Yes, and you should. The read-through pattern makes it boring: write new sessions to Postgres, keep reading old ones from Redis, and let TTLs expire the old store. No big-bang cutover, no rollback plan needed.
-</Accordion>
-
-<Accordion label="Does this work for local AI setups?" group="faq">
-It's arguably the best case for it. pgvector and [Ollama on the same machine](/ollama-docker-install/) give you embeddings, semantic search, and RAG without any data leaving your network.
-</Accordion>
+<Notice type="warning" title="Check your provider's extension list first">
+Every swap above assumes you can install the extension. Supabase's [extensions page](https://supabase.com/docs/guides/database/extensions) lists pg_cron, pg_net, pgmq and PostGIS on 2026-11-29; other managed providers publish their own list. Self-hosted Postgres has the contrib extensions (`pg_trgm`, `postgres_fdw`, `file_fdw`) one `CREATE EXTENSION` away.
+</Notice>
 
 ## Start with the swap that annoys you most
 
-None of this makes Redis or Elasticsearch bad tools. It means a default Postgres install covers more ground than most people expect, and every service you don't run is one you don't patch, back up, or pay for.
+None of this makes Redis or Elasticsearch bad tools. The captures above show what a default PostgreSQL 19 install already does. An `UNLOGGED` table holds the sessions, `FOR UPDATE SKIP LOCKED` drains the jobs, and a GIN index answers the search.
 
-My breaking point was the cron container that kept dying silently. Yours might be a $50/month vector database bill or a Meilisearch instance nobody maintains. Check your provider's extension list, run one of the queries above on a scratch table, and see if the boring database earns another job. If you are spinning up a fresh instance, read the [PostgreSQL 19 guide](/postgresql-19-whats-new/) for `REPACK (CONCURRENTLY)`, `ON CONFLICT DO SELECT`, and `NOTIFY` scaling.
+My breaking point was the cron container that kept dying silently. Yours might be a vector database bill or a Meilisearch instance nobody maintains. Pick that one service, run its block above in the scratch container, and count what it would take to move a single feature. For local AI, pgvector and [Ollama on the same machine](/ollama-docker-install/) keep embeddings, semantic search and RAG inside your network.
 
+## FAQ
+
+<Accordion label="Is Postgres as fast as Redis for a cache?" group="faq" expanded="true">
+No. Redis serves from memory with no planner and no WAL write, while Postgres runs a query for every lookup. In the lab on 2026-11-29, `pgbench -S` measured 0.142 ms per primary key lookup with one client over the unix socket. With eight clients it measured 0.132 ms.
+</Accordion>
+
+<Accordion label="What happens to an UNLOGGED table when Postgres crashes?" group="faq">
+Postgres truncates it on the next start after a crash or an unclean shutdown, and replicas never receive its rows. In the lab capture the sessions table came back with 0 rows after `docker kill`, while the logged `audit_probe` table kept its row. Use `UNLOGGED` only for data you can rebuild.
+</Accordion>
+
+<Accordion label="Does FOR UPDATE SKIP LOCKED ever lose a job?" group="faq">
+No. A skipped row stays `queued`, and the next poll sees it once the holder commits. The leak is a worker that dies after claiming. Its row stays `running` until the reclaim sweep (the `claimed_at` UPDATE in the queue section) puts it back.
+</Accordion>
+
+<Accordion label="Do advisory locks work behind PgBouncer?" group="faq">
+Session-level ones do not survive transaction pooling, because the release can land on a different connection than the lock. Use `pg_try_advisory_xact_lock` inside a transaction instead. The lab run showed one advisory lock in `pg_locks` before `COMMIT` and zero after.
+</Accordion>
+
+<Accordion label="Can I move off Redis one feature at a time?" group="faq">
+Yes. Write new sessions to Postgres, keep reading old ones from Redis, and let the TTLs drain the old store. No big-bang cutover, no rollback plan needed. Keep Redis where a layer already depends on it, such as the WordPress object cache linked above.
+</Accordion>
+
+<Accordion label="Does this work for a local AI setup?" group="faq">
+Local AI is the easiest case for it. pgvector and [Ollama on the same machine](/ollama-docker-install/) give you embeddings, semantic search and RAG without any data leaving your network. The 0.8.7 release has a `pg19` image.
+</Accordion>
+
+<Accordion label="Can managed Postgres run these extensions?" group="faq">
+Supabase's extensions page lists pg_cron, pg_net, pgmq and PostGIS on 2026-11-29. Other providers publish their own list. The core swaps (`UNLOGGED`, `SKIP LOCKED`, advisory locks, `tsvector`, `jsonb`, `pg_trgm`) need only the contrib set that ships with the server.
+</Accordion>
+
+<Accordion label="Does PostgreSQL 19 change any of these swaps?" group="faq">
+Three ways. Full text search and `pg_trgm` now classify characters through the database locale provider, so reindex them after `pg_upgrade` on an ICU or builtin database. `NOTIFY` wakes only the backends listening on its channel. PostgreSQL 19 also removed `io_workers` in favour of `io_min_workers` and `io_max_workers`.
+</Accordion>

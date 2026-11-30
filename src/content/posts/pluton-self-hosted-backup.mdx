@@ -1,7 +1,9 @@
 ---
 date: 2026-08-21T00:00:00Z
-title: "Pluton: Self-Hosted Backups with Restic and Rclone"
-description: "Hands-on Pluton review: a self-hosted backup platform that wraps Restic and Rclone."
+lastmod: 2026-11-30T00:00:00Z
+title: "Pluton Self-Hosted Backups: Restic and Rclone Setup"
+meta_title: "Pluton Self-Hosted Backups: Restic and Rclone Setup"
+description: "Pluton 0.24.0 self-hosted backup setup with Docker Compose: destinations, retention, mirrors, a verified restore, idle RAM and the Zerobyte comparison."
 image: "../../assets/images/26/08/pluton-cover.webp"
 categories: ["self-hosting"]
 authors: ["Dragos"]
@@ -14,69 +16,90 @@ import Notice from "@components/widgets/Notice.astro";
 import ListCheck from "@components/widgets/ListCheck.astro";
 import Accordion from "@components/widgets/Accordion.astro";
 
-Pluton is an open-source backup platform you self-host, and it runs the backups on my own server. Under the hood, two familiar tools do the work: [Restic](https://restic.net/) handles the encrypted, deduplicated snapshots, and [Rclone](https://rclone.org/) connects it to more than 80 storage providers. Pluton wraps both in a web UI where you define plans, schedules, retention, and replication without touching a terminal.
+Pluton is a free, open-source backup server you run in Docker. It wraps [Restic](https://restic.net/) for encrypted, deduplicated snapshots and [Rclone](https://rclone.org/) for cloud storage, and adds a web UI for schedules, retention, mirrors and restores. The current release is v0.24.0 (2026-11-23), and the 0.24.0 image ships restic 0.19.1 and rclone 1.75.1.
 
-I have it deployed on my server backing up my Docker stacks, project folders, and Docker volumes. Setup notes below, plus a comparison with [Zerobyte](https://www.bitdoze.com/zerobyte-restic-gui/), another Restic GUI I wrote about earlier this year.
+Pluton runs the backups on your own server. I have it deployed on mine, backing up my Docker stacks, project folders, and Docker volumes. My recommendation: `plutonhq/pluton:0.24.0` in Compose, one plan on Local Storage, and one restore before anything else. Setup notes below, plus a comparison with [Zerobyte](/zerobyte-restic-gui/), another Restic GUI I wrote about earlier this year.
 
-## What is Pluton?
+## What is Pluton and what does it add to Restic?
 
-[Pluton](https://github.com/plutonhq/pluton) is a TypeScript application (Apache-2.0 licensed) that turns Restic and Rclone into a managed backup service. The split of responsibilities looks like this:
+[Pluton](https://github.com/plutonhq/pluton) is a TypeScript application (Apache-2.0 licensed) that turns Restic and Rclone into a managed backup service. The repositories it writes are plain restic repositories, so the `restic` CLI can read them without Pluton.
 
 | Layer | Responsibility | What you get |
 | --- | --- | --- |
-| Restic | Snapshots, encryption, deduplication, compression | Fast incremental backups that are encrypted client-side |
-| Rclone | Storage connectivity | S3, B2, Google Drive, OneDrive, SFTP, pCloud, and 80+ more |
-| Pluton | Web UI, scheduling, retention, replication, agents | A control plane for all of it |
+| Restic | Snapshots, encryption, deduplication, compression | Fast incremental snapshots that restic encrypts on the client |
+| Rclone | Storage connectivity | S3, B2, Google Drive, OneDrive, SFTP, pCloud, and 73 more providers in the 0.24.0 picker |
+| Pluton | Web UI, scheduling, retention, mirrors, scripts, notifications | A control plane for all of it |
 
-The project is young. It appeared in November 2025 and sits at v0.18.3 as of August 2026, but development is active and the feature list already covers most of what people patch together with cron jobs and shell scripts.
+The project is young. It appeared in November 2025 and reached v0.24.0 on 2026-11-23. On 2026-11-29 the GitHub API counted 899 stars for Pluton and 7,434 for Zerobyte, so expect fewer eyes on bug reports. Development is fast. Nine minor and patch releases landed between 2026-08-30 and 2026-11-23.
 
-### Key features
+### What changed since v0.18.3
 
-<ListCheck>
-- Backup plans with flexible schedules, including cron expressions
-- Retention policies that keep daily, weekly, monthly, and yearly snapshots
-- Built-in replication: mirror every backup to up to two extra destinations
-- Pluton Agent for backing up remote machines into one central console
-- Real-time progress tracking and detailed per-job logs
-- Notifications via Email, Slack, Discord, and NTFY
-- Automatic retries for failed jobs
-- Pre/post scripts for database dumps or cleanup tasks
-- Snapshot browsing like a file manager, plus full or partial restores
-- Download any snapshot as a TAR archive straight from the UI
-- Two-factor authentication for the dashboard
-</ListCheck>
+These are the entries from the [CHANGELOG](https://github.com/plutonhq/pluton/blob/main/CHANGELOG.md) that matter on a server:
+
+- v0.19.0 (2026-08-30): free-space check on the storage before a backup and before a restore. Pluton clears interrupted jobs on startup instead of locking the queue.
+- v0.22.0 (2026-11-02): a new snapshot browser built for large file lists, plus a fix for command execution through rclone source paths (upgrade if you run anything older).
+- v0.23.0 (2026-11-10): new dashboard and a table view for plans, storages and sources.
+- v0.23.2 (2026-11-19): pruning on Docker installations was broken before this patch. Pin `0.23.2` or newer.
+- v0.24.0 (2026-11-23): `DISABLE_2FA` to recover from a lost authenticator, and fixes for plans set to run on Thursdays and for `MAX_CONCURRENT_BACKUPS`.
+
+### Feature inventory of v0.24.0
+
+Every setting below comes from the 0.24.0 wizard or its source, checked on 2026-11-29.
+
+| Job | Feature | Default |
+| --- | --- | --- |
+| Backup type | Incremental restic snapshots. The wizard greys out the other three strategies (Real-time Sync, Storage Sync, Linux Server Backup) because they are PRO | Incremental |
+| Schedule | Hourly, Daily, Weekly, Monthly, Every x Minutes, Hours or Days. There is no raw cron field | Daily at 10:00 AM |
+| Retention | Keep Number of Backups, Remove Backups By Age, Advanced Policy (daily, weekly and monthly counts), Keep All | Remove older than 1 month, keep at least 5 |
+| Failure handling | Retries with a delay in seconds. `MAX_CONCURRENT_BACKUPS` caps parallel jobs | 5 retries, 300 s delay, 2 concurrent |
+| Encryption and compression | Restic encryption with the `ENCRYPTION_KEY` and restic compression, one toggle each in Advanced > General | Both on |
+| Mirrors | Mirrors copy each snapshot to extra storages in the same plan. The limit is 2 (`MAX_REPLICATIONS` in `PlanReplicationSettings.tsx`), and mirrors can run concurrently | Off |
+| Scripts | Five hook slots: before backup start, after backup end, on error, on failure and on complete. Each takes a script path on the device, a timeout, and `abortOnError` for the start hook | None |
+| Notifications | SMTP and NTFY live in Settings > Integrations. Slack and Discord take a webhook URL per plan. Triggers: start, end, success, failure, replication failure | Off |
+| Auth | One admin from `USER_NAME` and `USER_PASSWORD`, 2FA in Settings, session length in days | 2FA off, 7 days |
+| Performance | Processor cores, read concurrency, packet size 4 to 128 MB, concurrent uploads, multi-thread streams, buffer size, scan before backup | Restic and rclone defaults |
+| Restore | Original or custom path, four overwrite policies, a dry-run preview, optional deletion of files missing from the snapshot | Custom path allowed, Always Overwrite |
+| Browse and download | File browser inside a snapshot with search and per-row actions. The Download menu item prepares the whole snapshot | Allowed |
+| Logs | Settings > App Logs with time range, level and module filters, plus a download button | All levels |
+| Self-backup | Settings > Backup Pluton exports Pluton's own configuration | Off |
 
 <Notice type="info" title="Light on resources">
-Pluton idles at around 50 MB of RAM, so it runs fine on a Raspberry Pi or a small VPS next to your other containers.
+On a 2026-11-29 run of the 0.24.0 image, Pluton held 95 MiB of RAM right after start and 165 MiB after two backup runs and two minutes idle. The image is 134 MB on disk. It runs fine on a Raspberry Pi or a small VPS next to your other containers.
 </Notice>
 
-## Pluton vs Zerobyte
+![Pluton 0.24.0 dashboard after two runs: success rate, inventory and the two backup events](../../assets/images/26/08/pluton-self-hosted-backup-dashboard.webp)
 
-Both tools wrap Restic, so snapshot format, encryption, and deduplication are identical. The difference is scope. [Zerobyte](https://www.bitdoze.com/zerobyte-restic-gui/) is a lean dashboard for backing up one server. Pluton aims to be a small backup platform.
+*The 0.24.0 dashboard after two runs of a 20 MB test plan: 100% success rate, one server in the inventory, 20.01 MB of storage used.*
 
-| | Pluton | Zerobyte |
+## Pluton vs Zerobyte: which Restic GUI should you run?
+
+My take after running both: pick **Zerobyte** for a single server, above all when its sources sit on NFS or SMB shares. Pick **Pluton** for its 2 mirrors per plan, or when you protect more than one machine.
+
+| | Pluton 0.24.0 | Zerobyte 0.46 |
 | --- | --- | --- |
-| Backup engine | Restic | Restic |
-| Cloud destinations | 80+ providers through built-in Rclone integration | Local, S3, GCS, Azure, or rclone remotes via mounted config |
-| Replication | Up to 2 mirror destinations per plan | One repository per job |
-| Remote machines | Pluton Agent reports into the central console | Single node only |
-| Network sources | Through agent devices | NFS, SMB, WebDAV mounts via FUSE |
-| Scripts | Pre/post job hooks | Not built in |
-| Auth | Users, sessions, 2FA | Single user |
+| License | Apache-2.0 | AGPL-3.0 |
+| Backup engine | Restic 0.19.1 bundled | Restic |
+| Cloud destinations | 78 providers in the picker, rclone built in | Local, S3, GCS, Azure, SFTP, or rclone remotes via mounted config |
+| Replication | Up to 2 mirrors per plan, included | Mirror repositories since v0.35 |
+| Remote machines | PRO plan ($59 a year, 5 machines included) | `zerobyte-agent` in alpha, not supported |
+| Network sources | Mounted paths. Agent devices are PRO | NFS, SMB, WebDAV, SFTP mounts via FUSE |
+| Scripts | Five hooks with timeout and abort-on-error | Pre and post backup webhooks since v0.36 |
+| Auth | One admin, 2FA | 2FA, OIDC SSO, passkeys, API keys |
 | Dashboard port | 5173 | 4096 |
-| Privileges | None beyond your volume mounts | SYS_ADMIN + FUSE device if you mount shares |
-| Maturity | v0.18.x, first release Nov 2025 | 0.x series |
+| Privileges | None beyond your volume mounts | SYS_ADMIN and the FUSE device when you mount shares |
 
-My take after running both: pick **Zerobyte** if you back up a single server and want the simplest possible setup, especially when your sources live on NFS or SMB shares. Pick **Pluton** if you want built-in replication for proper 3-2-1 backups, or you have more than one machine to protect. The replication feature alone settles it for me: every plan can push its snapshots to two extra destinations automatically, which is exactly what the 3-2-1 rule asks for.
+Both tools wrap Restic, so snapshot format, encryption, and deduplication are identical. [Zerobyte](/zerobyte-restic-gui/) is a lean dashboard for backing up one server. The table compares Pluton 0.24.0 with Zerobyte as of v0.46.0 (released 2026-11-29) and uses the feature list from the [Zerobyte guide](/zerobyte-restic-gui/) for the second column.
+
+The replication feature alone settles it for me. Every plan can push its snapshots to two mirrors without a manual step, which is what the 3-2-1 rule asks for. Remote machines through the agent need the PRO plan at $59 a year for 5 machines, so count that cost before you choose Pluton for a fleet.
 
 ## Install Pluton with Docker Compose
 
-This is the compose file from my server. It joins the Caddy network instead of publishing ports, and mounts everything I want backed up as read-only:
+This is the compose file from my server, with two changes. The file pins the image to `0.24.0` and adds a writable mount for a local repository (any path on your disk works). The container joins the Caddy network instead of publishing a port, and mounts everything worth backing up as read-only:
 
 ```yaml
 services:
   pluton:
-    image: plutonhq/pluton:latest
+    image: plutonhq/pluton:0.24.0
     container_name: pluton
     restart: unless-stopped
     volumes:
@@ -84,6 +107,7 @@ services:
       - /home/user/docker-apps:/mnt/docker-apps:ro
       - /home/user/projects:/mnt/projects:ro
       - /var/lib/docker/volumes:/mnt/docker-volumes:ro
+      - /mnt/disk1/backups:/mnt/backups
     environment:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       USER_NAME: ${USER_NAME}
@@ -91,6 +115,8 @@ services:
       APP_TITLE: ${APP_TITLE:-Pluton}
       APP_URL: ${APP_URL:-http://localhost:5173}
       SERVER_PORT: ${SERVER_PORT:-5173}
+      TRUST_PROXY: "1"
+      MAX_CONCURRENT_BACKUPS: ${MAX_CONCURRENT_BACKUPS:-2}
       NODE_ENV: production
       IS_DOCKER: "true"
     networks:
@@ -114,19 +140,23 @@ USER_NAME=admin
 USER_PASSWORD=use-a-real-password
 ```
 
-Generate the key with `openssl rand -base64 32`. The `ENCRYPTION_KEY` protects your restic snapshots and rclone configs, so back it up somewhere safe. Lose it and the backups are decoration.
+Generate the key with `openssl rand -base64 32`. The `ENCRYPTION_KEY` protects your restic snapshots and rclone configs, so back it up somewhere safe. Lose it and the backups are decoration. Pluton refuses to start when the key is shorter than 12 characters (`ENCRYPTION_KEY is required for rclone/restic.` in the startup log).
 
 A few details worth knowing:
 
-- Source mounts can be read-only (`:ro`). A backup destination must be writable, so never add `:ro` to a local repository path.
-- `APP_URL` must match how you reach the UI, especially behind a reverse proxy.
-- If you prefer exposing the port directly, replace `expose` with `ports: ["5173:5173"]`.
+- Source mounts can be read-only (`:ro`). A storage must be writable to receive backups, so never add `:ro` to the path of a local storage.
+- `APP_URL` must match the address you open the UI with, behind a reverse proxy or not.
+- `TRUST_PROXY` is the hop count in front of Pluton. Set it to `1` for one Caddy or Nginx, more when a CDN sits in front of the proxy.
+- If you prefer exposing the port directly, replace `expose` with `ports: ["127.0.0.1:5173:5173"]` and drop `TRUST_PROXY`.
 
 Then start it:
 
 ```bash
 docker compose up -d
+docker compose logs -f pluton
 ```
+
+The last line of a good start reads `Server running on port 5173`. Open `http://<host>:5173` and log in with the `.env` credentials. Keep the tag pinned and read the changelog before every bump. v0.23.2 fixed pruning on Docker, and older tags do not prune. The [Docker Compose update workflow](/updating-container-docker-compose/) covers the pull and the rollback, and the [Docker cleanup guide](/cleanup-all-docker-things/) shows what to prune afterwards.
 
 ### Reverse proxy with Caddy
 
@@ -138,21 +168,108 @@ backup.example.com {
 }
 ```
 
-One quirk I noticed behind the proxy: the logs fill up with `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` warnings because the app does not set Express' trust-proxy setting. Backups run fine; it is log noise, not a failure. If you expose Pluton directly without a proxy, the warnings do not appear.
+The lab ran with `TRUST_PROXY=1`. Its container log held no `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` line across two logins, two backups and one restore on 2026-11-29. The setting feeds Express' `trust proxy`. The helper in `backend/src/utils/helpers.ts` recommends a hop count over `true`, because trusting every proxy lets a client spoof `X-Forwarded-For` and defeat the login rate limit. The changelog lists the first fix for that error in v0.18.1 (commit `938b5ba`), and `TRUST_PROXY` is the setting that controls it now.
 
-## Create your first backup plan
+If you run Dokploy instead of raw Compose, paste the same service as a [Dokploy Compose service](/dokploy-install/) and let its Traefik proxy handle TLS.
 
-The workflow is three steps: destination, plan, schedule.
+## How do you create your first backup plan?
 
-1. **Add a storage destination.** For local storage, point Pluton at a writable container path such as `/mnt/backups`. For cloud storage, pick a provider from the Rclone-backed list and enter credentials in the UI. No config files to edit.
-2. **Create a backup plan.** Choose source paths, destination, schedule, and a retention policy (keep N daily, weekly, monthly, yearly snapshots). Compression and AES-256 encryption come from Restic automatically.
-3. **Add replication (optional).** Attach up to two extra destinations so every run is mirrored. This is the 3-2-1 shortcut.
+A plan is four wizard steps: source, destination, schedule and retention, then advanced settings. Create it, run it once by hand, then restore from it before you trust the schedule.
 
-Run the plan once manually and watch the real-time progress view. Check the logs tab if anything looks off, then let the scheduler take over. Before trusting it, set up notifications under settings so failed jobs reach you on Discord, Slack, NTFY, or email. A backup system without notifications fails silently, and silent failures are how you find out during a disaster.
+![Pluton first backup flow: the four wizard steps, the manual first run and the verify step](../../assets/images/26/08/pluton-self-hosted-backup-first-backup-flow.webp)
 
-## Restore and download
+*The first backup in Pluton 0.24.0: four wizard screens, a manual run, and a restore to a scratch path as the verify step.*
 
-Restores are where most backup GUIs fall apart, so I tested this early. Open a plan, browse a snapshot like a regular file manager, then either restore selected files or the whole snapshot to the original location or a custom path. You can also download the entire snapshot as a TAR file, which is handy for pulling a copy onto your laptop without touching the CLI.
+1. **Add the source.** Open Backup Plans, click `+ New`, name the plan, keep Incremental Backup, and click Next. Under Backup Sources, `+ Add` opens a file picker over the container paths or a pattern field. Pick `/mnt/projects` from the picker.
+
+2. **Pick the destination.** Choose Local Storage and type the folder. The path must be absolute: the wizard rejects `mnt/backups` with `Invalid Storage Destination path: An absolute path is required for local storage` and accepts `/mnt/backups`. For a cloud storage, create it first under Storages with `+ New` and pick one of the 78 providers. You enter the credentials in the UI.
+
+![Pluton source and destination step with /mnt/projects as source and Local Storage /mnt/backups as destination](../../assets/images/26/08/pluton-self-hosted-backup-destination-step.webp)
+
+*Step two of the plan wizard: one read-only source mount and the local storage path, which has to start with a slash.*
+
+3. **Set schedule and retention.** The interval list offers Hourly, Daily, Weekly, Monthly, and Every x Minutes, Hours or Days. The default is daily at 10:00 AM. Retention defaults to removing snapshots older than one month. The minimum to keep is five snapshots. Advanced Policy instead keeps the latest daily, weekly and monthly snapshot for as long as you tell it.
+
+![Pluton schedule and retention step with daily at 10:00AM and remove backups older than one month](../../assets/images/26/08/pluton-self-hosted-backup-schedule-step.webp)
+
+*Step three: a daily interval and a retention rule that removes snapshots older than one month but never drops below five.*
+
+4. **Advanced.** Encryption, compression and Run Backup Now are on by default, retries sit at 5 with a 300 second delay, and the Scripts tab holds the five hook slots. Leave everything as is for the first plan and click Create Plan.
+
+The plan page shows the run at once because Run Backup Now was on. The Active Backups card gives a file counter, a byte counter and the current restic phase:
+
+![Pluton plan page during the second run: Active Backups card with 9 of 9 files and 100 percent](../../assets/images/26/08/pluton-self-hosted-backup-job-progress.webp)
+
+*The second run of the test plan at 100%: 9 of 9 files, 20.00 MB scanned, restic in the post-backup statistics phase.*
+
+On a 2026-11-29 run of v0.24.0, the source folder held a compose file, an `.env.example`, a small `src/` tree and a 20 MB random blob. The first run took 5 s in the UI and 1.08 s in restic's own log. The second run, after one edited file and two new small files, showed 2 new, 1 changed, 0 removed in 4 s (0.76 s in restic's log). The repository grew by 6.6 KB, from 20,975,631 to 20,982,290 bytes. That is deduplication at work on the unchanged 20 MB blob.
+
+Verify the repository from the CLI without leaving Compose. This is the real output of the lab:
+
+```bash
+docker compose exec pluton sh -c 'RESTIC_PASSWORD="$ENCRYPTION_KEY" restic -r /mnt/backups snapshots'
+```
+
+```text
+ce95309c  2026-11-29 19:35:34  04fe5103ef9c  plan-70oykskphksa,backup-9frgdqbua87m  /mnt/projects  20.001 MiB
+1ac9dab9  2026-11-29 19:41:54  04fe5103ef9c  plan-70oykskphksa,backup-s8ladsnyo52k  /mnt/projects  20.005 MiB
+-------------------------------------------------------------------------------- -----------------------------------------------------------------------------
+2 snapshots
+```
+
+Two snapshots, two different IDs, the same 20 MB tree. The `docker compose exec` form also works for `restic check` and `restic restore`, so you are never stuck if the UI dies.
+
+Job logs live under Settings > App Logs, not on the plan page. The viewer filters by time range, level and module, and the Download button exports the current view:
+
+![Pluton App Logs panel with the backup and restore job lines for the test plan](../../assets/images/26/08/pluton-self-hosted-backup-app-logs.webp)
+
+*Settings > App Logs after two backups and one restore: one `Starting backup job` and one `Processing job: Backup` line per run.*
+
+A plan that backs up to a cloud storage works the same way. Create the storage first. The [Dokploy backups to Cloudflare R2 guide](/dokploy-backups-cloudflare-r2/) shows the bucket, API token and endpoint values for an S3 compatible provider. The [CloudPanel remote backups guide](/cloudpanel-remote-backups/) covers the rclone side of OneDrive and Google Drive. If you would rather mount the bucket as a folder and point Local Storage at it, read [S3 bucket as a filesystem on a VPS](/s3-bucket-filesystem-vps/) first. A FUSE mount in the backup path adds a failure mode that a native S3 storage does not have.
+
+## How does replication give you a 3-2-1 backup?
+
+Enable Replication in step two of the plan and pick up to two extra storages. After each snapshot lands in the main repository, Pluton copies it to the mirrors with rclone.
+
+![Pluton architecture: read-only source mounts, the control plane, the main restic repository and two mirrors mapped to 3-2-1](../../assets/images/26/08/pluton-self-hosted-backup-architecture.webp)
+
+*Read-only source mounts feed the Pluton control plane, which writes the main restic repository and copies each snapshot to two optional mirrors. The bottom strip maps that to 3-2-1.*
+
+A mirror on the same disk as the main repository adds no copy, so the 3-2-1 rule needs the second mirror on another device or provider.
+
+Three copies: the source, the main repository and one mirror. Two media or sites: a local disk and a cloud bucket. One offsite: the cloud mirror. Pluton itself needs the 165 MiB measured above, and the mirror goes to object storage. The [Hetzner Cloud cost guide](/hetzner-cloud-cost-optimized-plans/) lists the current plans and what each one fits.
+
+Before trusting it, set up notifications. You configure SMTP and NTFY once in Settings > Integrations, and Slack and Discord take a webhook URL inside the plan's Notification tab. Choose the failure trigger at minimum. A backup system without notifications fails silently, and silent failures are how you find out during a disaster.
+
+## How do you restore or download a snapshot?
+
+Restores are where most backup GUIs fall apart, so I tested this early. Open a plan, find the row in Backups, open its menu on the right and pick Restore, Browse or Download.
+
+![Pluton restore wizard settings step with a custom path and the four overwrite policies](../../assets/images/26/08/pluton-self-hosted-backup-restore-settings.webp)
+
+*The restore wizard's Settings screen: a custom restore path and four overwrite policies, from Always Overwrite to Never Overwrite.*
+
+The restore wizard has four screens: Settings, Select Files, Preview, Restore. Settings asks for the restore path and the overwrite policy. Restore to Original Path(s) overwrites in place. Restore to a Custom Path sends the files to a folder of your choice. Use it when you mounted the source `:ro` or when you want to compare before you commit.
+
+Select Files ticks every box in the snapshot tree, and Preview runs a restic dry run that marks each item as new, updated or unchanged. The last screen states the count before it proceeds. On the 2026-11-29 lab, restoring all 12 items to `/data/restore/test` finished in under two seconds. `find` showed the compose file, the `.env.example` and the 20 MB blob in place, 21 MB in total.
+
+Browse opens the snapshot in a side panel with a folder tree, a search box and per-file actions. This is the screen for pulling one config file back without touching the rest:
+
+![Pluton snapshot browser listing the files inside a snapshot with sizes and dates](../../assets/images/26/08/pluton-self-hosted-backup-snapshot-browser.webp)
+
+*The Browse Snapshot panel: the folder tree on the left, the file list with modified time and size on the right, and download actions per row.*
+
+Download has no dialog in 0.24.0. The menu item starts generation at once and a toast reads `Generating Download. This might take a while..`. On the lab the log showed generation start and completion 1.1 s apart for the 20 MB snapshot, and since v0.21.0 the browser download can resume.
+
+## Troubleshooting Pluton
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `Invalid Storage Destination path: An absolute path is required for local storage` | You typed the Local Storage folder as a relative path | Type `/mnt/backups`, not `mnt/backups` |
+| Container exits, log shows `ENCRYPTION_KEY is required for rclone/restic.` | Key shorter than 12 characters | Regenerate with `openssl rand -base64 32` |
+| Old snapshots never disappear | Pruning on Docker was broken before v0.23.2 | Set `image: plutonhq/pluton:0.24.0`, run `docker compose up -d`, then click Backup Now once |
+| Login asks for a 2FA code you no longer have | Authenticator lost | Set `DISABLE_2FA: "true"`, log in, reset 2FA, remove the variable |
+| `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` in the log | Express trusts no proxy | Set `TRUST_PROXY: "1"` in the compose environment |
 
 ## My setup notes
 
@@ -160,25 +277,47 @@ For reference, my instance backs up three read-only mounts: my Docker app config
 
 Two habits worth keeping regardless of tool:
 
-- Test a restore on real files, not in your head. Do it after the first week and then monthly.
-- Keep the `ENCRYPTION_KEY` and a copy of your Pluton data directory outside the machine it lives on.
+<ListCheck>
+<ul>
+<li>Test a restore on real files, not in your head. Do it after the first week and then monthly.</li>
+<li>Keep the `ENCRYPTION_KEY` and a copy of your Pluton data directory outside the machine it lives on.</li>
+</ul>
+</ListCheck>
+
+Restic keeps the snapshots trustworthy, Rclone puts any storage target a dropdown away, and the UI handles scheduling, retention, and replication. It is younger than Zerobyte (899 stars against 7,434 on 2026-11-29), so pin `0.24.0` and read release notes before updating. But for proper 3-2-1 backups across multiple machines, it is the stronger platform of the two. Start with one plan and a local storage tonight, restore from it once, and only then add the cloud mirror.
+
+## Is Pluton worth running?
+
+Pluton has earned its place on my server. Before you rely on the schedule, turn on the failure trigger in the plan's Notification tab.
+
+<Button text="View Pluton on GitHub" link="https://github.com/plutonhq/pluton" variant="solid" color="blue" size="md" icon="arrow-right" />
 
 ## FAQ
 
 <Accordion label="Does Pluton replace Restic?" group="faq" expanded="true">
-No, it drives Restic. Your repositories stay standard restic repositories, so you can still restore from the CLI if Pluton disappears tomorrow. That also means no vendor lock-in.
+No, it drives Restic. Your repositories stay standard restic repositories, so you can still restore from the CLI if Pluton disappears tomorrow. The 0.24.0 image ships restic 0.19.1, and `docker compose exec pluton restic` reaches it with the `ENCRYPTION_KEY` as the password.
 </Accordion>
 
 <Accordion label="Can Pluton back up Docker volumes?" group="faq">
-Yes. Mount `/var/lib/docker/volumes` into the container read-only and add it as a source path. For databases, use a pre-script to dump data first so you are not copying live files mid-write.
+Yes. Mount `/var/lib/docker/volumes` into the container read-only and add it as a source path. For databases, add a script in the plan's Scripts tab that dumps data first, so you are not copying live files mid-write. The start hook supports `abortOnError` and a timeout.
 </Accordion>
 
 <Accordion label="Is there a desktop version?" group="faq">
-Yes. Installers exist for Windows, macOS, and Linux desktops, plus a headless Linux server install. The desktop builds are useful for backing up workstations into the same central console through the agent.
+Yes. Installers exist for Windows, macOS, and Linux desktops, plus a headless Linux server install that runs as a non-root `pluton` user since v0.15.0. Backing those machines up into a central Pluton console is a PRO feature that costs $59 a year for five machines.
 </Accordion>
 
-## Final thoughts
+<Accordion label="How many mirrors can one plan have?" group="faq">
+Two. `MAX_REPLICATIONS` is set to 2 in `PlanReplicationSettings.tsx`, and the picker stops adding storages at that count. Mirrors can run concurrently, and a mirror on the same disk as the main repository does not count as a second copy.
+</Accordion>
 
-Pluton has earned its place on my server. Restic keeps the snapshots trustworthy, Rclone puts any storage target a dropdown away, and the UI handles scheduling, retention, and replication. It is younger than Zerobyte, so pin your version and read release notes before updating. But for proper 3-2-1 backups across multiple machines, it is the stronger platform of the two.
+<Accordion label="Does Pluton support cron expressions?" group="faq">
+Not in the plan wizard. The interval list offers Hourly, Daily, Weekly, Monthly, and Every x Minutes, Hours or Days. The default is daily at 10:00 AM, and the Advanced Policy keeps the latest daily, weekly and monthly snapshots for a set number of periods.
+</Accordion>
 
-<Button text="View Pluton on GitHub" link="https://github.com/plutonhq/pluton" variant="solid" color="blue" size="md" icon="arrow-right" />
+<Accordion label="How much RAM does Pluton need?" group="faq">
+The 0.24.0 image used 95 MiB right after start and 165 MiB after two backup runs and two minutes idle on 2026-11-29. `MAX_CONCURRENT_BACKUPS` defaults to 2, so two plans can run at once before the queue makes a third wait.
+</Accordion>
+
+<Accordion label="Can I restore a single file without the CLI?" group="faq">
+Yes. Open the plan, use the menu on the snapshot row and pick Browse. The side panel lists the snapshot tree with a search box and a download action per file. A full restore goes through the four-screen wizard, and the Download item prepares the whole snapshot after a `Generating Download` toast.
+</Accordion>
