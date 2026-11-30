@@ -288,7 +288,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 36 | [Cognee vs Hindsight: Which Agent Memory to Self-Host?](../src/content/posts/cognee-vs-hindsight.mdx) | 2026-07-03 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 37 | [Upgrade Your Carrd.co Website With A Cookie Notice in Minutes](../src/content/posts/add-cookie-notice-carrd.mdx) | 2023-05-30 | 2026-07-08 | updated | 2026-07-08 | 2026-07-08 |
 | 38 | [How To Add a Sticky Header to Carrd (CSS Tutorial)](../src/content/posts/add-stickey-header-carrd.mdx) | 2023-05-30 | 2026-07-09 | updated | 2026-07-09 | 2026-07-09 |
-| 39 | [Astro vs Next.js vs TanStack Start: Which wins in 2026?](../src/content/posts/astro-vs-nextjs-vs-tanstack-start-which-wins.mdx) | 2026-07-10 | 2026-11-28 | updated | 2026-11-28 | n/a |
+| 39 | [Astro vs Next.js vs TanStack Start: Which wins in 2027?](../src/content/posts/astro-vs-nextjs-vs-tanstack-start-which-wins.mdx) | 2026-07-10 | 2026-11-30 | updated | 2026-11-30 | n/a |
 | 40 | [Pi Coding Agent Setup Guide: Install, Configure Models, and Best Extensions](../src/content/posts/pi-coding-agent-setup-guide.mdx) | 2026-04-30 | 2026-07-10 | updated | not updated (file 2026-04-30) | n/a |
 | 41 | [Chatto self-hosted: the privacy answer to EU Chat Control](../src/content/posts/chatto-self-hosted.mdx) | 2026-07-11 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 42 | [How to Enable Command Autocomplete in ZSH](../src/content/posts/enable-command-autocomplete-in-zsh.mdx) | 2023-11-16 | 2026-07-11 | updated | 2026-07-11 | n/a |
@@ -351,7 +351,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 99 | [Mastra MCP vs Native Tools: Which Should Your Agent Use?](../src/content/posts/mastra-tools-vs-mcp.mdx) | 2026-07-30 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 100 | [100+ Essential Linux Commands You MUST Know (2026 Guide)](../src/content/posts/linux-commands.mdx) | 2024-07-10 | 2026-07-31 | updated | 2026-07-31 | n/a |
 | 101 | [How to Secure an SSH Server in Linux: Hardening Guide](../src/content/posts/secure-ssh-server-linux.mdx) | 2024-07-12 | 2026-07-31 | updated | 2026-07-31 | n/a |
-| 102 | [70 best AI GitHub repos in 2026 (actively maintained)](../src/content/posts/top-ai-github-repos.mdx) | 2026-07-31 | 2026-11-29 | updated | 2026-11-29 | 2026-11-29 |
+| 102 | [70 best AI GitHub repos in 2027 (actively maintained)](../src/content/posts/top-ai-github-repos.mdx) | 2026-07-31 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
 | 103 | [Docmost Docker Compose Install: Self-Hosted Wiki for Teams](../src/content/posts/docmost-docker-install.mdx) | 2024-07-29 | 2026-08-01 | updated | 2026-08-01 | n/a |
 | 104 | [FileBrowser Quantum Docker Setup: Self-Hosted File Manager](../src/content/posts/deploy-filebrowser-docker.mdx) | 2024-07-26 | 2026-08-02 | updated | 2026-08-02 | n/a |
 | 105 | [Traefik Reverse Proxy in Docker: Complete Setup Guide](../src/content/posts/traefik-proxy-docker.mdx) | 2024-07-30 | 2026-08-02 | updated | 2026-08-02 | n/a |
@@ -683,8 +683,8 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 431 | [Komodo Docker Compose Install: Core, Periphery, MongoDB](../src/content/posts/komodo-docker-install.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
 | 432 | [Crafty Controller Docker Install: Minecraft Panel Guide](../src/content/posts/crafty-controller-docker-install.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
 | 433 | [Ghostty Themes: Setup, Best Picks, Custom Files & Shaders](../src/content/posts/ghostty-themes.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
-| 434 | [Ghostty vs Kitty vs Wezterm vs Alacritty: Which in 2026?](../src/content/posts/ghostty-vs-kitty.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
-| 435 | [Best Open-Source TTS Engines in 2026 for Self-Hosting](../src/content/posts/best-open-source-tts.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
-| 436 | [Pterodactyl vs Pelican Panel: Which Game Panel in 2026?](../src/content/posts/pterodactyl-vs-pelican.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
+| 434 | [Ghostty vs Kitty vs Wezterm vs Alacritty: Which in 2027?](../src/content/posts/ghostty-vs-kitty.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 435 | [Best Open-Source TTS Engines in 2027 for Self-Hosting](../src/content/posts/best-open-source-tts.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 436 | [Pterodactyl vs Pelican Panel: Which Game Panel in 2027?](../src/content/posts/pterodactyl-vs-pelican.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
 | 437 | [Pterodactyl Panel Docker Install: Panel, Wings, First Server](../src/content/posts/pterodactyl-docker-install.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
 | 438 | [Best Speech-to-Speech Models in 2027: Paid and Open Source](../src/content/posts/best-speech-to-speech-models.mdx) | 2026-11-28 | 2026-11-28 | updated | 2026-11-28 | 2026-11-28 |
