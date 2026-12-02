@@ -233,6 +233,7 @@ PROCESS: identify every pattern → rewrite each → ask "what still sounds AI?"
 - **Published**: the frontmatter `date`. A trailing `*` marks an import-era file whose `date` was overwritten with a refresh date (see data issues).
 - **ES / DE**: the translation file's own `lastmod`, or `not updated (file YYYY-MM-DD)` with the day the translation was first committed. `n/a` means no translation exists.
 - **New posts**: a post published after 2026-11-23 is not in the list yet. It gets its row when it is first refreshed by slug (Step 7).
+- **Release passes**: a Status cell with a dated note, such as `updated (2026-12-02: Fish Audio S3 Pro release pass)`, marks an EN update that covered one vendor release, not the full pipeline (stale screenshots re-captured and a diagram added where needed, no FAQ expansion beyond the release). The ES and DE cells of such a row are behind their EN post until the translations are synced. The first pass of this kind covered the Fish Audio S3 Pro and Transcribe 2 release of 2026-12-02: rows 81, 82, 83, 96, 150, 220, 427, 430 and 435, plus a dated paragraph without a `lastmod` bump in `assemblyai-review` (423) and `assemblyai-vs-deepgram` (424). The EN files then got an unslop pass (`skill://unslop-seo`, check script at 0 hits), and every ES and DE twin of those rows was synced to the final EN text in the same run.
 
 ## Data issues found while building the list
 
@@ -330,9 +331,9 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 78 | [30+ Best Python Web Frameworks for 2026 (Compared)](../src/content/posts/best-python-web-frameworks.mdx) | 2024-02-16 | 2026-07-24 | updated | 2026-07-24 | n/a |
 | 79 | [Build Your Own AI Agent with Mastra (Files, Web, Browser)](../src/content/posts/build-ai-agent-mastra.mdx) | 2026-06-22 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 80 | [Bunny.net Review 2026: Honest Take After 1 Year (Cheaper Than Cloudflare)](../src/content/posts/bunny-net-review.mdx) | 2026-04-08 | 2026-07-24 | updated | 2026-07-24 | n/a |
-| 81 | [Clone Your Voice with Fish Audio in 2 Minutes (2026 Guide)](../src/content/posts/fish-audio-clone-voice.mdx) | 2026-07-02 | 2026-07-24 | updated | 2026-07-24 | 2026-07-24 |
-| 82 | [Fish Audio vs ElevenLabs 2026: I Switched and Saved $84/Year](../src/content/posts/fish-audio-vs-elevenlabs.mdx) | 2026-07-02 | 2026-07-24 | updated | 2026-07-24 | n/a |
-| 83 | [Fish Audio vs MiniMax 2026: Which AI Voice Tool Wins?](../src/content/posts/fish-audio-vs-minimax.mdx) | 2026-07-02 | 2026-07-24 | updated | 2026-07-24 | n/a |
+| 81 | [Clone Your Voice with Fish Audio in 2 Minutes (2026 Guide)](../src/content/posts/fish-audio-clone-voice.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | 2026-12-02 |
+| 82 | [Fish Audio vs ElevenLabs 2026: I Switched and Saved $84/Year](../src/content/posts/fish-audio-vs-elevenlabs.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | n/a |
+| 83 | [Fish Audio vs MiniMax 2026: Which AI Voice Tool Wins?](../src/content/posts/fish-audio-vs-minimax.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | n/a |
 | 84 | [How to Install WordPress with Docker Compose: Full Stack Guide](../src/content/posts/install-wordpress-docker.mdx) | 2024-02-21 | 2026-07-24 | updated | 2026-07-24 | n/a |
 | 85 | [How to Add a Back to Top Button on Carrd (2026 Guide)](../src/content/posts/carrd-back-to-top-button.mdx) | 2024-02-28 | 2026-07-25 | updated | 2026-07-25 | 2026-07-25 |
 | 86 | [How to Use Groq's FREE API in Your Streamlit App](../src/content/posts/groq-api-mistral-streamlit.mdx) | 2024-03-01 | 2026-07-25 | updated | 2026-07-25 | n/a |
@@ -345,7 +346,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 93 | [How to Run Any Python App in Docker with Docker Compose](../src/content/posts/docker-run-python.mdx) | 2024-03-25 | 2026-07-28 | updated | 2026-07-28 | n/a |
 | 94 | [Deploy PGvector & PGadmin on Docker and Ditch Pinecone](../src/content/posts/deploy-pgvector-pgadmin-docker.mdx) | 2024-06-12 | 2026-07-29 | updated | 2026-07-29 | n/a |
 | 95 | [How to Install Python on Mac, Upgrade It & Use VENV (2026)](../src/content/posts/install-upgrade-python-mac.mdx) | 2024-03-26 | 2026-07-29 | updated | 2026-07-29 | n/a |
-| 96 | [Mastra Fish Audio TTS: add your cloned voice to an agent](../src/content/posts/mastra-fish-audio-tts.mdx) | 2026-07-29 | 2026-11-28 | updated | 2026-11-28 | n/a |
+| 96 | [Mastra Fish Audio TTS: add your cloned voice to an agent](../src/content/posts/mastra-fish-audio-tts.mdx) | 2026-07-29 | 2026-12-02 | updated | 2026-12-02 | n/a |
 | 97 | [60+ Docker Commands Every Developer Must Know](../src/content/posts/docker-commands.mdx) | 2024-07-10 | 2026-07-30 | updated | 2026-07-30 | n/a |
 | 98 | [100+ Git Commands Every Developer MUST Know (2026 Guide)](../src/content/posts/git-commands.mdx) | 2024-07-10 | 2026-07-30 | updated | 2026-07-30 | n/a |
 | 99 | [Mastra MCP vs Native Tools: Which Should Your Agent Use?](../src/content/posts/mastra-tools-vs-mcp.mdx) | 2026-07-30 | 2026-11-28 | updated | 2026-11-28 | n/a |
@@ -399,7 +400,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 147 | [uv run: Run Python Scripts With Zero Dependency Management](../src/content/posts/uv-run-scripts-guide.mdx) | 2025-07-08 | 2026-08-23 | updated | 2026-08-23 | n/a |
 | 148 | [Deploy Hindsight Agent Memory on Docker: Complete Setup Guide](../src/content/posts/hindsight-docker-deploy.mdx) | 2026-07-03 | 2026-08-24 | updated | 2026-08-24 | 2026-08-24 |
 | 149 | [Sed Search and Replace: Master Advanced Techniques](../src/content/posts/sed-search-replace.mdx) | 2023-11-24 | 2026-08-24 | updated | 2026-08-24 | n/a |
-| 150 | [Python Text-to-Speech with uv: Create Audio from Text](../src/content/posts/uv-text-to-speech-script.mdx) | 2025-07-08 | 2026-08-24 | updated | 2026-08-24 | n/a |
+| 150 | [Python Text-to-Speech with uv: Create Audio from Text](../src/content/posts/uv-text-to-speech-script.mdx) | 2025-07-08 | 2026-12-02 | updated (2026-12-02: Fish Audio language count plus unslop pass, not the full pipeline) | 2026-12-02 | n/a |
 | 151 | [Kimi K2 in 2026: What to Use Now (K2.5, K2.6, K3)](../src/content/posts/kimi-k2-ai-model.mdx) | 2025-07-15 | 2026-08-25 | updated | 2026-08-25 | n/a |
 | 152 | [Kiro AI IDE Review 2026: Spec-Driven Coding, CLI & Crew](../src/content/posts/kiro-ai-ide.mdx) | 2025-07-15 | 2026-08-25 | updated | 2026-08-25 | n/a |
 | 153 | [Add Users to a Docker Container: Non-Root User Guide](../src/content/posts/add-users-to-docker-container.mdx) | 2023-07-03 | 2026-08-26 | updated | 2026-08-26 | n/a |
@@ -469,7 +470,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 217 | [How to Benchmark Cloud Servers (VPS) in 2026: YABS & More](../src/content/posts/benchmark-cloud-servers.mdx) | 2025-03-07 * | 2026-09-25 | updated | 2026-09-25 | n/a |
 | 218 | [Composio MCP Guide: Connect Codex, Claude Code & Mastra to 1,500+ Apps](../src/content/posts/composio-mcp-guide.mdx) | 2026-09-25 | 2026-09-25 | not updated | not updated (file 2026-10-19) | n/a |
 | 219 | [Executor.sh: Self-Hosted Open-Source Composio Alternative](../src/content/posts/executor-sh-vs-composio.mdx) | 2026-07-15 | 2026-09-25 | updated | 2026-09-25 | n/a |
-| 220 | [Fish Audio Review: Free Tier, Pricing & Voice Cloning Tested](../src/content/posts/fish-audio-review.mdx) | 2026-07-02 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
+| 220 | [Fish Audio Review: Free Tier, Pricing & Voice Cloning Tested](../src/content/posts/fish-audio-review.mdx) | 2026-07-02 | 2026-12-02 | updated | 2026-12-02 | 2026-12-02 |
 | 221 | [How to Embed YouTube Videos in Gatsby (MDX + Markdown)](../src/content/posts/embed-youtube-videos-to-gatsby.mdx) | 2025-03-07 * | 2026-09-26 | updated | 2026-09-26 | n/a |
 | 222 | [Best Gatsby.js Online Courses in 2026 (Still Worth Taking?)](../src/content/posts/gatsby-js-online-courses.mdx) | 2025-03-07 * | 2026-09-26 | updated | 2026-09-26 | n/a |
 | 223 | [How To Install CloudPanel and Host Node.js Apps (2026)](../src/content/posts/install-cloudpanel-host-nodejs.mdx) | 2025-03-07 * | 2026-09-27 | updated | 2026-09-27 | n/a |
@@ -676,15 +677,15 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 424 | [AssemblyAI vs Deepgram: Accuracy, Latency and Pricing Compared](../src/content/posts/assemblyai-vs-deepgram.mdx) | 2026-11-23 | 2026-11-23 | not updated | not updated (file 2026-11-23) | not updated (file 2026-11-23) |
 | 425 | [Coolify v5 Review: Self-Hosted PaaS Replaces Heroku & Vercel](../src/content/posts/coolify-v5-self-hosted-paas-review.mdx) | 2026-05-20 | 2026-11-23 | updated | 2026-11-23 | n/a |
 | 426 | [Forgejo and Woodpecker CI: Self-Host Your Git and CI/CD](../src/content/posts/forgejo-woodpecker-ci-cicd.mdx) | 2026-05-13 | 2026-11-23 | updated | 2026-11-23 | n/a |
-| 427 | [Best OpenAI Whisper Alternatives: APIs & Local Tested](../src/content/posts/openai-whisper-alternatives.mdx) | 2026-11-23 | 2026-11-23 | not updated | not updated (file 2026-11-23) | not updated (file 2026-11-23) |
+| 427 | [Best OpenAI Whisper Alternatives: APIs & Local Tested](../src/content/posts/openai-whisper-alternatives.mdx) | 2026-11-23 | 2026-12-02 | updated (2026-12-02: Fish Audio Transcribe 2 prices and commands only, full refresh still due) | 2026-12-02 | 2026-12-02 |
 | 428 | [How to Self-Host Traceway as a Free Datadog Alternative](../src/content/posts/traceway-self-host-guide.mdx) | 2026-05-13 | 2026-11-23 | updated | 2026-11-23 | n/a |
 | 429 | [Transcribe a YouTube Video to Text and SRT with AssemblyAI](../src/content/posts/transcribe-youtube-video-srt-assemblyai.mdx) | 2026-11-23 | 2026-11-23 | not updated | not updated (file 2026-11-23) | not updated (file 2026-11-23) |
-| 430 | [Fish Audio API Tutorial: TTS, Voice Cloning & Streaming](../src/content/posts/fish-audio-api.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
+| 430 | [Fish Audio API Tutorial: TTS, Voice Cloning & Streaming](../src/content/posts/fish-audio-api.mdx) | 2026-11-26 | 2026-12-02 | updated | 2026-12-02 | 2026-12-02 |
 | 431 | [Komodo Docker Compose Install: Core, Periphery, MongoDB](../src/content/posts/komodo-docker-install.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
 | 432 | [Crafty Controller Docker Install: Minecraft Panel Guide](../src/content/posts/crafty-controller-docker-install.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
 | 433 | [Ghostty Themes: Setup, Best Picks, Custom Files & Shaders](../src/content/posts/ghostty-themes.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
 | 434 | [Ghostty vs Kitty vs Wezterm vs Alacritty: Which in 2027?](../src/content/posts/ghostty-vs-kitty.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
-| 435 | [Best Open-Source TTS Engines in 2027 for Self-Hosting](../src/content/posts/best-open-source-tts.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 435 | [Best Open-Source TTS Engines in 2027 for Self-Hosting](../src/content/posts/best-open-source-tts.mdx) | 2026-11-26 | 2026-12-02 | updated | 2026-12-02 | 2026-12-02 |
 | 436 | [Pterodactyl vs Pelican Panel: Which Game Panel in 2027?](../src/content/posts/pterodactyl-vs-pelican.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
 | 437 | [Pterodactyl Panel Docker Install: Panel, Wings, First Server](../src/content/posts/pterodactyl-docker-install.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
 | 438 | [Best Speech-to-Speech Models in 2027: Paid and Open Source](../src/content/posts/best-speech-to-speech-models.mdx) | 2026-11-28 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
