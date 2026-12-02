@@ -450,11 +450,11 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 198 | [How to Build a Link Shortener in Astro (Static Redirect Pages)](../src/content/posts/astro-link-shortener.mdx) | 2026-09-20 | 2026-09-21 | updated | not updated (file 2026-10-19) | n/a |
 | 199 | [The Best 2.5GbE and 10GbE Switch for a Homelab (2027)](../src/content/posts/best-2-5-10gbe-switch-homelab.mdx) | 2026-09-22 | 2026-11-30 | updated | 2026-11-30 | n/a |
 | 200 | [Best Mini PC for Local LLMs and Ollama (2027 Picks)](../src/content/posts/best-mini-pc-local-llm.mdx) | 2026-09-22 | 2026-11-30 | updated | 2026-11-30 | n/a |
-| 201 | [Best Mini PC for Proxmox in 2026](../src/content/posts/best-mini-pc-proxmox.mdx) | 2026-09-22 | 2026-09-21 | not updated | 2026-11-05 | n/a |
-| 202 | [Best Thunderbolt 5 Dock for MacBook Pro (2026)](../src/content/posts/best-tb5-dock-macbook-pro.mdx) | 2026-09-22 | 2026-09-21 | not updated | 2026-09-21 | n/a |
-| 203 | [Best Thunderbolt 5 NVMe SSD Enclosures 2026: 80Gbps Picks Compared](../src/content/posts/best-tb5-nvme-enclosures.mdx) | 2026-09-21 | 2026-09-21 | not updated | 2026-11-13 | 2026-09-21 |
-| 204 | [Best UPS for Home Servers 2026: CyberPower vs APC vs EcoFlow](../src/content/posts/best-ups-for-home-server.mdx) | 2026-09-21 | 2026-09-21 | not updated | 2026-09-21 | n/a |
-| 205 | [CalDigit TS5 vs Anker Prime TB5 (2026): Which Thunderbolt 5 Dock to Buy](../src/content/posts/caldigit-ts5-vs-anker-prime-tb5.mdx) | 2026-09-21 | 2026-09-21 | not updated | 2026-09-21 | n/a |
+| 201 | [Best Mini PC for Proxmox in 2027](../src/content/posts/best-mini-pc-proxmox.mdx) | 2026-09-22 | 2026-12-01 | updated | 2026-12-01 | n/a |
+| 202 | [Best Thunderbolt 5 Dock for MacBook Pro (2027)](../src/content/posts/best-tb5-dock-macbook-pro.mdx) | 2026-09-22 | 2026-12-01 | updated | 2026-12-01 | n/a |
+| 203 | [Best Thunderbolt 5 NVMe SSD Enclosures 2027: 80Gbps Picks Compared](../src/content/posts/best-tb5-nvme-enclosures.mdx) | 2026-09-21 | 2026-12-01 | updated | 2026-12-01 | 2026-12-01 |
+| 204 | [Best UPS for Home Servers 2027: CyberPower vs APC vs EcoFlow](../src/content/posts/best-ups-for-home-server.mdx) | 2026-09-21 | 2026-12-01 | updated | 2026-12-01 | n/a |
+| 205 | [CalDigit TS5 vs Anker Prime TB5 (2027): Which Thunderbolt 5 Dock to Buy](../src/content/posts/caldigit-ts5-vs-anker-prime-tb5.mdx) | 2026-09-21 | 2026-12-01 | updated | 2026-12-01 | n/a |
 | 206 | [Termix Self-Hosted SSH Manager: Docker & Dokploy Setup](../src/content/posts/termix-self-host.mdx) | 2025-12-19 | 2026-09-21 | updated | 2026-09-21 | n/a |
 | 207 | [Carrd Dark Mode: How to Add a Theme Toggle (2026 Guide)](../src/content/posts/carrd-dark-mode-toggle.mdx) | 2026-01-21 | 2026-09-22 | updated | 2026-09-22 | 2026-09-22 |
 | 208 | [Carrd Popup Modal: How to Add One to Your Site (2026)](../src/content/posts/carrd-popup-modal.mdx) | 2026-01-21 | 2026-09-22 | updated | 2026-09-22 | 2026-09-22 |
