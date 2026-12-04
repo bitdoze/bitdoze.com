@@ -30,6 +30,16 @@ Before any UI/design work, read **PRODUCT.md** (strategy: brand register, web pl
 - **Search**: Client-side with Pagefind
 - **Assets**: Images in src/assets/, public/ for static files
 
+## Build & Deploy (Cloudflare Pages)
+
+- **Verify before pushing**: `bun run build:ci`, `bun run lint`, `bun run check`, `node --test scripts/*.test.mjs`.
+- **Runtime**: Cloudflare builds with the Node version in `.nvmrc` (`26`, fastest in an A/B: 22 → 26 cut `astro build` 16%). Keep `NODE_VERSION` out of the Pages variables: Cloudflare's docs don't say whether it or `.nvmrc` wins when both are set.
+- **Pages build cache must stay enabled** (Settings → Build → Build cache). It restores `node_modules/.astro`: the optimized-image cache (~9.9k transforms), the content-layer store and the incremental page cache. On an 8-core machine a cold build takes ~5.5 min (image encoding is about two thirds of it), a warm one ~1.5 min. Cloudflare's build machines are likely smaller (Workers Builds documents 2–4 vCPU), and builds time out at 20 minutes. The cache is purged after 7 days without a build.
+- **Incremental post cache** (`experimental.incrementalBuild`): the `cacheKey` in `src/pages/[...slug].astro` hashes every published post (id, frontmatter, body), every author, the build year and that post's promo flags. Any post or author change re-renders all post pages; news-only and non-content builds reuse them. Don't narrow it back to a per-post key (`lastmod ?? date`): post pages render other posts (related cards with reading time, footer "Latest posts", hreflang twins, tag chips, series/next links), and the per-post key served stale HTML. If a post page starts reading new build-time data, add it to the key.
+- **Deliberately off**: `experimental.parallelPrerender`. With 7 workers the routes phase only went 58s → 48s, peak RSS went 5.1 → 12.4 GB and it shipped 451 unreferenced original images.
+- **File cap**: Pages Free allows 20,000 files per deploy (15,582 after dropping the 750px width, 17,257 before). Image `breakpoints` and the cover `widths` in PostLayout are the biggest lever; Pagefind `max_fragments` is the next.
+- **Dependency updates**: install with `--minimum-release-age=604800` (7-day cooldown, CLI flag only). TypeScript stays on 6.x until typescript-eslint and @astrojs/check accept 7. After a satori bump, look at `/og-default.png`: 0.6x uses browser box sizing, which is why the root needs `boxSizing: "border-box"`.
+
 ## Code Style
 
 - **TypeScript**: Strict mode via astro/tsconfigs/strict

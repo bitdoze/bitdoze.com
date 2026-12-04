@@ -119,7 +119,7 @@ export default defineConfig({
     // Responsive images: every <Image>/<Picture> without its own layout emits a
     // srcset on this shared breakpoint ladder (consolidates variant explosion).
     layout: "constrained",
-    breakpoints: [480, 750, 768, 1024, 1440],
+    breakpoints: [480, 768, 1024, 1440],
     responsiveStyles: true,
     remotePatterns: [
       {
