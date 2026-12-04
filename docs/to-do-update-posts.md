@@ -1,6 +1,6 @@
 # To-Do: Post Refresh Backlog, Oldest First
 
-_Started 2026-11-23 from frontmatter (`date`, `lastmod`) and git history (`git log --follow --diff-filter=A`), then kept current by the update prompt below: each run writes its result back into the post's row, and no other log is read or written. One row per EN post; the ES and DE translations ride with their EN post (`translationKey`). 429 EN, 429 ES and 107 DE files, 965 in total._
+_Started 2026-11-23 from frontmatter (`date`, `lastmod`) and git history (`git log --follow --diff-filter=A`), then kept current by the update prompt below: each run writes its result back into the post's row, and no other log is read or written. One row per EN post; the ES and DE translations ride with their EN post (`translationKey`). 449 EN, 449 ES and 127 DE files, 1,025 in total (reconciled 2026-12-02)._
 
 ## Update prompt
 
@@ -27,6 +27,7 @@ If a specific slug is given in the task, update that article and skip selection.
 
 ## Step 0 — Select the article
 
+Before reading the list, reconcile it with the posts dir: every EN file directly under `src/content/posts/` with no row gets one appended at the end of the table with the next `#`, `Published` = its frontmatter `date`, `Last updated` = its `lastmod`, or the day of its first commit (`git log --follow --diff-filter=A --format=%ad --date=short -- <file>`) when it has none, `Status` = `updated` when that date is later than the first commit, else `not updated`, and the ES and DE cells read from the translation files (matched on the EN `translationKey` or slug; `n/a` when there is none). A post with no `lastmod` is `not updated` from day one and must have a row, or Step 0 can never pick it.
 1. Read the list top-down; it is sorted oldest first. Skip a row when its `Status` is `updated` and its `Last updated` is 60 days old or newer, or when its `Status` carries a `failed` note (that row waits for a human to clear the note).
 2. For each row that is left, in order, open the post file. When its frontmatter carries a `lastmod` newer than the row's `Last updated`, another run refreshed it after this file was written: copy that date into the row's `Last updated`, set its `Status` to `updated`, and move on. The first row that does not is the candidate (`not updated`, or `updated` and older than 60 days). It is the OLDEST.
 3. If no row is left, stop: nothing to update.
@@ -232,7 +233,7 @@ PROCESS: identify every pattern → rewrite each → ask "what still sounds AI?"
 - **Status**: `updated` means the update date is later than the create time. `not updated` means the post has not been refreshed since it went live (no `lastmod`, or `lastmod` equals the publish day). A failed run appends `failed <date>: <reason>` to the cell; delete that note to let the pipeline retry the row.
 - **Published**: the frontmatter `date`. A trailing `*` marks an import-era file whose `date` was overwritten with a refresh date (see data issues).
 - **ES / DE**: the translation file's own `lastmod`, or `not updated (file YYYY-MM-DD)` with the day the translation was first committed. `n/a` means no translation exists.
-- **New posts**: a post published after 2026-11-23 is not in the list yet. It gets its row when it is first refreshed by slug (Step 7).
+- **New posts**: a post published after 2026-11-23 gets its row when a run reconciles the list in Step 0. Before that rule existed, 11 posts published 2026-11-24 to 2026-11-27 had no row (3 of them with no `lastmod`); they were added on 2026-12-02 as rows 439 to 449.
 - **Release passes**: a Status cell with a dated note, such as `updated (2026-12-02: Fish Audio S3 Pro release pass)`, marks an EN update that covered one vendor release, not the full pipeline (stale screenshots re-captured and a diagram added where needed, no FAQ expansion beyond the release). The ES and DE cells of such a row are behind their EN post until the translations are synced. The first pass of this kind covered the Fish Audio S3 Pro and Transcribe 2 release of 2026-12-02: rows 81, 82, 83, 96, 150, 220, 427, 430 and 435, plus a dated paragraph without a `lastmod` bump in `assemblyai-review` (423) and `assemblyai-vs-deepgram` (424). The EN files then got an unslop pass (`skill://unslop-seo`, check script at 0 hits), and every ES and DE twin of those rows was synced to the final EN text in the same run.
 
 ## Data issues found while building the list
@@ -655,7 +656,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 402 | [Tailscale Setup Guide: MagicDNS, Subnets & Exit Nodes](../src/content/posts/tailscale-setup-guide.mdx) | 2026-11-19 | 2026-11-19 | not updated | not updated (file 2026-11-19) | not updated (file 2026-11-19) |
 | 403 | [VPS Setup for AI Coding Agents: Secure & Ready to Code](../src/content/posts/vps-ai-coding-setup.mdx) | 2026-04-20 | 2026-11-19 | updated | not updated (file 2026-10-19) | n/a |
 | 404 | [Best Docker Desktop Alternatives 2026: OrbStack, Colima, Kiri](../src/content/posts/best-docker-desktop-alternatives.mdx) | 2026-11-20 | 2026-11-20 | not updated | not updated (file 2026-11-20) | not updated (file 2026-11-20) |
-| 405 | [Black Friday Home Server & Homelab Deals 2026](../src/content/posts/black-friday-home-server-deals.mdx) | 2026-09-21 | 2026-11-28 | updated | 2026-11-27 | 2026-11-27 |
+| 405 | [Black Friday Home Server & Homelab Deals 2026](../src/content/posts/black-friday-home-server-deals.mdx) | 2026-09-21 | 2026-11-28 | updated | 2026-11-28 | 2026-11-28 |
 | 406 | [How to block ads, malware, and ISP tracking with encrypted DNS](../src/content/posts/block-ads-malware-dns-protection.mdx) | 2026-01-12 | 2026-11-20 | updated | 2026-11-20 | 2026-11-20 |
 | 407 | [Forgejo vs Gitea (2026): Differences & Actions Runner Guide](../src/content/posts/forgejo-vs-gitea-self-hosted.mdx) | 2026-11-20 | 2026-11-20 | not updated | not updated (file 2026-11-20) | not updated (file 2026-11-20) |
 | 408 | [GitHub Copilot Alternatives: 5 Cheaper Picks for 2026](../src/content/posts/github-copilot-alternatives-2026.mdx) | 2026-04-30 | 2026-11-20 | updated | 2026-11-20 | 2026-11-20 |
@@ -689,3 +690,14 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 436 | [Pterodactyl vs Pelican Panel: Which Game Panel in 2027?](../src/content/posts/pterodactyl-vs-pelican.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
 | 437 | [Pterodactyl Panel Docker Install: Panel, Wings, First Server](../src/content/posts/pterodactyl-docker-install.mdx) | 2026-11-26 | 2026-11-26 | updated | 2026-11-26 | 2026-11-26 |
 | 438 | [Best Speech-to-Speech Models in 2027: Paid and Open Source](../src/content/posts/best-speech-to-speech-models.mdx) | 2026-11-28 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 439 | [Ladybird Browser Alpha: Hands-On, Memory Use and Verdict](../src/content/posts/ladybird-browser-alpha-review.mdx) | 2026-11-24 | 2026-11-24 | not updated | not updated (file 2026-11-24) | not updated (file 2026-11-24) |
+| 440 | [Orca vs T3 Code: Which Agent Workspace Should You Run?](../src/content/posts/orca-vs-t3-code.mdx) | 2026-11-25 | 2026-11-24 | not updated | not updated (file 2026-11-24) | not updated (file 2026-11-24) |
+| 441 | [Best GPU for Local LLMs (2027): VRAM per Dollar and 3 Builds](../src/content/posts/best-gpu-for-local-llm.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 442 | [Best Home Server Rack (2027): 12U Wall, Open Frame and Cabinets](../src/content/posts/best-home-server-rack.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 443 | [Best PoE Switch for IP Cameras (2027): Switches and Injectors](../src/content/posts/best-poe-switch-for-cameras.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 444 | [Best Smart Glasses 2027: Ray-Ban Meta Gen 3 vs Gen 2 and Oakley](../src/content/posts/best-smart-glasses.mdx) | 2026-11-26 | 2026-11-26 | not updated | 2026-11-26 | 2026-11-26 |
+| 445 | [Best SSD for NAS (2027): Boot and Cache Drives Worth Buying](../src/content/posts/best-ssd-for-nas.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 446 | [Best Thunderbolt 5 Cables 2027: Apple, Anker, Cable Matters, OWC](../src/content/posts/best-thunderbolt-5-cables.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 447 | [DeskPi RackMate (GeeekPi) vs Tecmojo: Best 10-Inch Rack (2027)](../src/content/posts/geeekpi-vs-tecmojo-10-inch-rack.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 448 | [UniFi Travel Router Review (2027): UTR vs GL.iNet Beryl AX](../src/content/posts/unifi-travel-router-review.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
+| 449 | [OpenBot Review: Run AI Agents on the Plans You Already Pay For](../src/content/posts/openbot-review.mdx) | 2026-11-27 | 2026-11-27 | not updated | not updated (file 2026-11-27) | not updated (file 2026-11-27) |
