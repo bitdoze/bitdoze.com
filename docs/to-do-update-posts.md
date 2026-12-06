@@ -1,6 +1,21 @@
 # To-Do: Post Refresh Backlog, Oldest First
 
-_Started 2026-11-23 from frontmatter (`date`, `lastmod`) and git history (`git log --follow --diff-filter=A`), then kept current by the update prompt below: each run writes its result back into the post's row, and no other log is read or written. One row per EN post; the ES and DE translations ride with their EN post (`translationKey`). 449 EN, 449 ES and 127 DE files, 1,025 in total (reconciled 2026-12-02)._
+_Started 2026-11-23 from frontmatter (`date`, `lastmod`) and git history (`git log --follow --diff-filter=A`), then kept current by the update prompt below: each run writes its result back into the post's row, and no other log is read or written. One row per EN post; the ES and DE translations ride with their EN post (`translationKey`). 451 EN, 449 ES and 127 DE files, 1,027 in total (reconciled 2026-12-05)._
+
+## Overdue queue (added 2026-12-06)
+
+_172 rows under `## The list` carried the Status `updated` with a `Last updated` older than 60 days (before 2026-10-07) on 2026-12-06, the rule Step 0 uses to pick a candidate. A batch that reads only the `not updated` rows never reaches them, which is how the two Bunny posts, 27 and 80, went through every refresh round without an update until 2026-12-06. Take these rows first, in this order (oldest `Last updated` first), then the `not updated` rows top-down. A refreshed post leaves the queue and its row gets the new date: 27, 29, 30, 32, 33, 34 and 80 left it on 2026-12-06. The 15 Carrd rows on the same dates are held until the owner says otherwise._
+
+40, 42, 43, 44, 45, 46, 48, 49, 50, 53, 54, 58, 59, 62, 63, 64
+65, 66, 67, 69, 70, 71, 72, 73, 74, 75, 77, 78, 84, 86, 87, 88, 90, 91, 92, 93, 94
+95, 97, 98, 100, 101, 103, 104, 105, 106, 109, 110, 112, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123
+124, 125, 126, 127, 128, 129, 130, 131, 133, 134, 135, 136, 137, 138, 139, 140, 142, 143, 145, 146, 147, 149
+151, 152, 153, 154, 155, 157, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 174, 175
+177, 178, 179, 180, 181, 182, 183, 184, 185, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 206
+210, 211, 217, 219, 221, 222, 223, 224, 225, 226, 229, 232, 233, 235, 236, 237, 239, 240, 241, 242, 243, 246
+247, 249, 250
+
+Held (Carrd): 37, 38, 47, 55, 76, 85, 111, 170, 207, 208, 212, 213, 215, 216, 238
 
 ## Update prompt
 
@@ -237,6 +252,7 @@ PROCESS: identify every pattern → rewrite each → ask "what still sounds AI?"
 - **Release passes**: a Status cell with a dated note, such as `updated (2026-12-02: Fish Audio S3 Pro release pass)`, marks an EN update that covered one vendor release, not the full pipeline (stale screenshots re-captured and a diagram added where needed, no FAQ expansion beyond the release). The ES and DE cells of such a row are behind their EN post until the translations are synced. The first pass of this kind covered the Fish Audio S3 Pro and Transcribe 2 release of 2026-12-02: rows 81, 82, 83, 96, 150, 220, 427, 430 and 435, plus a dated paragraph without a `lastmod` bump in `assemblyai-review` (423) and `assemblyai-vs-deepgram` (424). The EN files then got an unslop pass (`skill://unslop-seo`, check script at 0 hits), and every ES and DE twin of those rows was synced to the final EN text in the same run. The second pass covered the MiniMax M4 release of 2026-12-04: rows 21, 22, 79, 108, 148, 186, 268, 273, 278, 304, 306, 307, 308, 317, 378, 408, 420 and 421. The same run added the GLM 5.4 Model API opening of 2026-12-02 to rows 21, 22, 108, 268, 273, 304, 307, 308, 317, 368, 420 and 421. Both passes were EN only when they ran; the ES and DE twins were synced later the same day (see the Twin sync bullet below). `tern-terminal` (278) keeps `not updated` because the pass added one paragraph to a post that never had the full pipeline.
 - **Unslop follow-up**: the 19 EN files of the MiniMax M4 and GLM 5.4 passes got the `unslop-seo` pass on 2026-12-04, `tern-terminal` (278) included. Each file now opens with a direct answer in its first 40 words, uses sentence-case headings, and has at least one question H2 followed by a one or two sentence answer. The check script reports 7 hits across the set, all the product name Amazon Bedrock or AWS Bedrock (`best-open-source-llms-claude-alternative`, `nanobot-setup-guide`, `picoclaw-setup-guide`), which stay as written. Frontmatter, fenced blocks, links, images and FAQ items are unchanged and no `Last updated` date moved.
 - **Twin sync**: all 27 ES and DE twins of those 19 files (19 ES, 8 DE) were synced to the final EN text on 2026-12-04, so their ES and DE cells now read 2026-12-04. Six were full retranslations because the old twin was far behind (`guia-configuracion-zeroclaw`, `resena-zcode-ai`, `qwen36-agentes-codificacion-ia`, `guia-configuracion-opencode`, `opencode-setup-guide` DE, `opencode-go-plan` ES); the other 21 were line-for-line delta syncs. Every twin passes a structural check against its EN file: same body lines and heading positions, fenced commands identical, links mapped to the locale, same date in `lastmod`. Dashes and curly quotes went from 217 to 36 across the twins; the 36 left sit on long lines the EN did not change.
+- **Unslop pass on the 2026-12-05 batch**: the seven EN posts refreshed on 2026-12-05 (rows 209, 214, 218, 227, 228, 230 and 231: `self-host-jellyfin`, `vps-price-increases`, `composio-mcp-guide`, `muse-ai-meta-agent`, `uptime-kuma-vs-gatus`, `emdash-cms-review`, `emdash-cms-tutorial`) got the `unslop-seo` pass on 2026-12-06. Each file opens with a direct answer in its first 40 words, uses sentence-case headings and has one to three question H2s followed by a two-sentence answer. The check script reports 0 hits on all seven. Frontmatter, fenced blocks, internal links, images and the FAQ items are unchanged against the pre-pass copies, no `Last updated` date moved, and the ES and DE twins are still behind their EN posts. 36 other EN posts gained one sentence each that links to one of the seven.
 
 ## Data issues found while building the list
 
@@ -280,14 +296,14 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 24 | [S3 bucket as a filesystem on a VPS: ZeroFS vs JuiceFS](../src/content/posts/s3-bucket-filesystem-vps.mdx) | 2026-06-16 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 25 | [Block ads in every browser after Manifest V3 with NextDNS](../src/content/posts/block-ads-manifest-v3-nextdns.mdx) | 2026-06-17 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 26 | [TanStack Start Todo App with Bunny Database and Drizzle](../src/content/posts/tanstack-start-bunny-database-drizzle.mdx) | 2026-06-18 | 2026-11-28 | updated | 2026-11-28 | n/a |
-| 27 | [Astro DB with Bunny Database: Local-First Dev, libSQL in Production](../src/content/posts/astro-db-bunny-database.mdx) | 2026-06-18 | 2026-06-19 | updated | not updated (file 2026-10-19) | n/a |
+| 27 | [Astro DB with Bunny Database after the Astro 7 removal](../src/content/posts/astro-db-bunny-database.mdx) | 2026-06-18 | 2026-12-06 | updated | 2026-12-06 | n/a |
 | 28 | [Vercel Eve Tutorial: Build a Durable AI Agent in Files](../src/content/posts/vercel-eve-ai-agent.mdx) | 2026-06-19 | 2026-11-28 | updated | 2026-11-28 | n/a |
-| 29 | [Monitor CPU Usage and Send Email Alerts in Linux](../src/content/posts/monitor-cpu-usage-and-send-email-alerts-in-linux.mdx) | 2022-09-14 | 2026-06-26 | updated | 2026-06-26 | n/a |
-| 30 | [How to Install Node.js using NVM on MacOS and Ubuntu](../src/content/posts/install-nodejs-using-nvm-macos-ubuntu.mdx) | 2022-10-07 | 2026-06-27 | updated | 2026-06-27 | n/a |
+| 29 | [Monitor CPU Usage and Send Email Alerts in Linux via Cron](../src/content/posts/monitor-cpu-usage-and-send-email-alerts-in-linux.mdx) | 2022-09-14 | 2026-12-06 | updated | 2026-12-06 | n/a |
+| 30 | [How to Install Node.js using NVM on macOS and Ubuntu](../src/content/posts/install-nodejs-using-nvm-macos-ubuntu.mdx) | 2022-10-07 | 2026-12-06 | updated | 2026-12-06 | n/a |
 | 31 | [TinyFish: The Best Free Firecrawl Alternative for AI Agents in 2026](../src/content/posts/tinyfish-free-firecrawl-alternative.mdx) | 2026-06-27 | 2026-11-27 | updated | 2026-11-27 | n/a |
-| 32 | [Best Astro.js Online Courses/Tutorials](../src/content/posts/best-astrojs-online-courses.mdx) | 2022-10-12 | 2026-06-28 | updated | 2026-06-28 | n/a |
-| 33 | [How To Deploy An Astro.JS Blog On Cloudflare](../src/content/posts/deploy-astrojs-cloudflare.mdx) | 2022-10-18 | 2026-06-28 | updated | 2026-06-28 | n/a |
-| 34 | [Link GitHub with A SSH Key to MacOS or Linux](../src/content/posts/link-github-with-ssh-maco-linux.mdx) | 2022-10-07 | 2026-06-28 | updated | 2026-06-28 | n/a |
+| 32 | [Best Astro courses online in 2027: free and paid picks](../src/content/posts/best-astrojs-online-courses.mdx) | 2022-10-12 | 2026-12-06 | updated | 2026-12-06 | n/a |
+| 33 | [How To Deploy An Astro.JS Blog On Cloudflare Pages (2027)](../src/content/posts/deploy-astrojs-cloudflare.mdx) | 2022-10-18 | 2026-12-06 | updated | 2026-12-06 | n/a |
+| 34 | [Link GitHub with an SSH Key on macOS or Linux: Setup Guide](../src/content/posts/link-github-with-ssh-maco-linux.mdx) | 2022-10-07 | 2026-12-06 | updated | 2026-12-06 | n/a |
 | 35 | [Astro 7 benchmark: build time cut in half on 743 pages](../src/content/posts/astro-7-faster-builds.mdx) | 2026-07-01 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 36 | [Cognee vs Hindsight: Which Agent Memory to Self-Host?](../src/content/posts/cognee-vs-hindsight.mdx) | 2026-07-03 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 37 | [Upgrade Your Carrd.co Website With A Cookie Notice in Minutes](../src/content/posts/add-cookie-notice-carrd.mdx) | 2023-05-30 | 2026-07-08 | updated | 2026-07-08 | 2026-07-08 |
@@ -333,7 +349,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 77 | [CloudPanel as Reverse Proxy: Docker & Dockge Setup Guide](../src/content/posts/cloudpanel-setup-dockge.mdx) | 2024-02-13 | 2026-07-23 | updated | 2026-07-23 | n/a |
 | 78 | [30+ Best Python Web Frameworks for 2026 (Compared)](../src/content/posts/best-python-web-frameworks.mdx) | 2024-02-16 | 2026-07-24 | updated | 2026-07-24 | n/a |
 | 79 | [Build Your Own AI Agent with Mastra (Files, Web, Browser)](../src/content/posts/build-ai-agent-mastra.mdx) | 2026-06-22 | 2026-12-04 | updated (2026-12-04: MiniMax M4 release pass) | 2026-12-04 | n/a |
-| 80 | [Bunny.net Review 2026: Honest Take After 1 Year (Cheaper Than Cloudflare)](../src/content/posts/bunny-net-review.mdx) | 2026-04-08 | 2026-07-24 | updated | 2026-07-24 | n/a |
+| 80 | [Bunny.net Review 2027: My Honest Take After 1 Year of Use](../src/content/posts/bunny-net-review.mdx) | 2026-04-08 | 2026-12-06 | updated | 2026-12-06 | n/a |
 | 81 | [Clone Your Voice with Fish Audio in 2 Minutes (2026 Guide)](../src/content/posts/fish-audio-clone-voice.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | 2026-12-02 |
 | 82 | [Fish Audio vs ElevenLabs 2026: I Switched and Saved $84/Year](../src/content/posts/fish-audio-vs-elevenlabs.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | n/a |
 | 83 | [Fish Audio vs MiniMax 2026: Which AI Voice Tool Wins?](../src/content/posts/fish-audio-vs-minimax.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | n/a |
@@ -462,16 +478,16 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 206 | [Termix Self-Hosted SSH Manager: Docker & Dokploy Setup](../src/content/posts/termix-self-host.mdx) | 2025-12-19 | 2026-09-21 | updated | 2026-09-21 | n/a |
 | 207 | [Carrd Dark Mode: How to Add a Theme Toggle (2026 Guide)](../src/content/posts/carrd-dark-mode-toggle.mdx) | 2026-01-21 | 2026-09-22 | updated | 2026-09-22 | 2026-09-22 |
 | 208 | [Carrd Popup Modal: How to Add One to Your Site (2026)](../src/content/posts/carrd-popup-modal.mdx) | 2026-01-21 | 2026-09-22 | updated | 2026-09-22 | 2026-09-22 |
-| 209 | [Self-Host Jellyfin: Your Own Netflix on a VPS (2026 Guide)](../src/content/posts/self-host-jellyfin.mdx) | 2026-09-22 | 2026-09-22 | not updated | 2026-11-13 | n/a |
+| 209 | [Self-Host Jellyfin: Your Own Netflix on a VPS (2027 Guide)](../src/content/posts/self-host-jellyfin.mdx) | 2026-09-22 | 2026-12-05 | updated | 2026-12-05 | n/a |
 | 210 | [Tugtainer: Auto-Update Docker Containers (Self-Hosted)](../src/content/posts/tugtainer-docker-autoupdate.mdx) | 2026-01-05 | 2026-09-22 | updated | 2026-09-22 | 2026-09-22 |
 | 211 | [16 Best Mini PCs for a Home Server in 2026 (7W N150 to 10GbE)](../src/content/posts/best-mini-pc-home-server.mdx) | 2024-09-13 | 2026-09-23 | updated | 2026-11-13 | 2026-09-23 |
 | 212 | [Carrd.co Review 2026: The Best Budget Landing Page Builder](../src/content/posts/carrd-review.mdx) | 2023-05-23 | 2026-09-23 | updated | 2026-09-23 | 2026-09-23 |
 | 213 | [Carrd Smooth Scroll: Native Anchor Links + Custom Code](../src/content/posts/carrd-smooth-scroll.mdx) | 2026-01-21 | 2026-09-23 | updated | 2026-09-23 | 2026-09-23 |
-| 214 | [VPS Price Increases in 2026: What Happened and When a Mini PC Wins](../src/content/posts/vps-price-increases.mdx) | 2026-09-23 | 2026-09-23 | not updated | 2026-11-13 | n/a |
+| 214 | [VPS Price Increases Into 2027: The Hikes and Mini PC Math](../src/content/posts/vps-price-increases.mdx) | 2026-09-23 | 2026-12-05 | updated | 2026-12-05 | n/a |
 | 215 | [Carrd Testimonial Slider: How to Add One (Copy-Paste Code)](../src/content/posts/carrd-testimonial-slider.mdx) | 2026-01-21 | 2026-09-24 | updated | 2026-09-24 | 2026-09-24 |
 | 216 | [How to Add a WhatsApp Chat Button to Carrd (2026 Guide)](../src/content/posts/carrd-whatsapp-button.mdx) | 2026-01-21 | 2026-09-24 | updated | 2026-09-24 | 2026-09-24 |
 | 217 | [How to Benchmark Cloud Servers (VPS) in 2026: YABS & More](../src/content/posts/benchmark-cloud-servers.mdx) | 2025-03-07 * | 2026-09-25 | updated | 2026-09-25 | n/a |
-| 218 | [Composio MCP Guide: Connect Codex, Claude Code & Mastra to 1,500+ Apps](../src/content/posts/composio-mcp-guide.mdx) | 2026-09-25 | 2026-09-25 | not updated | not updated (file 2026-10-19) | n/a |
+| 218 | [Composio MCP Guide: Codex, Claude Code & Mastra, 2,000+ Apps](../src/content/posts/composio-mcp-guide.mdx) | 2026-09-25 | 2026-12-05 | updated | 2026-12-05 | n/a |
 | 219 | [Executor.sh: Self-Hosted Open-Source Composio Alternative](../src/content/posts/executor-sh-vs-composio.mdx) | 2026-07-15 | 2026-09-25 | updated | 2026-09-25 | n/a |
 | 220 | [Fish Audio Review: Free Tier, Pricing & Voice Cloning Tested](../src/content/posts/fish-audio-review.mdx) | 2026-07-02 | 2026-12-02 | updated | 2026-12-02 | 2026-12-02 |
 | 221 | [How to Embed YouTube Videos in Gatsby (MDX + Markdown)](../src/content/posts/embed-youtube-videos-to-gatsby.mdx) | 2025-03-07 * | 2026-09-26 | updated | 2026-09-26 | n/a |
@@ -480,11 +496,11 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 224 | [Astro YouTube Embed: Add Responsive Videos to MDX (2026)](../src/content/posts/responsive-youtube-astrojs.mdx) | 2025-03-07 * | 2026-09-27 | updated | 2026-09-27 | n/a |
 | 225 | [Coolify Install: Free Self-Hosted Heroku Alternative](../src/content/posts/coolify-install-heroku-alternative.mdx) | 2025-03-07 * | 2026-09-28 | updated | 2026-09-28 | n/a |
 | 226 | [How to Deploy Astro on a VPS with CloudPanel (2026 Guide)](../src/content/posts/deploy-astro-on-vps.mdx) | 2025-03-07 * | 2026-09-28 | updated | 2026-09-28 | n/a |
-| 227 | [Meta Muse AI Review (2026): Linux VM, VPN Signup & 1B Free Tokens](../src/content/posts/muse-ai-meta-agent.mdx) | 2026-09-28 | 2026-09-28 | not updated | not updated (file 2026-10-19) | not updated (file 2026-11-15) |
-| 228 | [Uptime Kuma vs Gatus (2026): Which Should You Self-Host?](../src/content/posts/uptime-kuma-vs-gatus.mdx) | 2026-09-28 | 2026-09-28 | not updated | not updated (file 2026-10-19) | n/a |
+| 227 | [Meta Muse AI Review (2027): Linux VM, VPN Signup & 1B Tokens](../src/content/posts/muse-ai-meta-agent.mdx) | 2026-09-28 | 2026-12-05 | updated | 2026-12-05 | 2026-12-05 |
+| 228 | [Uptime Kuma vs Gatus (2027): Which Should You Self-Host?](../src/content/posts/uptime-kuma-vs-gatus.mdx) | 2026-09-28 | 2026-12-05 | updated | 2026-12-05 | n/a |
 | 229 | [How to Deploy Uptime Kuma With One Click (Coolify 2026)](../src/content/posts/deploy-uptime-kuma.mdx) | 2025-03-07 * | 2026-09-29 | updated | 2026-09-29 | n/a |
-| 230 | [EmDash CMS Review: 6 Months In, After the 1.0 Release](../src/content/posts/emdash-cms-review.mdx) | 2026-09-29 | 2026-09-29 | not updated | not updated (file 2026-10-19) | not updated (file 2026-11-15) |
-| 231 | [EmDash CMS Tutorial: Build Your First Site Step by Step](../src/content/posts/emdash-cms-tutorial.mdx) | 2026-09-29 | 2026-09-29 | not updated | not updated (file 2026-10-19) | n/a |
+| 230 | [EmDash CMS Review: 8 Months In, After the 1.7 Release](../src/content/posts/emdash-cms-review.mdx) | 2026-09-29 | 2026-12-05 | updated | 2026-12-05 | 2026-12-05 |
+| 231 | [EmDash CMS Tutorial: Build Your First Site Step by Step](../src/content/posts/emdash-cms-tutorial.mdx) | 2026-09-29 | 2026-12-05 | updated | 2026-12-05 | n/a |
 | 232 | [Shots.so: Free Mockup Generator for Screenshots and Devices](../src/content/posts/shots-so-mockups.mdx) | 2025-03-07 * | 2026-09-29 | updated | 2026-09-29 | n/a |
 | 233 | [How to Convert Images to SVG Free With Vectorizer.ai](../src/content/posts/convert-images-to-svg.mdx) | 2025-03-07 * | 2026-09-30 | updated | 2026-09-30 | n/a |
 | 234 | [How to Build a Custom EmDash Theme: Tokens, Blocks, and Seed Schema](../src/content/posts/emdash-custom-theme.mdx) | 2026-09-30 | 2026-09-30 | not updated | not updated (file 2026-10-19) | n/a |
@@ -703,3 +719,5 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 447 | [DeskPi RackMate (GeeekPi) vs Tecmojo: Best 10-Inch Rack (2027)](../src/content/posts/geeekpi-vs-tecmojo-10-inch-rack.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
 | 448 | [UniFi Travel Router Review (2027): UTR vs GL.iNet Beryl AX](../src/content/posts/unifi-travel-router-review.mdx) | 2026-11-26 | 2026-11-30 | updated | 2026-11-30 | 2026-11-30 |
 | 449 | [OpenBot Review: Run AI Agents on the Plans You Already Pay For](../src/content/posts/openbot-review.mdx) | 2026-11-27 | 2026-11-27 | not updated | not updated (file 2026-11-27) | not updated (file 2026-11-27) |
+| 450 | [The NSA's Post-Quantum Warning: I Tested My Home Server](../src/content/posts/check-post-quantum-tls-ssh.mdx) | 2026-12-03 | 2026-12-03 | not updated | n/a | n/a |
+| 451 | [Faster Astro builds on Cloudflare Pages, without stale pages](../src/content/posts/faster-astro-builds-cloudflare-pages.mdx) | 2026-12-04 | 2026-12-04 | not updated | n/a | n/a |
