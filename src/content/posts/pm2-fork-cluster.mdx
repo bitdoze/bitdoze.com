@@ -1,9 +1,9 @@
 ---
 date: 2024-01-21
-lastmod: 2026-07-18T00:00:00Z
+lastmod: 2026-12-07T00:00:00Z
 title: "How to Choose Between Fork and Cluster Mode in PM2"
-meta_title: "PM2 Fork vs Cluster Mode: How to Choose (2026 Guide)"
-description: "PM2 fork vs cluster mode: key differences, when to use each, plus graceful reload, zero-downtime restarts, and production best practices for Node.js apps."
+meta_title: "PM2 Fork vs Cluster Mode: How to Choose (2027 Guide)"
+description: "PM2 fork vs cluster mode: when each fits, how reload and restart differ (measured on v7), graceful shutdown, WebSocket sticky sessions and production settings."
 image: "../../assets/images/24/01/pm2-fork-vs-cluster.jpeg"
 categories: ["tools"]
 authors: ["Dragos"]
@@ -18,21 +18,19 @@ import Accordion from "@components/widgets/Accordion.astro";
 
 *Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
 
-PM2 fork vs cluster mode is one of the first decisions you face when running Node.js applications in production. [PM2](https://pm2.keymetrics.io/) is the most widely used Node.js process manager (43,000+ GitHub stars, 600M+ npm downloads), and it gives you two fundamentally different ways to run your apps. Pick the wrong mode and you either waste resources or break features like graceful reload.
+Run stateless Node.js HTTP servers in PM2 cluster mode and everything else in fork mode: workers, cron scripts, Python, binaries and apps pinned to their own Node version. Cluster mode is also the only mode where `pm2 reload` swaps processes without closing the port.
 
-PM2 v7.0.3 (June 2026) is the current release. It requires Node.js >= 18, adds Bun runtime support, ships OpenTelemetry tracing, and includes native source maps. If you're running an older PM2, the upgrade path matters. More on that below.
+PM2 fork vs cluster mode is one of the first decisions you face when you run Node.js in production. [PM2](https://pm2.keymetrics.io/) has 43,000+ GitHub stars and about 160 million npm downloads over the last year (checked 2026-12-07). The wrong pick wastes memory or costs you graceful reloads.
 
-This guide covers what each mode does, the real differences (including some corrections to what you'll find elsewhere), when to pick each one, and the production best practices that keep your apps alive.
+PM2 7.1.4 (December 2026) is the current release and needs Node.js 18 or newer. Every measured number below comes from a 2026-12-07 lab run of 7.1.4 on Node.js 24.17.0 with 8 cores, using the scripts shown below. For a broader PM2 tutorial, see [managing applications with PM2](/pm2-manage-apps/).
 
-For a broader PM2 tutorial, see [managing applications with PM2](https://www.bitdoze.com/pm2-manage-apps/).
+<Notice type="info" title="Quick decision: fork or cluster?">
 
-<Notice type="info" title="Quick Decision: Fork or Cluster?">
-
-| Use Fork Mode When | Use Cluster Mode When |
+| Use fork mode when | Use cluster mode when |
 |---|---|
 | Background jobs, cron, workers, scripts | HTTP, TCP, or WebSocket servers |
-| Non-Node.js apps (Python, Ruby, binaries) | Node.js-only apps |
-| Different Node versions per app | All apps on same Node version |
+| Non-Node.js apps (Python, Ruby, binaries) | Node.js or Bun apps only |
+| Different Node versions per app | All workers on the same Node version |
 | Memory-constrained VPS (1-2 GB) | Multi-core VPS (2+ cores, 2+ GB) |
 | Development or local testing | Production with uptime requirements |
 
@@ -40,14 +38,12 @@ For a broader PM2 tutorial, see [managing applications with PM2](https://www.bit
 
 ## What is fork mode in PM2?
 
-Fork mode is PM2's default. It spawns a single process per application using Node's `child_process.fork()`. One process, one app.
+Fork mode is PM2's default: one process per app, started with Node's `child_process.fork()` or with the interpreter you name for a non-Node script. It fits:
 
-Fork mode is the right choice for:
-
-- **Scripts, workers, and cron jobs:** anything that doesn't listen on a port.
-- **Non-Node.js runtimes:** fork mode can run Python, Ruby, or arbitrary binaries.
-- **Apps needing different Node versions:** use `node_args` to point at a specific binary.
-- **Development and testing:** simpler, lower memory footprint.
+- Scripts, workers and cron jobs, anything that does not listen on a port.
+- Non-Node.js runtimes. PM2 runs Python, Ruby or any binary in fork mode, as in the [Streamlit on a VPS guide](/streamlit-deploy-vps-cloudflare/), where one Python process sits under PM2.
+- Apps that need their own Node version. Set `interpreter` to the absolute path of that binary. The [nvm guide](/install-nodejs-using-nvm-macos-ubuntu/) covers installing several versions.
+- Development and testing, where one process and a small memory footprint are enough.
 
 ### Basic fork mode usage
 
@@ -72,13 +68,23 @@ module.exports = {
 pm2 start ecosystem.config.js
 ```
 
-A common misconception: features like cron restarts, source map support, and custom log formats are **not** fork-mode exclusives. These are general PM2 attributes that work in both fork and cluster mode. PM2 v7 replaced the `source-map-support` npm dependency with native `process.setSourceMapsEnabled()`, so source maps work everywhere without extra packages.
+The capture starts one fork-mode script (`tick.js`, a `setInterval` that logs every 10 seconds) and one cluster-mode app (`app.js` with `-i max`). The `mode` column tells them apart, and `-i max` produced 8 workers on this 8-core machine.
 
-For managing [PM2 environment variables](https://www.bitdoze.com/pm2-env-vars/) across modes, see the linked guide.
+![Terminal: pm2 start for tick.js in fork mode and app.js with -i max, then a table with one fork row and eight cluster rows](../../assets/images/24/01/pm2-fork-cluster-start-modes.webp)
+
+*`tick` is one `fork` process. `web` is eight `cluster` workers with ids 1 to 8. The last line is the host metrics line PM2 prints since 7.0.2.*
+
+A common misconception: cron restarts, source maps and custom log formats are not fork-mode exclusives. They work in both modes. For [PM2 environment variables](/pm2-env-vars/) across modes, see the linked guide.
 
 ## What is cluster mode in PM2?
 
-Cluster mode spawns multiple worker processes using the Node.js `cluster` module. Each worker is a separate OS process running your app, and they share the same server port via IPC handle sharing. That's a Node.js feature, not something PM2 invented. The cluster module handles round-robin load balancing across workers.
+Cluster mode runs several copies of one Node.js app that share a single port. The PM2 daemon is the cluster primary. It listens on the port and hands each accepted socket to a worker over IPC.
+
+![Two panels: fork mode with api.js and tick.py as separate processes, and cluster mode where the PM2 daemon owns port 3000 and feeds workers 0 to 2](../../assets/images/24/01/pm2-fork-cluster-modes.webp)
+
+*Fork mode starts independent processes. In cluster mode the PM2 daemon owns the port and spreads connections over the workers.*
+
+PM2 builds this on the Node.js `cluster` module, which schedules round-robin on every platform except Windows ([Node.js cluster docs](https://nodejs.org/api/cluster.html)).
 
 ### Starting cluster mode
 
@@ -103,145 +109,253 @@ module.exports = {
 };
 ```
 
-Since PM2 v7, setting `instances` on a Node.js app automatically enables cluster mode. Explicit `exec_mode: "cluster"` is optional but recommended for clarity. Your future self will thank you.
+Setting `instances` on a Node.js app turns on cluster mode. `exec_mode: "cluster"` is optional but makes the intent obvious, and your future self will thank you. The rule has a trap. `instances: 1` also switches a script to cluster mode (a one-instance `tick.js` showed `cluster` in `pm2 list` on the lab run). Leave `instances` out for fork-mode workers.
 
 The `instances` values:
 
 - `"max"` or `0`: one worker per CPU core
-- `-1`: all cores minus one (leaves headroom for the OS)
+- `-1`: all cores minus one, which leaves headroom for the OS
 - Any number: that many workers
 
-### Cluster mode advantages
+A Python or other non-JS script with `exec_mode: "cluster"` falls back to fork mode with a warning (PM2 7.1.0 and later).
 
-- **Multi-core utilization:** your app handles parallel requests across all cores.
-- **Fault tolerance:** if one worker crashes, PM2 restarts it while the others keep serving.
-- **Graceful reload / zero-downtime restart:** `pm2 reload` replaces workers one-by-one (covered in detail below).
+### How many instances does -i max start?
 
-### Cluster mode limitations
+`-i max` starts one worker per CPU that `os.cpus()` lists, a count that ignores CPU pinning and limits. Pinned to two CPUs with `taskset -c 0,1`, Node returned 8 from `os.cpus()` and 2 from `os.availableParallelism()`, and PM2 still started 8 workers.
 
-- **Higher memory usage:** each worker is a separate process. 4 workers at 200 MB each = 800 MB minimum.
-- **Requires the same Node.js version** for all workers (cluster module limitation). Bun is supported in PM2 v7+ but has edge cases. Test thoroughly.
-- **Requires stateless applications.** This is the gotcha most tutorials skip.
+![Terminal: os.cpus().length prints 8 and os.availableParallelism() prints 2 under taskset -c 0,1, then pm2 start -i max lists eight online workers](../../assets/images/24/01/pm2-fork-cluster-max-cpus.webp)
 
-<Notice type="warning" title="Stateless Apps Required">
+*Pinned to two CPUs, `-i max` still starts one worker for every CPU that `os.cpus()` lists (`lib/God.js` in PM2 7.1.4).*
 
-If your app stores session data in memory, uses in-process caches, or relies on shared mutable state, cluster mode will break it. Worker A gets a request, stores the session. Worker B gets the next request and has no idea about that session.
+A container with `--cpus=2` is a quota on top of that. No container ran for this guide, so treat it as the same blind spot and set `instances` to a number there.
 
-Use Redis, Memcached, or your database for shared state. For WebSocket apps, see the sticky session section below.
+### Scaling a running cluster
+
+```sh
+pm2 scale my-app +2     # add 2 more workers
+pm2 scale my-app 4      # scale to exactly 4 workers
+```
+
+Scaling down deletes the oldest workers. `pm2 scale web 4` on the eight-worker app removed ids 1 to 4. The survivors kept their ids (5 to 8) and their `NODE_APP_INSTANCE` numbers (4 to 7), and the six `curl` calls rotate over those four.
+
+![Terminal: pm2 scale web 4 deletes ids 1 to 4, NODE_APP_INSTANCE prints 4 for id 5, and six curl answers rotate over instances 4 to 7](../../assets/images/24/01/pm2-fork-cluster-scale.webp)
+
+*After the scale-down no worker has `NODE_APP_INSTANCE` 0, and the six answers show round-robin over the four that remain.*
+
+PM2 gives each worker an instance number that no other worker shares, even after restarts and scaling ([environment docs](https://pm2.keymetrics.io/docs/usage/environment/)). A guard like `NODE_APP_INSTANCE === '0'` for a cron job breaks once a scale-down removes worker 0. Run scheduled jobs in a fork-mode app instead.
+
+### Limits of cluster mode
+
+Cluster mode spreads parallel requests across all cores, restarts a crashed worker while the others keep serving, and lets `pm2 reload` swap workers without closing the port. The price is memory. Each worker is a full Node.js process, and all workers run the same Node.js version. The app must also be stateless.
+
+<Notice type="warning" title="Stateless apps required">
+
+If your app stores session data in memory, uses in-process caches, or relies on shared mutable state, cluster mode breaks it. Worker A gets a request and stores the session. Worker B gets the next request and has no idea about that session.
+
+Use Redis, Memcached or your database for shared state. A Postgres you already run can hold sessions and light caches, as shown in [what Postgres can replace](/what-postgres-replaces/). For WebSocket apps, see the sticky session section below.
 
 </Notice>
 
-<Notice type="info" title="Memory Math">
+<Notice type="info" title="Memory math">
 
-4 instances x 200 MB = 800 MB RAM. On a [2 GB Hetzner Cloud VPS](https://go.bitdoze.com/hetzner), you can safely run about 8 instances total across all clustered apps (leaving room for the OS and PM2 itself). Plan your instance count before you hit OOM.
+The 40-line lab app idled at about 60 MB per worker in `pm2 list`. A real app with a framework and a database pool is bigger, so plan with 200 MB per worker: 4 workers use 800 MB. On a [2 GB Hetzner Cloud VPS](https://go.bitdoze.com/hetzner), 8 workers at that size leave almost nothing for the OS and PM2 itself. Measure your app before you pick the instance count.
 
-_VPS prices jumped across the board in 2026 — if you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
+_VPS prices jumped across the board in 2026. If you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
 
 </Notice>
 
-## PM2 fork vs cluster mode: key differences
+## PM2 fork vs cluster mode: side by side
 
-| Feature | Fork Mode | Cluster Mode |
+| Feature | Fork mode | Cluster mode |
 |---|---|---|
-| Process model | Single process per app | Multiple workers per app |
-| Load balancing | None (or external) | Automatic (Node.js cluster module) |
-| Graceful reload (`pm2 reload`) | Falls back to restart (brief downtime) | True rolling restart (zero downtime) |
-| Port sharing | Separate ports required | Same port via IPC handle sharing |
-| Non-Node.js runtimes | Supported (Python, Ruby, binaries) | Node.js only (Bun supported in v7+) |
-| Multiple Node versions | Supported via `node_args` | Single version (cluster module limitation) |
-| Cron restarts | Yes | Yes |
-| Source map support | Yes (native in v7+) | Yes (native in v7+) |
-| Custom log formats | Yes | Yes |
-| Memory per instance | Lower (single process) | Higher (N x single instance) |
-| Best for | Workers, scripts, cron, mixed runtimes | HTTP/TCP servers, production web apps |
+| Process model | One process per app | Several workers per app |
+| Load balancing | None, or an external proxy | The PM2 daemon hands connections to workers round-robin |
+| `pm2 reload` | Same as `pm2 restart` | Starts the replacement first, then stops the old worker |
+| Port sharing | Each app needs its own port | Workers share one port |
+| Non-Node.js runtimes | Python, Ruby, binaries | Node.js and Bun only |
+| Multiple Node versions | One per app through `interpreter` | One version for all workers |
+| Cron restarts, source maps, custom log formats | Yes | Yes |
+| Memory per app | One process | N processes |
+| Best for | Workers, scripts, cron, mixed runtimes | HTTP and TCP servers, production web apps |
 
-If you're sizing a VPS for cluster mode, [benchmark your VPS](https://www.bitdoze.com/benchmark-cloud-servers/) first to understand the actual headroom.
+If you're sizing a VPS for cluster mode, [benchmark your VPS](/benchmark-cloud-servers/) first to see the real headroom. Cluster mode is the better default for production web apps that serve HTTP traffic. Fork mode wins for non-networked workloads, background jobs and mixed runtimes.
 
-Cluster mode is usually the better default for production web apps that serve HTTP traffic. Fork mode wins for non-networked workloads, background jobs, and environments where you need multiple runtimes or Node versions.
+## What is the difference between pm2 reload and pm2 restart?
 
-## Graceful reload and zero-downtime restart in PM2
-
-Graceful reload and zero-downtime restart are what separate a dev setup from a production deployment. Most PM2 guides skip this part.
-
-### pm2 reload vs pm2 restart
-
-These are different commands with different behavior:
+In cluster mode, `pm2 reload` starts a replacement worker, waits until it listens, then stops the old one, so the port stays open. A restart stops and respawns workers without waiting for the new ones to listen, so connections are refused for as long as your app takes to boot.
 
 ```bash
-pm2 reload my-app     # rolling restart (cluster) / restart (fork)
-pm2 restart my-app    # immediate kill + start
+pm2 reload my-app     # cluster: replacement first, then stop the old worker
+pm2 restart my-app    # stop, then start, no wait for the new worker
 ```
 
-- **`pm2 restart`** kills all processes, then starts them. Brief downtime in fork mode. Full downtime in cluster mode (all workers killed at once).
-- **`pm2 reload`** in cluster mode is a true rolling restart. Workers are replaced one-by-one; at least one worker is always serving traffic. In fork mode, `pm2 reload` falls back to `pm2 restart` (downtime), because there's only one process. There's nothing to roll.
+The PM2 7.1.4 source (`lib/God/Reload.js`, `lib/API.js`) shows how:
 
-For zero-downtime deploys in cluster mode, always use `pm2 reload`.
+- A reload parks the old worker, spawns the replacement and waits for its `listening` event, or for the `ready` message when `wait_ready` is on. `listen_timeout` (3000 ms by default) is the backstop. Then the old worker gets SIGINT.
+- With one or two workers PM2 swaps them one by one. With more it swaps two at a time (`PM2_CONCURRENT_ACTIONS`, default 2).
+- Fork mode has no second worker to start first, so `pm2 reload` runs a normal restart there.
 
-### Application-side graceful shutdown (SIGINT handling)
+To measure the gap, `bench.sh` sends 25 requests per second for 12 seconds and runs the PM2 command after 3 seconds. The test app (next section) answers after 50 ms and waits 1.5 seconds before it listens, like a database connection at boot.
 
-Setting `wait_ready: true` in your ecosystem config tells PM2 to wait for a "ready" signal from your app before considering it started. But that signal has to come from your code. When PM2 sends a SIGINT to reload a worker, your app needs to handle it: close the server, flush connections, exit cleanly.
+```bash
+#!/usr/bin/env bash
+# usage: ./bench.sh restart|reload
+out=$(mktemp)
+(sleep 3; pm2 "$1" web > /dev/null) &
+for i in $(seq 1 300); do
+  curl -s -o /dev/null -w '%{http_code}\n' --max-time 3 http://127.0.0.1:19391/ >> "$out" &
+  sleep 0.04
+done
+wait
+echo "pm2 $1: $(wc -l < "$out") requests, $(grep -vc '^200$' "$out") not 200"
+rm -f "$out"
+```
 
-Without this code, PM2 will wait for `listen_timeout`, then force-kill the process. That's not graceful. It's a timeout with data loss risk.
+![Terminal: pm2 start app.js -i 2, bench.sh restart reports 36 not 200, bench.sh reload reports 0 not 200, then pm2 list with restart counter 2](../../assets/images/24/01/pm2-fork-cluster-restart-reload-bench.webp)
+
+*Two workers, 300 requests per run. The restart counter reads 2 afterwards: one restart plus one reload.*
+
+```text
+$ ./bench.sh restart
+pm2 restart: 300 requests, 36 not 200
+$ ./bench.sh reload
+pm2 reload: 300 requests, 0 not 200
+```
+
+Restart stops both workers and boots them together, so the port stays closed for the whole 1.5 seconds. Reload boots each replacement while the old worker still serves.
+
+![Two timelines over 12 seconds: restart has a red 1.5 second gap with 36 of 300 requests refused, reload has none with 0 of 300](../../assets/images/24/01/pm2-fork-cluster-reload-vs-restart.webp)
+
+*Restart closes the port while the workers boot. Reload keeps it open because the old worker serves until the new one listens.*
+
+On the 2026-12-07 run with two workers, restart refused 36 of 300 requests, about the 1.5 seconds the app needs to boot at 25 requests per second. Reload refused none. The same app on Bun 1.4.5 (`--interpreter bun -i 2`) gave 36 and 0 again.
+
+The test has limits. With the warm-up removed, a 2-worker restart returned 200 for all 789 requests of one run, because the gap equals the boot time of the app. A heavier loop with four parallel `curl` loops refused connections on every restart (1, 2 and 4 workers) and never on reload with 1 and 2 workers. With 4 workers, 2 of 4 reload runs lost one request (one was a 3 second timeout), and the cause is unknown. Reload means no refused connections, not zero lost requests.
+
+The next capture shows the old worker draining under load. It got SIGINT with one request in flight and exited after it answered. The capture also shows two traps. `pm2 gracefulReload` fails with `Command not found`, because PM2 dropped that command in 3.0.0 (2018). `pm2 reload tick` on the fork-mode script raised its restart counter to 1, so a fork-mode reload is a restart.
+
+![Terminal: pm2 logs with got SIGINT with 1 in flight and drained, exiting, the error Command not found for gracefulReload, and a pm2 list where tick has restart counter 1](../../assets/images/24/01/pm2-fork-cluster-reload-logs.webp)
+
+*The old worker drains its open request before it exits. `pm2 reload` is the graceful command, and in fork mode it restarts.*
+
+## How do you shut a PM2 worker down gracefully?
+
+PM2 sends SIGINT, waits `kill_timeout` (1600 ms by default), then sends SIGKILL. Your app has to catch SIGINT, close its server and exit before that deadline, or open requests get cut:
 
 ```js
-const express = require('express');
-const app = express();
+// app.js
+const http = require("http");
 
-// ... your routes and middleware ...
+const port = Number(process.env.PORT || 19391);
+const instance = process.env.NODE_APP_INSTANCE || "n/a";
+let inflight = 0;
 
-const PORT = process.env.PORT || 3000;
-
-const server = app.listen(PORT, () => {
-  console.log(`Worker ${process.pid} listening on ${PORT}`);
-  // Tell PM2 the worker is ready (required with wait_ready: true)
-  if (process.send) {
-    process.send('ready');
-  }
+const server = http.createServer((req, res) => {
+  inflight += 1;
+  setTimeout(() => {
+    res.writeHead(200, { "Content-Type": "text/plain", Connection: "close" });
+    res.end(`instance ${instance} pid ${process.pid}\n`);
+    inflight -= 1;
+  }, 50);
 });
 
-// Handle PM2's graceful reload signal
-process.on('SIGINT', () => {
-  console.log('SIGINT received, closing server...');
+// stands in for a database connection at boot
+const bootMs = Number(process.env.BOOT_MS || 1500);
+setTimeout(() => {
+  server.listen(port, "127.0.0.1", () => {
+    console.log(`instance ${instance} listening on ${port}`);
+    if (process.send) process.send("ready"); // needed with wait_ready: true
+  });
+}, bootMs);
+
+process.on("SIGINT", () => {
+  console.log(`instance ${instance} got SIGINT with ${inflight} in flight`);
   server.close(() => {
-    // Close DB connections, flush logs, release resources
-    console.log('Server closed, exiting');
+    // stops accepting, waits for open requests, then exits
+    console.log(`instance ${instance} drained, exiting`);
     process.exit(0);
   });
-  // Safety: force exit if not closed within kill_timeout
-  setTimeout(() => {
-    console.error('Forced shutdown after timeout');
-    process.exit(1);
-  }, 5000);
 });
 ```
 
-The ecosystem config to pair with this:
+The ecosystem config to pair with it:
 
 ```js
+// ecosystem.config.js
 module.exports = {
   apps: [{
-    name: "my-api",
+    name: "web",
     script: "./app.js",
-    instances: "max",
+    instances: 2,
     exec_mode: "cluster",
-    wait_ready: true,        // wait for process.send('ready')
-    listen_timeout: 5000,    // ms to wait for 'ready' signal
-    kill_timeout: 5000,      // ms to wait for clean exit after SIGINT
+    wait_ready: true,        // reload waits for process.send('ready')
+    listen_timeout: 5000,    // ms to wait for ready (default 3000)
+    kill_timeout: 5000,      // ms from SIGINT to SIGKILL (default 1600)
+    max_memory_restart: "300M"
   }]
 };
 ```
 
-<Notice type="warning" title="Without This Code, Graceful Reload Won't Work">
+The two timeouts belong to different workers. `listen_timeout` limits how long a reload waits for the new worker. `kill_timeout` limits how long the old worker may drain. `PM2_KILL_SIGNAL` swaps SIGINT for another signal such as SIGTERM.
 
-If your app doesn't handle SIGINT and call `process.send('ready')`, PM2 will wait for `listen_timeout` then force-kill. Your users get dropped connections. Add the shutdown handler above before enabling `wait_ready`.
+![Three lanes: the new worker sends ready within listen_timeout, the old worker gets SIGINT and exits, a slow old worker gets SIGKILL after kill_timeout](../../assets/images/24/01/pm2-fork-cluster-graceful-shutdown.webp)
+
+*A reload signals the old worker only after the new one is ready. A worker that drains too slowly gets SIGKILL at `kill_timeout`.*
+
+<Notice type="warning" title="Handle SIGINT before you rely on reload">
+
+Without a SIGINT handler, Node exits at once and the requests open on that worker are cut. With `wait_ready: true` and no `process.send('ready')`, every reload waits up to `listen_timeout` before it stops the old worker. Add the shutdown handler first, then enable `wait_ready`.
 
 </Notice>
 
-## PM2 cluster mode best practices for production
+Check what PM2 loaded. `pm2 describe` prints `max memory restart` in bytes (314572800 is 300M) and `exec mode cluster_mode`. It has no row for `wait_ready` or the timeouts, so `pm2 describe web | grep wait_ready` finds nothing. `pm2 jlist` carries them, and the filter needs `jq`:
 
-### Production ecosystem configuration
+```bash
+pm2 jlist | jq -c '.[1].pm2_env | {exec_mode, wait_ready, listen_timeout, kill_timeout}'
+```
 
-Generate a starter file with `pm2 init simple` (or `pm2 ecosystem`, both still work). Then build it out:
+![Terminal: pm2 start ecosystem.config.js, the first 25 lines of pm2 describe 1, and the jlist line with wait_ready true, listen_timeout 5000 and kill_timeout 5000](../../assets/images/24/01/pm2-fork-cluster-describe.webp)
+
+*`pm2 describe` shows the memory limit in bytes. `pm2 jlist | jq` shows the readiness settings.*
+
+## PM2 options that decide between fork and cluster
+
+The options below set the mode, the reload behavior and what happens when a worker crashes. Defaults come from the PM2 7.1.4 schema and the [ecosystem file docs](https://pm2.keymetrics.io/docs/usage/application-declaration/).
+
+### Mode and worker count
+
+| Option | What it does | Default |
+|---|---|---|
+| `exec_mode` | `fork` or `cluster`. No CLI flag: `-i <n>` starts cluster mode, `-x` forces fork | Cluster when `instances` is set on a Node.js or Bun app, fork otherwise |
+| `instances` or `-i` | Worker count: a number, `max` or `0` for all CPUs, `-1` for CPUs minus one | 1 |
+| `pm2 scale <name> <n>` | Adds or removes workers on a running app, `+2` adds two | none |
+| `instance_var` | Renames the `NODE_APP_INSTANCE` variable | `NODE_APP_INSTANCE` |
+| `increment_var` | Environment variable PM2 increments per worker, such as `PORT` | none |
+
+### Reload and shutdown
+
+| Option | What it does | Default |
+|---|---|---|
+| `wait_ready` | A reload waits for `process.send('ready')` instead of the listen event | `false` |
+| `listen_timeout` | Milliseconds a reload waits for the new worker | 3000 |
+| `kill_timeout` | Milliseconds from SIGINT to SIGKILL | 1600 |
+| `shutdown_with_message` | Sends `process.send('shutdown')` instead of SIGINT, for Windows | `false` |
+| `pm2 startOrReload file` | Starts the apps that are not running and reloads the others | none |
+
+### Crashes and memory
+
+| Option | What it does | Default |
+|---|---|---|
+| `min_uptime` | Uptime that counts as a stable start | 1000 ms |
+| `max_restarts` | Unstable restarts in a row before PM2 gives up and marks the app `errored` | 16 |
+| `restart_delay` | Wait before restarting a crashed app | 0 |
+| `exp_backoff_restart_delay` | Start delay that grows by 1.5 at each crash, capped at 15000 ms, reset after 30 s of uptime | off |
+| `autorestart` and `stop_exit_codes` | Restart after an exit, and the exit codes that skip the restart | `true` and none |
+| `max_memory_restart` | Reloads a cluster worker or restarts a fork process above a limit, checked every 30 seconds | off |
+
+## Production settings for a PM2 cluster
+
+Generate a starter file with `pm2 init simple` (or `pm2 ecosystem`, both work). Then build it out:
 
 ```js
 // ecosystem.config.js
@@ -249,16 +363,17 @@ module.exports = {
   apps: [{
     name: "my-api",
     script: "./app.js",
-    instances: "max",
-    exec_mode: "cluster",              // explicit, recommended for clarity
-    max_memory_restart: "300M",         // auto-restart if worker exceeds 300 MB
+    instances: 2,                       // a number when RAM is the limit, "max" for one per CPU
+    exec_mode: "cluster",
+    max_memory_restart: "300M",         // reload a worker above 300 MB
     wait_ready: true,                   // wait for process.send('ready')
-    listen_timeout: 5000,               // ms to wait for ready signal
-    kill_timeout: 5000,                 // ms to wait for clean shutdown
-    max_restarts: 10,                   // restart limit within min_uptime window
-    min_uptime: "10s",                  // if process runs less than 10s, it's a crash
+    listen_timeout: 5000,               // ms to wait for the ready signal
+    kill_timeout: 5000,                 // ms to wait for a clean shutdown
+    min_uptime: "10s",                  // an exit before 10 s counts as a crash
+    max_restarts: 10,                   // give up after 10 crashes in a row
+    exp_backoff_restart_delay: 100,     // 100, 150, 225 ms and so on, up to 15000
     log_date_format: "YYYY-MM-DD HH:mm:ss Z",
-    merge_logs: true,                   // merge worker logs into one file
+    merge_logs: true,                   // one log file instead of one per worker
     env: {
       NODE_ENV: "development",
     },
@@ -275,242 +390,210 @@ Start in production:
 pm2 start ecosystem.config.js --env production
 ```
 
-### Instance scaling strategy
+A CPU-bound app gets one worker per core. For an I/O-bound app, start at one per core and add workers only while memory and response times improve.
 
-Not every app needs `instances: "max"`. Scale based on your workload:
+### Environment variables
 
-- **CPU-bound apps:** `instances: "max"` (one per core).
-- **I/O-bound apps:** can try 1.5x-2x core count; watch memory.
-- **Memory-constrained VPS:** calculate `available_RAM / per_instance_RAM` = safe max.
+A CLI restart keeps the old variables unless you add `--update-env` (the FAQ below has the command). Ecosystem files update them on every restart or reload, and the [PM2 environment variables](/pm2-env-vars/) guide has the precedence rules.
 
-Dynamic scaling without restart:
+### Keep secrets out of the workers
 
-```bash
-pm2 scale my-app +2     # add 2 more workers
-pm2 scale my-app 4      # scale to exactly 4 workers
-```
-
-### Environment variable management
-
-A common gotcha: when you restart via CLI with new env vars, they won't update unless you pass `--update-env`:
-
-```bash
-NODE_ENV=production pm2 restart my-app --update-env
-```
-
-Ecosystem files always update env vars on restart or reload. Use them when possible. See [PM2 environment variables](https://www.bitdoze.com/pm2-env-vars/) for the full details.
-
-### Security: filter_env
-
-If your VPS has other services or users, prevent sensitive env vars from leaking into PM2 child processes with `filter_env`:
+If the VPS has other services or users, keep shell variables out of the PM2 workers with `filter_env`:
 
 ```js
-// In ecosystem.config.js
+// ecosystem.config.js
 module.exports = {
   apps: [{
     name: "my-api",
     script: "./app.js",
-    // Only pass these env var prefixes to the worker
-    filter_env: ["NODE_", "APP_", "DB_"],
-    // Or strip ALL global env vars:
+    // drop shell variables whose name contains one of these strings
+    filter_env: ["AWS_", "GITHUB_"],
+    // or keep only PATH, HOME, USER, locale and a few OS variables:
     // filter_env: true,
-    // ...
+    env: { NODE_ENV: "production" },   // variables in env always get through
   }]
 };
 ```
 
-For broader VPS hardening, see [securing your VPS server](https://www.bitdoze.com/crowdsec-secure-server/).
+An array drops every variable whose name contains one of the strings. `filter_env: true` keeps only PATH, HOME, USER, the locale variables and a few others, so declare `NODE_ENV` and `NODE_OPTIONS` yourself. PM2 7.1.2 fixed `true`, which the daemon had ignored since 4.4.1. For broader VPS hardening, see [securing your VPS server](/crowdsec-secure-server/).
 
 ### Log rotation
 
-By default, PM2 logs grow until your disk is full. Install the log rotation module:
+PM2 logs grow until the disk is full. The `pm2-logrotate` module already rotates at 10 MB and keeps 30 files by default, so compression is the one setting to change:
 
 ```bash
 pm2 install pm2-logrotate
-pm2 set pm2-logrotate:max_size 10M
-pm2 set pm2-logrotate:retain 30
 pm2 set pm2-logrotate:compress true
 ```
 
-This keeps logs to 10 MB per file, retains 30 rotated files, and compresses old ones. Essential for any production VPS.
-
-For broader monitoring, see [monitoring CPU usage on Linux](https://www.bitdoze.com/monitor-cpu-usage-and-send-email-alerts-in-linux/).
+For broader monitoring, see [monitoring CPU usage on Linux](/monitor-cpu-usage-and-send-email-alerts-in-linux/).
 
 <ListCheck>
 
 **Production checklist**
 
-- Set `max_memory_restart` to prevent memory leaks from crashing the box
-- Set `wait_ready: true` and implement SIGINT handling in your app
-- Set `max_restarts` and `min_uptime` to catch crash loops
-- Use `merge_logs: true` to keep log files manageable
-- Install `pm2-logrotate` to prevent disk fill
-- Use ecosystem files (not CLI flags) for reproducible deploys
-- Run `pm2 save` and `pm2 startup` to survive reboots
-- Keep Node.js and dependencies updated. See [keeping your Node.js dependencies updated](https://www.bitdoze.com/nodejs-update-dependencies/)
+- Set `max_memory_restart` so a leaking worker reloads instead of taking the box down
+- Set `wait_ready: true` and handle SIGINT in your app
+- Set `min_uptime`, `max_restarts` and `exp_backoff_restart_delay` to catch crash loops
+- Use an ecosystem file (not CLI flags) with `merge_logs: true` and `pm2-logrotate`
+- Run `pm2 save` and `pm2 startup` to survive reboots. `pm2 startup` prints a command that you run as root
+- Keep Node.js and dependencies updated. See [keeping your Node.js dependencies updated](/nodejs-update-dependencies/)
 
 </ListCheck>
 
-## PM2 in containers: pm2-runtime for Docker
+## How do you run PM2 in a container?
 
-If you're running PM2 inside a Docker container, use `pm2-runtime` instead of `pm2 start`.
-
-Regular `pm2 start` spawns a daemon process, wrong for containers. The container starts, PM2 forks, the main process exits, and Docker thinks the container is done. `pm2-runtime` stays in the foreground and streams logs to stdout/stderr, which is what Docker expects.
+Use `pm2-runtime` instead of `pm2 start`: it stays in the foreground as the main process, streams logs to stdout and forwards the stop signal to the workers. `pm2 start` spawns a daemon and exits, so Docker thinks the container is done.
 
 ```dockerfile
-FROM node:20-alpine
+FROM node:24-alpine
 
+RUN npm install -g pm2
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --production
+RUN npm ci --omit=dev
 COPY . .
 
 CMD ["pm2-runtime", "start", "ecosystem.config.js"]
 ```
 
-Or without an ecosystem file:
+Node.js 20 reached end of life on 2026-04-30. The lab used Node.js 24, which entered LTS maintenance on 2026-10-20, and Node.js 26 is the active LTS since 2026-10-28. The `keymetrics/pm2:24-alpine` image from the [PM2 Docker docs](https://pm2.keymetrics.io/docs/usage/docker-pm2-nodejs/) ships Node.js and PM2 together. Without an ecosystem file, `CMD ["pm2-runtime", "app.js", "-i", "2"]` starts two cluster workers.
 
-```dockerfile
-CMD ["pm2-runtime", "npm", "--", "start"]
+The capture runs `pm2-runtime` in the foreground with two workers. `timeout -s TERM 9` stands in for `docker stop`, which sends SIGTERM to the main process. Both workers got SIGINT, finished their requests and exited.
+
+![Terminal: timeout -s TERM 9 pm2-runtime start runtime.config.js, two workers listening, then each worker logs got SIGINT and drained, exiting](../../assets/images/24/01/pm2-fork-cluster-runtime.webp)
+
+*`pm2-runtime` prints worker logs on stdout, so `docker logs` sees them, and SIGTERM ends in the same SIGINT drain as a reload.*
+
+![Diagram: docker stop sends SIGTERM to pm2-runtime, which forwards SIGINT to workers 0 and 1, and their stdout and stderr reach docker logs](../../assets/images/24/01/pm2-fork-cluster-runtime-container.webp)
+
+*One process tree per container. The worker count comes from `instances`, the container count from your replicas.*
+
+In Docker, cluster mode scales through `instances` in the ecosystem file or through container replicas. Pick one. Both multiply: 3 replicas with `instances: 4` run 12 workers, and the container memory limit has to cover 4 of them. For more on container commands, see [Docker commands for production](/docker-commands/). Fork mode can also run [Python apps in Docker](/docker-run-python/) or other non-Node.js runtimes.
+
+## Do WebSockets work in PM2 cluster mode?
+
+Yes: a WebSocket is one long-lived TCP connection that stays on the worker that accepted it. Long-polling sessions and cross-worker broadcasts are the problem, and the [Socket.IO docs](https://socket.io/docs/v4/using-multiple-nodes/) list four fixes:
+
+1. Use the WebSocket transport only: `io({ transports: ["websocket"] })`. Long-polling sends several HTTP requests per session, and round-robin can send each to another worker. One TCP connection needs no affinity, but clients behind networks that block WebSocket cannot connect.
+2. Add an adapter such as `@socket.io/redis-adapter`, so that `io.emit` reaches clients on every worker. It adds Redis as a dependency.
+3. Give each worker its own port and let the proxy pin clients. Nginx `ip_hash` or a HAProxy cookie cannot pin a client while the workers share one PM2 port, because the PM2 daemon round-robins connections itself.
+4. Run the WebSocket server as a separate fork-mode app on its own port, next to the clustered HTTP app.
+
+For option 3, `increment_var: "PORT"` with `instances: 2` made the workers listen on two ports (19394 and 19395) on the lab run:
+
+```js
+// ecosystem.config.js
+module.exports = {
+  apps: [{
+    name: "ws",
+    script: "./app.js",
+    instances: 2,
+    exec_mode: "cluster",
+    increment_var: "PORT",   // worker 0 gets PORT 3000, worker 1 gets 3001
+    env: { PORT: 3000 }
+  }]
+};
 ```
 
-One decision: in Docker, cluster mode scales via `instances` in the ecosystem file **or** via Docker/Kubernetes replicas. Pick one, don't do both, or you'll get N x M workers and wonder why your container is OOM-killed.
+Then point the proxy at both ports, using the Socket.IO nginx pattern:
 
-For more on container commands, see [Docker commands for production](https://www.bitdoze.com/docker-commands/). Fork mode in PM2 can also run [Python apps in Docker](https://www.bitdoze.com/docker-run-python/) or other non-Node.js runtimes.
+```nginx
+upstream nodes {
+  hash $remote_addr consistent;
+  server 127.0.0.1:3000;
+  server 127.0.0.1:3001;
+}
+```
 
-## WebSocket and sticky session considerations
+## How do you choose between fork and cluster mode?
 
-Cluster mode uses round-robin load balancing by default. For HTTP requests, that's fine. Each request is independent. For WebSocket connections, it's a problem. The initial handshake lands on Worker A, but subsequent frames might get routed to Worker B, which has no idea about that connection.
+Pick cluster mode for a Node.js or Bun server that holds no state in memory and has uptime requirements, and fork mode for everything else. The chart walks the questions in order:
 
-Three solutions:
+![Flowchart: listens on a port, one runtime for every instance, state in memory, Socket.IO long-polling, CPU limit on the container, ending in fork mode, a fix, or cluster mode](../../assets/images/24/01/pm2-fork-cluster-decision.webp)
 
-1. **Sticky sessions at the reverse proxy:** Nginx: `ip_hash`. HAProxy: `cookie`-based stickiness. This pins a client to one worker.
-2. **Redis adapter for socket.io:** `@socket.io/redis-adapter` lets workers share connection state. Works well but adds Redis as a dependency.
-3. **Separate WebSocket server:** run your WebSocket handler in fork mode on a different port, alongside your clustered HTTP server. Simple, no shared state needed.
+*Blue boxes are cluster mode outcomes. The bottom box is the default for a stateless Node.js server on a plain VPS.*
 
-Pick the option that matches your architecture. If you're running a single VPS with Nginx in front, sticky sessions are the easiest path.
+On a budget VPS like [Hetzner Cloud](https://go.bitdoze.com/hetzner) or [Hostinger VPS](https://go.bitdoze.com/hostinger-vps), cluster mode with 2 to 4 instances fits a 2 to 4 GB plan. Do the memory math first.
 
-## PM2 v7: what's new (2025-2026)
+For the full PM2 tutorial on process management, monitoring and deployment, see [managing applications with PM2](/pm2-manage-apps/). If you're comparing broader server management options, [self-hosted server panels](/best-self-hosted-panels/) are the alternative to managing PM2 by hand.
 
-PM2 v7.0.0 (May 2026) was a major release. Key changes relevant to the fork vs cluster decision:
+<Button text="PM2 Management Tutorial" link="/pm2-manage-apps/" variant="solid" color="blue" size="md" icon="arrow-right" />
 
-- **Node.js >= 18 required.** PM2 dropped Node 16 support. If you're still on 16, you need to upgrade first.
-- **Bun runtime support.** Fork mode since v6.0.5, cluster mode since v7.0.0. Caveat: Bun + cluster has edge cases (see GitHub issues). Test thoroughly before deploying.
-- **Native source maps.** Replaced the `source-map-support` npm dependency with `process.setSourceMapsEnabled()`. Works in both modes, no extra packages needed.
-- **OpenTelemetry built-in.** `@opentelemetry/api`, `sdk-node`, and `auto-instrumentations-node` are direct dependencies. Caveat: in cluster mode, workers may report duplicate spans (known OpenTelemetry issue).
-- **`pm2 ls` shows host metrics by default** (v7.0.2). CPU, memory, disk at a glance.
-- **`max_memory_restart` shown in `pm2 describe`** (v7.0.1). Easier to audit memory limits.
-- **Security fixes.** CVE-2025-5891 (ReDoS), CVE-2026-27699 (proxy-agent), three command injection fixes, prototype pollution fix. If you're on v5 or v6, these are good reasons to upgrade.
+## What PM2 v7 changed
 
-<Notice type="info" title="Upgrading from PM2 v5/v6?">
+PM2 7.0.0 shipped on 2026-05-02 and 7.1.4 on 2026-12-04 (npm registry). These changes touch the fork vs cluster choice:
 
-PM2 v7 requires Node.js >= 18. Check your Node version first (`node -v`). The security fixes alone justify the upgrade. Run `npm install -g pm2@latest` then `pm2 update` to reload your processes with the new PM2 binary. If you're using Bun, see [updating packages with Bun](https://www.bitdoze.com/bun-update-packages/) for the upgrade workflow.
+- PM2 7 needs Node.js 18 or newer and dropped Node.js 16.
+- Bun runs fork-mode apps since 6.0.5 and cluster-mode apps since 7.0.0. On the lab run, `--interpreter bun -i 2` on Bun 1.4.5 answered round-robin and refused the same 36 and 0 requests as Node.js.
+- Source maps use native `process.setSourceMapsEnabled()` instead of the `source-map-support` package. `disable_source_map_support: true` turns them off.
+- Tracing is opt-in. `pm2 install-otel` installs the OpenTelemetry packages on first use, and the 7.1.4 `package.json` lists none of them.
+- `pm2 ls` prints a host metrics line since 7.0.2 and picks a full, condensed or mini table to fit the terminal.
+- `pm2 describe` shows `max_memory_restart` since 7.0.1.
+- 7.0.4 refuses overlapping reloads, and 7.1.0 falls back to fork mode for non-JS scripts in cluster mode.
+- 7.1.2 fixed `filter_env: true`. Apps that relied on inheriting `NODE_ENV` through it must declare it in `env` now.
+
+PM2 7.0.0 fixed CVE-2025-5891, a ReDoS in `lib/tools/Config.js` that NVD lists for PM2 up to 6.0.6. It also fixed three command injections (`WebAuth.js`, `PM2IO.js`, `open.js`) and a prototype pollution in `Configuration.set`. CVE-2026-27699 is a path traversal in the `basic-ftp` library, fixed in basic-ftp 5.2.0. PM2 7.0.0 bumped that dependency, and 7.1.0 dropped the `proxy-agent` chain.
+
+<Notice type="info" title="Upgrading from PM2 v5 or v6?">
+
+PM2 7 needs Node.js 18 or newer. Check `node -v` first, then run `npm install -g pm2@latest` and `pm2 update` to reload your processes with the new binary. If you use Bun, see [updating packages with Bun](/bun-update-packages/) for the upgrade workflow.
 
 </Notice>
 
-## Troubleshooting PM2 fork and cluster issues
+## FAQ
 
-<Accordion label="EADDRINUSE: port already in use" group="faq">
+<Accordion label="Why does PM2 show EADDRINUSE for my app?" group="faq">
 
-In fork mode, two apps can't share a port. If you see `EADDRINUSE`, another process (or another PM2 app) is already listening on that port.
+Two fork-mode apps on one port collide, and the second fails with `EADDRINUSE`. Find the owner and compare it with PM2:
 
 ```bash
-# Check what's using the port
 lsof -i :3000
-
-# Check PM2 apps for conflicts
 pm2 list
 ```
 
-In cluster mode, workers share the port automatically. You won't hit this within one app. But two different cluster-mode apps still can't share a port.
+Workers of one cluster-mode app share the port by design. Two different cluster-mode apps still cannot.
 
 </Accordion>
 
-<Accordion label="Workers crashing in a loop" group="faq">
+<Accordion label="Why do my PM2 workers crash in a loop?" group="faq">
 
-If you see `pm2 restart count exceeded` in the logs, your workers are crashing faster than `min_uptime` allows. PM2 stops restarting after `max_restarts` attempts.
-
-```bash
-# Check logs for the root cause
-pm2 logs my-app --lines 100
-
-# Describe the app for restart counts
-pm2 describe my-app
-```
-
-Fix the underlying bug first. If it's a transient issue (e.g., database not ready), increase `max_restarts` or lower `min_uptime` temporarily.
+PM2 calls a restart unstable when the process exits before `min_uptime` (1000 ms by default). After `max_restarts` unstable restarts (16 by default) it marks the app `errored` and stops. Read the cause with `pm2 logs my-app --lines 100`. If a dependency such as the database is still starting, set `exp_backoff_restart_delay: 100` so PM2 waits 100 ms, then 150, 225 and so on up to 15000 ms.
 
 </Accordion>
 
-<Accordion label="Graceful reload not working" group="faq">
+<Accordion label="Why does pm2 reload still drop a request?" group="faq">
 
-If `pm2 reload` kills connections instead of draining them, your app probably isn't handling SIGINT or isn't sending `process.send('ready')`. See the graceful shutdown code in the best practices section above.
-
-Verify:
-
-```bash
-# Check if wait_ready is enabled
-pm2 describe my-app | grep wait_ready
-
-# Check logs for "SIGINT received" message during reload
-pm2 logs my-app
-```
-
-If you don't see "SIGINT received" in the logs during reload, your handler isn't registered.
+Reload prevents refused connections. A request open on the old worker survives only if the app handles SIGINT, closes its server and exits before `kill_timeout` (1600 ms by default). In the lab, 2 of 4 reload runs on a 4-worker app lost one request even with the handler, so keep client retries for idempotent calls. Look for the `got SIGINT` line in `pm2 logs` during a reload.
 
 </Accordion>
 
-<Accordion label="Memory leaks / OOM" group="faq">
+<Accordion label="How many instances should I run?" group="faq">
 
-Use `max_memory_restart` to auto-restart workers that exceed a memory threshold. This catches leaks before they crash the whole VPS.
-
-```bash
-# Watch memory in real time
-pm2 monit
-```
-
-If a specific worker keeps hitting the limit, it's leaking. Fix the code. `max_memory_restart` is a band-aid, not a cure.
+Use one worker per core you really have for a CPU-bound app, because `-i max` counts every CPU that `os.cpus()` lists (8 workers under `taskset -c 0,1` in the lab). Divide free RAM by the memory of one worker for the upper limit. The lab app idled at about 60 MB, and a real app needs far more.
 
 </Accordion>
 
-<Accordion label="WebSocket connections dropping in cluster mode" group="faq">
+<Accordion label="Does PM2 cluster mode work with Bun?" group="faq">
 
-PM2's cluster mode uses round-robin by default. WebSocket connections that start on one worker may get routed to another on reconnect. See the sticky session section above for solutions: Nginx `ip_hash`, Redis adapter, or a separate fork-mode WebSocket server.
-
-</Accordion>
-
-<Accordion label="Environment variables not updating" group="faq">
-
-When restarting via CLI with new env vars, you must pass `--update-env`:
-
-```bash
-NODE_ENV=production pm2 restart my-app --update-env
-```
-
-Ecosystem files always update env vars on restart/reload. This is the most common PM2 gotcha in CI/CD pipelines. Your deploy script sets a new env var, restarts, and nothing changes.
+Yes. PM2 7 runs cluster mode under Bun, for example `pm2 start app.js -i 2 --interpreter bun`. On a 2026-12-07 run with Bun 1.4.5, both workers answered round-robin, reload refused 0 of 300 requests and restart refused 36, the same as Node.js. Issue #5963 in the PM2 repository reported cluster mode failing under Bun on 6.0.5, before the 7.0.0 Bun work.
 
 </Accordion>
 
-### Quick verification commands
+<Accordion label="Can I run Python in PM2 cluster mode?" group="faq">
 
-After deploying, confirm everything is running as expected:
+No. Since PM2 7.1.0, `exec_mode: "cluster"` on a binary or non-JS script falls back to fork mode with a warning instead of crashing. For several Python processes, start several fork-mode apps on different ports behind a proxy, or use your framework's own worker setting.
 
-```bash
-pm2 list          # check mode column (fork/cluster), instance count, status
-pm2 describe 0    # detailed info: exec_mode, restart count, memory limits
-pm2 monit         # live CPU/memory per instance
-pm2 logs          # check for startup errors
-```
+</Accordion>
 
-## Conclusion
+<Accordion label="Why do my new environment variables not apply after a restart?" group="faq">
 
-The old "fork for features, cluster for scaling" split is outdated. Cron restarts, source maps, and custom log formats work in both modes. Choose based on your app's architecture:
+`pm2 restart` reuses the environment the process started with. Pass `--update-env` to read the current shell, as in `NODE_ENV=production pm2 restart my-app --update-env`. Restarts and reloads driven by an ecosystem file read its `env` block again. The [PM2 environment variables](/pm2-env-vars/) guide covers the order of precedence.
 
-- **Cluster mode** for production HTTP/TCP servers that need uptime and multi-core utilization. The zero-downtime reload alone makes it worth the extra memory.
-- **Fork mode** for background workers, scripts, cron jobs, non-Node.js runtimes, and environments where you need different Node versions per app.
+</Accordion>
 
-If you're running on a budget VPS like [Hetzner Cloud](https://go.bitdoze.com/hetzner) or [Hostinger VPS](https://go.bitdoze.com/hostinger-vps), cluster mode with 2 to 4 instances works fine on a 2 to 4 GB plan. Just do the memory math first.
+<Accordion label="How do I run a cron job in only one worker?" group="faq">
 
-For the full PM2 tutorial covering process management, monitoring, and deployment, see [managing applications with PM2](https://www.bitdoze.com/pm2-manage-apps/). If you're looking at broader server management options, check out [self-hosted server panels](https://www.bitdoze.com/best-self-hosted-panels/) for alternatives to manual PM2 management.
+`NODE_APP_INSTANCE` is the worker's instance number, so `if (process.env.NODE_APP_INSTANCE === '0')` runs a job in one worker. The guard fails when `pm2 scale` removes worker 0: the lab left instances 4 to 7 after scaling 8 down to 4. A separate fork-mode app for the scheduled job avoids that, and it does not take a worker away from serving requests.
 
-<Button text="PM2 Management Tutorial" link="https://www.bitdoze.com/pm2-manage-apps/" variant="solid" color="blue" size="md" icon="arrow-right" />
+</Accordion>

@@ -1,9 +1,9 @@
 ---
 date: 2024-01-20
-lastmod: 2026-07-17T00:00:00Z
+lastmod: 2026-12-07T00:00:00Z
 title: "PM2 Environment Variables: Setup, Update & Best Practices"
 meta_title: "PM2 Environment Variables: Setup, Update & Best Practices"
-description: "Master PM2 environment variables: learn to set, update, and secure them using ecosystem files, --update-env, filter_env, and more. Avoid common pitfalls."
+description: "Set, change and secure PM2 environment variables with ecosystem files, --update-env and filter_env. Each command was run on PM2 7.1.4, pitfalls included."
 image: "../../assets/images/24/01/pm2-env-vars.jpeg"
 categories: ["tools"]
 authors: ["Dragos"]
@@ -17,396 +17,434 @@ import Accordion from "@components/widgets/Accordion.astro";
 import Tabs from "@components/widgets/Tabs.astro";
 import Tab from "@components/widgets/Tab.astro";
 
-*Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
+Put the variable in front of the command (`APP_MODE=blue pm2 start app.js`) or in an `env` block of an ecosystem file, change it later with `pm2 restart <app> --update-env`, and read it back with `pm2 env <id>`. The examples ran on PM2 7.1.4, which needs Node.js 18 or newer.
 
 PM2 environment variables are one of those things that seem simple until they bite you. You set a variable, restart the process, and nothing changes. Or you use the wrong flag and wonder why your app is running on the wrong port. I've seen these mistakes trip up experienced developers, and the old PM2 documentation doesn't help much.
 
-This guide covers the correct way to set, update, and secure environment variables in PM2 (currently at version 7.0.3, requiring Node.js 18+). If you're looking for a broader overview of process management, check [managing applications with PM2](https://www.bitdoze.com/pm2-manage-apps/) first. For operators running multiple apps on a VPS, the [best self-hosted server management panels](https://www.bitdoze.com/best-self-hosted-panels/) can help with visibility across your stack.
+Older guides also get three things wrong on 7.1.4. `filter_env` is a block list, `NODE_ENV` does change with `--update-env`, and `pm2 set` does reach an app of the same name. Each one is shown below with lab output. For the broader picture, start with [managing applications with PM2](/pm2-manage-apps/). If you run several apps on one VPS, the [best self-hosted server management panels](/best-self-hosted-panels/) add visibility across the stack.
 
-<Notice type="error" title="Common Misconception">
-The `--env` flag in PM2 does **not** set individual environment variables. It selects named environment blocks from an ecosystem file (e.g., `--env production`). Many articles, including older versions of this one, show incorrect syntax like `pm2 start app.js --env PORT=3000`. That doesn't work.
+<Notice type="error" title="Common misconception">
+`--env` does not set individual variables. It selects a named block from an ecosystem file, so `--env production` picks `env_production`.
 </Notice>
 
-## Setting environment variables via the command line in PM2
+## How do you set an environment variable in PM2?
 
-The correct way to pass environment variables when starting a PM2 process uses [standard Unix environment variable syntax](https://www.bitdoze.com/linux-commands/): prefix the command with `VAR=value`.
+Prefix the start command with `VAR=value`. PM2 copies your shell environment into its process entry at start, and the child process inherits it.
 
 <Tabs>
-<Tab name="Wrong way (does not work)">
+<Tab name="Correct way (Unix prefix)">
 ```sh
-# ❌ This is NOT how PM2 env vars work
-pm2 start app.js --env PORT=3000
-pm2 start app.js --env PORT=3000,DB_URL=mongodb://localhost:27017/mydb
-```
-The `--env` flag selects environment **blocks** from an ecosystem file, not individual variables. Passing `--env PORT=3000` will either be ignored or cause an error.
-</Tab>
-<Tab name="Correct way (Unix prepend)">
-```sh
-# Single variable:
-PORT=3000 pm2 start app.js
+# One variable
+APP_MODE=blue pm2 start app.js --name web
 
-# Multiple variables (space-separated):
-PORT=3000 DB_URL=mongodb://localhost:27017/mydb SECRET=abc123 pm2 start app.js
+# Several variables, separated by spaces
+APP_MODE=blue PORT=19371 pm2 start app.js --name web
 ```
-This is standard Unix. The variables are set in the environment before PM2 spawns your application.
+This is plain [shell syntax](/linux-commands/). The variables exist before PM2 spawns your application.
+</Tab>
+<Tab name="Wrong way (ignored)">
+```sh
+pm2 start app.js --name web --env PORT=19371
+```
+PM2 accepts the command and sets nothing. `pm2 env 0` shows no `PORT` line, because `--env` only takes a block name from an ecosystem file.
 </Tab>
 </Tabs>
 
-**Verify it worked:**
+Check the result with the process id from `pm2 list`, then ask the app itself:
 
 ```sh
-# Find your process ID first
-pm2 list
-
-# Then inspect the environment (replace 0 with your process id)
-pm2 env 0
+pm2 env 0 | grep -E "^(APP_MODE|PORT):"
+curl -s http://127.0.0.1:19371/env
 ```
 
-You should see `PORT=3000` in the output. If it's missing, double-check the prepend syntax. The variables must come *before* `pm2 start`.
+The curl line talks to a small test server, `app.js`, that every example below reuses. It prints the variables it received and never a secret value:
 
-For [PM2 cluster mode](https://www.bitdoze.com/pm2-fork-cluster/) with multiple instances, you'll typically want different ports per instance. `increment_var` handles that automatically (see the advanced section).
+```js
+const http = require("http");
 
-## Setting environment variables with PM2 ecosystem files
+const show = (names) => names.map((k) => k + "=" + (process.env[k] ?? "-")).join(" ");
+const flag = (names) => names.map((k) => k + "=" + (process.env[k] ? "set" : "unset")).join(" ");
 
-For any production application, the ecosystem file is the right approach. It gives you a single config file that defines your app, its environment variables, and how PM2 should run it.
+http
+  .createServer((req, res) => {
+    let out;
+    if (req.url === "/secrets") out = flag(["DB_PASSWORD", "AWS_SECRET_ACCESS_KEY", "APP_TOKEN"]);
+    else if (req.url === "/argv") out = JSON.stringify(process.argv.slice(2));
+    else out = show(["NODE_ENV", "NODE_APP_INSTANCE", "INSTANCE_ID", "PORT", "APP_MODE"]);
+    res.setHeader("content-type", "text/plain");
+    res.end(out + "\n");
+  })
+  .listen(Number(process.env.PORT || 19371), "127.0.0.1");
+```
 
-### Basic env, env_production, and env_development blocks
+Arguments after a double hyphen reach `process.argv` and leave `process.env` alone:
+
+```sh
+pm2 start app.js --name web -- --mode=blue    # curl /argv prints ["--mode=blue"]
+```
+
+## Which PM2 environment variable features exist in 7.1.4?
+
+Twelve PM2 7.1.4 options touch the environment, grouped by job in the table below. The npm release is dated 2026-12-04, and `pm2 -v` shows the version you run.
+
+| Job | Feature | What it does | Default |
+| --- | --- | --- | --- |
+| Set | `VAR=value pm2 start` | Copies the shell environment into the process entry at start | Whole shell environment inherited |
+| Set | `env` block | Variables applied on every start from the file | None |
+| Select | `env_<name>` and `--env <name>` | Overlay block that wins over `env`. An unknown name warns and uses `env` | `env` only |
+| Set | `port` | Shortcut that sets `PORT` | Unset |
+| Update | `--update-env` | On restart or reload, merges the current shell environment into the entry. It adds and overwrites, never removes | Off |
+| Filter | `filter_env`, `--filter-env` | Removes shell variables before the app sees them | Unset, nothing removed |
+| Per instance | `increment_var` | Adds the instance index to a numeric variable such as `PORT` | Unset |
+| Per instance | `instance_var` | Renames the variable that holds the instance index | `NODE_APP_INSTANCE` |
+| Name | `append_env_to_name` | Appends `-<env>` to the app name when `--env` is given | `false` |
+| Inspect | `pm2 env <id>`, `pm2 jlist`, `pm2 prettylist` | Print the stored environment | n/a |
+| Persist | `pm2 save`, `pm2 resurrect`, `pm2 startup` | Write the process list with its environment to `dump.pm2`, restore it, print the boot command | `~/.pm2`, or `PM2_HOME` |
+| Side door | `pm2 set <app>:KEY value` | Stores a key that PM2 injects into the app with that name | None |
+
+PM2 is a global npm package, so [updating global Node.js tools](/nodejs-update-dependencies/) moves it too. The diagram traces one variable through the shell, the daemon, the child process and a reboot.
+
+![Diagram: shell value copied into the PM2 daemon entry, spawned into the child, read by pm2 env, saved to dump.pm2, restored at boot](../../assets/images/24/01/pm2-env-vars-where-env-lives.webp)
+
+*One variable, six stops. The dump file and the boot path are why a new shell value can lose to an old one.*
+
+## How do ecosystem env blocks work?
+
+An ecosystem file declares the app and its variables once, so a restart never depends on what your shell held that day. The `env` block always applies, and an `env_<name>` block overlays it when you pass `--env <name>`.
 
 ```js
 // ecosystem.config.js
 module.exports = {
   apps: [
     {
-      name: "my-app",
+      name: "web",
       script: "./app.js",
-      // Default env. Used when no --env flag is passed
-      env: {
-        NODE_ENV: "development",
-        PORT: 3000,
-        APP_LOG_LEVEL: "debug",
-      },
-      // Used with: pm2 start ecosystem.config.js --env production
-      env_production: {
-        NODE_ENV: "production",
-        PORT: 3000,
-        APP_LOG_LEVEL: "info",
-      },
-      // Used with: pm2 start ecosystem.config.js --env staging
-      env_staging: {
-        NODE_ENV: "staging",
-        PORT: 3000,
-        APP_LOG_LEVEL: "warn",
-      },
+      env: { NODE_ENV: "development", PORT: 19371, APP_MODE: "env-block" },
+      env_staging: { NODE_ENV: "staging", APP_MODE: "env-staging" },
     },
   ],
 };
 ```
 
-Each `env_*` block corresponds to a name you pass with `--env`. The base `env` block is the default when no `--env` flag is used.
-
-### Switching environments with --env [name]
-
 ```sh
-# Start with development env (default):
-pm2 start ecosystem.config.js
-
-# Start with production env:
-pm2 start ecosystem.config.js --env production
-
-# Start with staging env:
-pm2 start ecosystem.config.js --env staging
+pm2 start ecosystem.config.js                  # env block
+pm2 start ecosystem.config.js --env staging    # env block plus env_staging
 ```
 
-<Notice type="info" title="Ecosystem env vars update automatically on restart">
-When you use an ecosystem file, PM2 re-reads the file on `pm2 restart`. So if you edit the `env_production` block and run `pm2 restart ecosystem.config.js --env production`, the new values are picked up. This is different from CLI-set variables, which are conservative by default (more on that below).
+The name after `--env` must match the key suffix exactly. `--env prod` does not match `env_production`. PM2 prints `[PM2][WARN] Environment [prod] is not defined in process file` and starts the app with the `env` block.
+
+<Notice type="info" title="Ecosystem values refresh on restart">
+`pm2 restart ecosystem.config.js --env staging` re-reads the file, so PM2 applies an edited `env_staging` value. A plain `pm2 restart web` does not read the file and keeps the stored environment.
 </Notice>
 
-### Modern ecosystem file formats and scaffolding
+PM2 7.1.4 loads these file types. The lab run started each one:
 
-PM2 supports more than just `.js` files:
+| File | Loads | Note |
+| --- | --- | --- |
+| `ecosystem.config.js`, `.cjs` | Yes | `module.exports = { apps: [...] }` |
+| `ecosystem.config.mjs` | Yes, with a named export | `export const apps = [...]`. `export default` fails with the error `No script path` |
+| `ecosystem.json`, `ecosystem.json5` | Yes | Evaluated as an object literal |
+| `ecosystem.yaml`, `ecosystem.yml` | Yes | Same keys as the JS file |
+| `ecosystem.config.ts` | No | PM2 starts it as a script named `ecosystem.config` |
 
-- `ecosystem.config.js` / `ecosystem.config.cjs` / `ecosystem.config.mjs`
-- `ecosystem.json` / `ecosystem.json5`
-- `ecosystem.yaml` / `ecosystem.yml`
+`pm2 init simple` writes a minimal `ecosystem.config.js`. `pm2 init` with no mode, or with any other word, writes the longer sample with a `deploy` block. `full`, `typescript` and `yaml` all gave that same file, so there is no TypeScript or YAML scaffold.
 
-To scaffold a starter config:
+## Which value wins when a variable is set twice?
 
-```sh
-pm2 init simple
-```
+The `env_<name>` block wins, then a `pm2 set <app>:KEY` entry, then the `port` option, then the `env` block. The shell at `pm2 start` comes last.
 
-This creates a basic `ecosystem.config.js` you can fill in.
+![Diagram, lowest to highest: shell at pm2 start, env block, port option, pm2 set app key, env_name block](../../assets/images/24/01/pm2-env-vars-precedence-layers.webp)
 
-**Verify:**
+*Order from the 2026-12-07 lab runs on PM2 7.1.4. A higher layer overwrites a lower one key by key.*
 
-```sh
-pm2 start ecosystem.config.js --env production
-pm2 env 0   # Confirm NODE_ENV=production appears
-```
+The run below sets `APP_MODE` and `NODE_ENV` in the shell, and again in both blocks of the file above. The shell loses both times.
 
-If the wrong env block values appear, the `--env` name doesn't match your ecosystem file key. `--env prod` will **not** match `env_production`. The name must match exactly.
+![Terminal: ecosystem start prints APP_MODE=env-block, with --env staging prints env-staging, though the shell sets shell](../../assets/images/24/01/pm2-env-vars-precedence-run.webp)
 
-## How to update environment variables for a running PM2 application
+*Lab run on PM2 7.1.4, 2026-12-07. The process table that pm2 prints after each command is cut.*
 
-This is where most people get stuck. PM2 is conservative by default: environment variables are essentially immutable once a process starts.
+## How do you update an environment variable on a running app?
+
+Restart with `--update-env`. A plain `pm2 restart` keeps the environment the process started with, even when your shell now holds a new value.
 
 <Notice type="warning" title="Restarts are conservative by default">
-From the official PM2 docs: "Via CLI, the environment is conservative meaning that, when you will run different process management actions (restart, reload, stop/start), new environment variables will not be updated into your application." You must explicitly opt in with `--update-env`.
+The [PM2 docs](https://pm2.io/docs/runtime/best-practices/environment-variables/) call the CLI environment "conservative". A restart, reload or stop and start does not pass new variables into your application unless you add `--update-env`.
 </Notice>
 
-### The --update-env flag
+![Terminal: pm2 env shows blue, restart with APP_MODE=green keeps blue, restart with --update-env gives green](../../assets/images/24/01/pm2-env-vars-update-env.webp)
 
-To change a variable for a CLI-started process:
+*Lab run on PM2 7.1.4, 2026-12-07. The first restart ignores `APP_MODE=green`, the second applies it.*
 
 ```sh
-# Set the new value and restart with --update-env
-PORT=4000 pm2 restart my-app --update-env
+# CLI-started app: new value plus the flag
+APP_MODE=green pm2 restart web --update-env
+
+# File-started app: restart with the file, same --env as before
+pm2 restart ecosystem.config.js --env staging
 ```
 
-To confirm the change took effect:
+`pm2 reload` takes the same flag, and a cluster `pm2 reload web --update-env` applied a new `NODE_ENV` on the lab run.
+
+Some guides say `NODE_ENV` ignores `--update-env` and only delete plus start works. On 7.1.4 it does not. `NODE_ENV=staging pm2 restart web --update-env` printed `NODE_ENV=staging` in fork mode. Issues [#3192](https://github.com/Unitech/pm2/issues/3192) and [#4135](https://github.com/Unitech/pm2/issues/4135) report reload ignoring the flag, and the cluster reload above applied it.
+
+The chart below covers the cases, including the one `--update-env` cannot do.
+
+![Flow chart: ecosystem file or shell prefix, then delete and start when removing a variable, then pm2 save again](../../assets/images/24/01/pm2-env-vars-decision-flow.webp)
+
+*Pick the path by where the variable lives. Removing a variable always takes the delete path.*
+
+### Remove a variable
+
+`--update-env` merges the shell into the stored environment. It adds and overwrites keys and never removes one. Removing a key from your shell or from the `env` block changes nothing until you delete and start the app again.
+
+![Terminal: after unset APP_MODE a restart with --update-env still shows green, delete plus start shows APP_MODE=-](../../assets/images/24/01/pm2-env-vars-removed-var.webp)
+
+*Lab run on PM2 7.1.4, 2026-12-07. A dash in the app output means the variable is unset.*
+
+The same holds for the file. On the lab run, a key deleted from `env` stayed set after `pm2 restart ecosystem.config.js`, with and without `--update-env`. It disappeared after `pm2 delete web` and a fresh start.
 
 ```sh
-pm2 env 0   # Look for PORT=4000
-```
-
-For ecosystem file changes, just restart with the same `--env` flag:
-
-```sh
-# Edit env_production in ecosystem.config.js, then:
-pm2 restart ecosystem.config.js --env production
-```
-
-Ecosystem file variables are always updated on restart. You don't need `--update-env` for those.
-
-### Full delete + restart for stubborn variables
-
-Some variables, most notably `NODE_ENV`, are read once at startup and won't change even with `--update-env`. When that happens, delete and re-add is the only reliable path:
-
-```sh
-pm2 delete my-app
-pm2 start ecosystem.config.js --env production
-```
-
-This is a known behavior. Community reports (GitHub issues #3192, #4135, #5591) confirm that `--update-env` can be unreliable in certain edge cases. When in doubt, delete and re-add.
-
-### The pm2 save / pm2 resurrect footgun
-
-If you use `pm2 save` to persist your process list for auto-restart on reboot (via `pm2 startup`), be aware: `pm2 save` freezes the current environment variables into the dump file. When you later run `pm2 resurrect`, those saved values are used, even if you've changed the ecosystem file.
-
-The fix: after changing env vars, delete and re-add your processes, then save again:
-
-```sh
-pm2 delete my-app
+pm2 delete web
 pm2 start ecosystem.config.js --env production
 pm2 save
 ```
 
-<Notice type="error" title="pm2 set Does NOT Update Application Env Vars">
-`pm2 set` is for PM2's **internal configuration system** (e.g., `pm2 set pm2:sysmonit true` to toggle host monitoring). It does not set application environment variables and does not send any signal to your process. If you've been using `pm2 set app:KEY value`, that value is not reaching your application.
-</Notice>
+### The pm2 save and resurrect trap
 
-## Advanced PM2 environment variable features
+`pm2 save` writes every process entry to `$PM2_HOME/dump.pm2` (`~/.pm2/dump.pm2` by default) as JSON. The entry holds the whole shell environment the process inherited. `pm2 resurrect` starts each saved app that is not running, with that saved environment.
 
-These features matter most when running multiple instances or deploying to multiple environments on the same server.
+The shell you resurrect from does not matter. On the lab run, `APP_MODE=shell-now pm2 resurrect` restored an app with `APP_MODE=saved-blue`. PM2 keeps the previous dump as `dump.pm2.bak`.
 
-### filter_env: prevent global env var leaks
+`pm2 startup` run as a normal user prints a `sudo env PATH=$PATH:/usr/bin /path/to/pm2 startup systemd -u <user> --hp <home>` command and changes nothing. The systemd unit template in the package sets `PATH` and `PM2_HOME` as its only environment and runs `pm2 resurrect` at boot. After a reboot, every app gets the environment frozen at the last `pm2 save`, not the one in your ecosystem file.
 
-By default, your PM2 process inherits **all** environment variables from the parent shell. That includes system vars, vars from other apps, and anything exported in your `.bashrc`. `filter_env` lets you whitelist a prefix.
+![Terminal: pm2 save writes dump.pm2 with mode 664, grep finds DB_PASSWORD twice, a start with --filter-env finds none](../../assets/images/24/01/pm2-env-vars-dump-file.webp)
+
+*Lab run on PM2 7.1.4, 2026-12-07, umask 002. The password is a lab value.*
+
+The file mode follows the umask of the user who runs `pm2 save`: 644 under umask 022, 664 under 002, 600 under 077. An existing file keeps its mode, and `dump.pm2.bak` takes the umask mode. A changed variable needs delete, start and save, in that order.
+
+### pm2 set reaches an app of the same name
+
+`pm2 set <name>:<KEY> <value>` exists to configure PM2 modules, for example `pm2 set pm2-logrotate:max_size 10M`. It also injects the key into an app whose name matches, without asking.
+
+```text
+$ pm2 set web:APP_MODE from-set
+[PM2] Module web restarted
+[PM2] Setting changed
+Module: web
+$ pm2 set web:APP_MODE from-set
+```
+
+On the lab run, the app named `web` restarted at once with `APP_MODE=from-set`. PM2 keeps the key in `$PM2_HOME/module_conf.json`, so it returned after `pm2 delete web` and a new start. It beat the `env` block of the file, and only an `env_<name>` block outranked it. Treat it as a stale-config trap for apps. `pm2 conf` lists the keys, and `pm2 unset web:APP_MODE` removes one. The command is made for PM2 itself: `pm2 set pm2:sysmonit false` plus `pm2 update` hides the host metrics line of `pm2 ls`.
+
+## What does filter_env do?
+
+`filter_env` removes shell variables before the app sees them, and it works as a block list, not an allow list. An array drops every variable whose name contains one of the strings, a string drops one exact name, and `true` drops everything except a short base list.
+
+| Value | Dropped | Kept |
+| --- | --- | --- |
+| Not set | Nothing | The whole shell environment |
+| `"AWS_SECRET_ACCESS_KEY"` | That exact name | Everything else |
+| `["DB_", "AWS_"]` | Any name containing `DB_` or `AWS_` | Everything else |
+| `true` | Everything not on the base list | `PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `LANGUAGE`, the `LC_*` locale variables, `TZ`, `TMPDIR`, `PM2_HOME`, plus whatever `env` declares |
+
+The command line takes the same values: `--filter-env` alone means `true`, and `--filter-env AWS_` means `["AWS_"]`. Variables you declare in `env` always pass. Since 7.1.2 the filter also applies to `--update-env` restarts and to cluster workers.
 
 ```js
 module.exports = {
   apps: [
-    {
-      name: "my-app",
-      script: "./app.js",
-      // Only pass env vars that start with APP_ or DB_
-      filter_env: ["APP_", "DB_"],
-    },
+    { name: "leaky", script: "./app.js", env: { PORT: 19371 } },
+    { name: "drop-list", script: "./app.js", filter_env: ["DB_", "AWS_"], env: { PORT: 19372 } },
+    { name: "base-only", script: "./app.js", filter_env: true, env: { PORT: 19373 } },
+    { name: "old-idea", script: "./app.js", filter_env: ["APP_", "DB_"], env: { PORT: 19374 } },
   ],
 };
 ```
 
-To drop all global env vars entirely:
+![Terminal: four apps see different secrets; the last line shows DB_PASSWORD and APP_TOKEN removed by an APP_ and DB_ array](../../assets/images/24/01/pm2-env-vars-filter-env.webp)
 
-```js
-filter_env: true,
-```
+*Lab run on PM2 7.1.4, 2026-12-07. Each line is one app, and the last one is the `old-idea` app.*
 
-This is a security feature. It prevents accidental leakage of secrets or variables from other processes. See the security section for more.
+The fourth app is the usual mistake. Guides that call `["APP_", "DB_"]` an allow list are wrong. It removed `DB_PASSWORD` and `APP_TOKEN` and passed `AWS_SECRET_ACCESS_KEY`. To pass only a few names, set `filter_env: true` and declare those names in `env`.
 
-### increment_var: auto-increment PORT per cluster instance
+PM2 ignored `filter_env: true` from 4.4.1 until 7.1.2 (issue [#6176](https://github.com/Unitech/pm2/issues/6176)). An app started before the fix keeps the environment it already got, so `pm2 delete` it and start it again.
 
-When running in [PM2 cluster mode](https://www.bitdoze.com/pm2-fork-cluster/), each instance needs its own port. Instead of hardcoding ports, use `increment_var`:
+## How do you give each cluster instance its own port?
+
+Set `increment_var: "PORT"`. PM2 adds the instance index to that variable, so two instances starting from `PORT: 19371` listen on 19371 and 19372.
 
 ```js
 module.exports = {
   apps: [
     {
       name: "api",
-      script: "./api.js",
-      instances: 4,
+      script: "./app.js",
+      instances: 2,
       exec_mode: "cluster",
       increment_var: "PORT",
-      env: {
-        PORT: 3000,
-      },
+      instance_var: "INSTANCE_ID",
+      filter_env: ["DB_", "AWS_"],
+      env: { PORT: 19371, NODE_ENV: "production" },
     },
   ],
 };
 ```
 
-This produces: instance 0 gets `PORT=3000`, instance 1 gets `PORT=3001`, instance 2 gets `PORT=3002`, instance 3 gets `PORT=3003`.
+Cluster mode needs `instances` and `exec_mode: "cluster"`, which [fork versus cluster mode](/pm2-fork-cluster/) explains. PM2 sets `NODE_APP_INSTANCE` to the instance index, even in fork mode. That name collides with the `node-config` library, which uses the same variable for its own purposes. `instance_var: "INSTANCE_ID"` renames it, and PM2 then unsets the original variable.
 
-### instance_var: customize NODE_APP_INSTANCE
+Cluster workers also inherit the environment of the daemon, which is the shell that first spawned it. On the lab run, a daemon started by `APP_MODE=ghost pm2 ls` passed `APP_MODE=ghost` to a cluster app that never set it, and not to a fork app. A cluster app with `filter_env: true` did not get it.
 
-PM2 sets `NODE_APP_INSTANCE` for each cluster instance (0, 1, 2, ...). This conflicts with the `node-config` library, which uses the same variable for its own purposes. Rename it:
+![Diagram: shell secrets and ecosystem settings feed the daemon, which drops DB_ and AWS_ keys and starts two instances on ports 19371 and 19372](../../assets/images/24/01/pm2-env-vars-cluster-env.webp)
 
-```js
-instance_var: "INSTANCE_ID",
-```
+*Two instances, one file. `DB_PASSWORD` is gone from both, `APP_TOKEN` stays.*
 
-Now each instance gets `INSTANCE_ID=0`, `INSTANCE_ID=1`, etc. instead of `NODE_APP_INSTANCE`.
+![Terminal: two cluster instances answer with INSTANCE_ID 0 and 1 on ports 19371 and 19372, the secrets route reports APP_TOKEN set only](../../assets/images/24/01/pm2-env-vars-cluster-run.webp)
 
-### append_env_to_name: multi-environment on one server
+*Lab run on PM2 7.1.4, 2026-12-07. The shell exports all three secrets before the start.*
 
-If you want to run the same application in development and production on a single machine:
+### append_env_to_name
+
+To run one app as staging and production on the same server, add `append_env_to_name: true` and give each environment block its own `PORT`:
 
 ```js
 module.exports = {
   apps: [
     {
-      name: "my-app",
+      name: "web",
       script: "./app.js",
       append_env_to_name: true,
-      env: { NODE_ENV: "development" },
+      env: { NODE_ENV: "development", PORT: 19371 },
+      env_staging: { NODE_ENV: "staging", PORT: 19372 },
+      env_production: { NODE_ENV: "production", PORT: 19373 },
+    },
+  ],
+};
+```
+
+PM2 appends the environment name only when you pass `--env`. Starting without a flag keeps the plain name `web`, not `web-development`.
+
+![Terminal: three starts of one file give the processes web, web-production and web-staging in pm2 ls](../../assets/images/24/01/pm2-env-vars-append-name.webp)
+
+*Lab run on PM2 7.1.4, 2026-12-07. The narrow terminal made `pm2 ls` print its compact layout.*
+
+## How do you inspect environment variables in PM2?
+
+Use `pm2 env <id>` with the numeric id from `pm2 list`. It prints `KEY: value` pairs, not `KEY=value`, and mixes in PM2's own fields such as `node_version` and `unique_id`.
+
+```sh
+pm2 env 0                        # works
+pm2 env web                      # fails: Modules with id web not found
+pm2 jlist                        # JSON, the env sits under pm2_env.env
+pm2 prettylist                   # every process as a JS object, env included
+tr '\0' '\n' < /proc/$(pm2 pid web)/environ | grep APP_MODE
+```
+
+The last line reads what the child process holds, which the other commands only describe. A status route in your own app does the same.
+
+<Notice type="warning" title="Secrets are visible in pm2 env output">
+Anyone with shell access as the app user, or as root, can run `pm2 env <id>` and read every variable, including database passwords and API keys. For [monitoring your application processes](/sever-monitoring/) and server access, lock down who can log in first.
+</Notice>
+
+## Where can a secret leak in PM2?
+
+A secret in your shell or in an `env` block lands in five places: the child process, `pm2 env`, `pm2 jlist` and `pm2 prettylist`, the dump files, and anything your own app logs.
+
+![Diagram: a secret reaches /proc environ, pm2 env, pm2 jlist and prettylist, dump.pm2 and its backup, and app logs, each with a fix](../../assets/images/24/01/pm2-env-vars-secrets-map.webp)
+
+*The lab run checked each place on PM2 7.1.4 on 2026-12-07. A crashing app logged only what it threw, and the secret never reached `pm2.log` or the app logs.*
+
+Three parts keep most of these small. The ecosystem file in git names the secrets without holding them, `filter_env: true` keeps everything else out, and a root-only file feeds the values at deploy time:
+
+```js
+// ecosystem.config.js, safe to commit
+module.exports = {
+  apps: [
+    {
+      name: "web",
+      script: "./app.js",
+      filter_env: true,
+      env: { PORT: 19371, DB_PASSWORD: process.env.DB_PASSWORD },
       env_production: { NODE_ENV: "production" },
     },
   ],
 };
 ```
 
-With `pm2 start ecosystem.config.js --env production`, PM2 names the process `my-app-production`. With no flag, it's `my-app-development`. Both can run simultaneously.
-
-## Listing and inspecting environment variables in PM2
-
-To see all environment variables for a running process:
-
 ```sh
-# By process ID
-pm2 env 0
-
-# By process name
-pm2 env my-app
+#!/bin/bash
+# start-web.sh
+set -a
+. /etc/web/secrets.env      # chmod 600, owned by the app user
+set +a
+umask 077
+pm2 start ecosystem.config.js --env production
+pm2 save
 ```
 
-This shows every environment variable the process can see, both the ones you set and all the inherited system variables.
-
-For JSON output (useful for scripting):
-
-```sh
-pm2 jlist | jq '.[0].pm2_env'
-```
-
-For a formatted view of all processes:
-
-```sh
-pm2 prettylist
-```
-
-<Notice type="warning" title="Secrets Are Visible in pm2 env Output">
-Anyone with shell access can run `pm2 env <id>` and see all environment variables, including database passwords, API keys, and tokens. This is another reason to use `filter_env` and to restrict SSH access. For broader guidance on [monitoring your application processes](https://www.bitdoze.com/sever-monitoring/) and server security, see the linked guides.
-</Notice>
-
-## Security best practices for PM2 environment variables
+On the lab run, this passed `DB_PASSWORD` and dropped `AWS_SECRET_ACCESS_KEY` from the same secrets file. The password still sits in `dump.pm2`, which is why `umask 077` matters: a fresh dump then has mode 600. A team can use Infisical, Doppler or HashiCorp Vault to inject the values at deploy time instead of a file. The Docker side of the same problem is covered in [Docker Compose secrets](/docker-compose-secrets/) and [Docker environment variables](/docker-env-vars/).
 
 <ListCheck>
 <ul>
-<li>Never hardcode secrets in ecosystem files committed to git</li>
-<li>Use `filter_env` to limit which variables your process can see</li>
-<li>Inject secrets at deploy time, not at development time</li>
-<li>Restrict SSH access. `pm2 env` exposes everything to anyone with a shell</li>
-<li>Rotate secrets regularly and restart with `--update-env` or delete+start</li>
-<li>Audit your environment periodically with `pm2 env <id>`</li>
+<li>Keep secrets out of ecosystem files that go to git, and read them with `process.env.NAME` when the file loads</li>
+<li>Start from `filter_env: true` and declare each variable the app needs in `env`</li>
+<li>Run `umask 077` before `pm2 save`, or `chmod 600` both `dump.pm2` and `dump.pm2.bak`</li>
+<li>Limit who gets a shell, because `pm2 env`, `pm2 jlist` and `/proc/<pid>/environ` show everything to the app user and root</li>
+<li>Rotate a secret with delete, start and save, not with a restart</li>
 </ul>
 </ListCheck>
 
-### Never hardcode secrets in ecosystem files
+If someone gets a shell, they can read every variable however carefully PM2 holds it, so [securing your SSH server](/secure-ssh-server-linux/) comes first.
 
-Your `ecosystem.config.js` should be in version control. That means it should never contain real passwords, API keys, or tokens. Instead, inject them at deploy time:
+## Common PM2 environment variable mistakes
 
-**Option 1: Wrapper script that sources a .env file**
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `--env PORT=3000` changes nothing | `--env` takes a block name | `PORT=3000 pm2 start app.js` or an `env` block |
+| Restart shows the old value | Restarts keep the stored environment | `pm2 restart <app> --update-env` |
+| A removed variable is still set | Updates merge and never remove | `pm2 delete`, `pm2 start`, `pm2 save` |
+| Old values return after a reboot | `pm2 resurrect` restores the dump | Delete, start and save again |
+| `filter_env` removed what you wanted | An array is a block list | `filter_env: true` plus names in `env` |
+| A file value is overridden | A `pm2 set <app>:KEY` entry | `pm2 conf`, then `pm2 unset <app>:KEY` |
+| A cluster app sees a variable you never set | Workers inherit the daemon environment | `filter_env: true`, or `pm2 kill` and restart from a clean shell |
 
-```sh
-#!/bin/bash
-# start-app.sh
-set -a
-source /etc/my-app/secrets.env
-set +a
-pm2 start ecosystem.config.js --env production
-```
+My default is one ecosystem file as the single source of truth, started with `filter_env: true`. Run `pm2 env <id>` after every change, and `pm2 save` last. PM2 also keeps a Python app alive in the [Streamlit on a VPS guide](/streamlit-deploy-vps-cloudflare/), and [CloudPanel's Node.js setup](/install-cloudpanel-host-nodejs/) shows PM2 under a panel site user.
 
-**Option 2: Systemd environment file**
+*Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
 
-If PM2 is managed by systemd (via `pm2 startup`), you can set variables in `/etc/default/my-app` and reference them in the unit file.
+If you're looking for an affordable VPS to run your PM2-managed apps, [Hetzner Cloud](https://go.bitdoze.com/hetzner) has good price-to-performance in European and US regions. [Hostinger VPS](https://go.bitdoze.com/hostinger-vps) is another budget option with NVMe storage.
 
-**Option 3: Secrets manager**
+_VPS prices jumped across the board in 2026. If you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
 
-For teams and more complex setups, tools like Infisical, Doppler, or HashiCorp Vault can inject secrets at deploy time. For simple solo setups, a `.env` file with restricted permissions (`chmod 600`) sourced by a wrapper script is usually enough.
+## FAQ
 
-For readers managing secrets in containerized environments, see [Docker Compose secrets management](https://www.bitdoze.com/docker-compose-secrets/) for a comparison of approaches.
-
-### Using filter_env to limit exposure
-
-If your server runs multiple PM2 applications, `filter_env` prevents one app from seeing another app's variables. Prefix-based filtering is the most practical:
-
-```js
-filter_env: ["MYAPP_"],
-```
-
-Now only variables starting with `MYAPP_` reach your process. Everything else is stripped.
-
-### Broader server security
-
-Environment variables are only one part of the picture. If you haven't already, review [securing your SSH server in Linux](https://www.bitdoze.com/secure-ssh-server-linux/). If someone gets shell access, all your env vars are exposed regardless of how well you manage them in PM2.
-
-## Common PM2 environment variable pitfalls (and how to avoid them)
-
-<Accordion label="--env selects environment blocks, not individual variables" group="pitfalls" expanded="true">
-`pm2 start app.js --env PORT=3000` does **not** set `PORT`. The `--env` flag selects a named environment block from an ecosystem file. Use `--env production` to use the `env_production` block. To set individual variables on the command line, use the Unix prepend syntax: `PORT=3000 pm2 start app.js`.
+<Accordion label="Does pm2 restart pick up a changed environment variable?" group="faq" expanded="true">
+Not from the shell. On the lab run, `APP_MODE=green pm2 restart web` left `APP_MODE=blue` in place. Add `--update-env` to apply the shell values, or restart with the file (`pm2 restart ecosystem.config.js --env production`), which re-reads the `env` blocks.
 </Accordion>
 
-<Accordion label="Restarts don't pick up new env vars" group="pitfalls">
-PM2 is conservative by default. Running `pm2 restart my-app` will **not** pick up new environment variables from the shell. You must add `--update-env`: `PORT=4000 pm2 restart my-app --update-env`. For ecosystem file variables, restart with the ecosystem file and `--env` flag. Those are always refreshed.
+<Accordion label="How do I remove an environment variable from a PM2 app?" group="faq">
+Delete the process and start it again. `--update-env` and a restart from the file only merge into the stored environment, so a variable removed from the shell or the `env` block stays. Run `pm2 delete web`, `pm2 start ecosystem.config.js`, then `pm2 save`.
 </Accordion>
 
-<Accordion label="NODE_ENV won't change with --update-env" group="pitfalls">
-`NODE_ENV` is read once at application startup. Even `--update-env` won't change it. The only reliable way is the nuclear option: `pm2 delete my-app` followed by `pm2 start ecosystem.config.js --env production` (or the CLI equivalent with the new `NODE_ENV` value).
+<Accordion label="Why does my app show old values after a reboot?" group="faq">
+The boot unit runs `pm2 resurrect`, which restores the environment frozen in `dump.pm2` at the last `pm2 save`. Editing the ecosystem file or exporting a new shell value changes nothing there. Delete, start and save again to refresh the dump.
 </Accordion>
 
-<Accordion label="pm2 save freezes env vars into the dump file" group="pitfalls">
-When you run `pm2 save`, PM2 dumps the current process list, including all environment variables, to `~/.pm2/dump.pm2`. On `pm2 resurrect` (often triggered automatically by `pm2 startup`), those saved values are used. If you changed env vars in the ecosystem file after saving, the resurrected processes will still use the old values. Delete, re-add, and save again.
+<Accordion label="Does filter_env work as an allow list?" group="faq">
+No. An array removes variables whose names contain one of the strings, so `["APP_", "DB_"]` removed `APP_TOKEN` and `DB_PASSWORD` and kept `AWS_SECRET_ACCESS_KEY` on the lab run. To pass only a few names, use `filter_env: true` and declare those names in `env`.
 </Accordion>
 
-<Accordion label="Secrets are visible in pm2 env output" group="pitfalls">
-Any user with shell access can run `pm2 env <id>` and see all environment variables, including database passwords and API keys. Use `filter_env` to limit what your process inherits, and restrict SSH access to the server.
+<Accordion label="Where does PM2 store environment variables on disk?" group="faq">
+Inside the daemon's process entry, and after `pm2 save` in `$PM2_HOME/dump.pm2` and `dump.pm2.bak` as plain JSON. `PM2_HOME` defaults to `~/.pm2`. The files take the umask mode (664 under 002, 644 under 022), so run `umask 077` before saving or use `filter_env: true`.
 </Accordion>
 
-<Accordion label="pm2 set is for PM2 internal config, not application vars" group="pitfalls">
-`pm2 set pm2:sysmonit true` toggles PM2's host monitoring. `pm2 set myapp:PORT 3000` does **not** set an application environment variable. There is no `pm2 set` command that affects `process.env` in your application. Use ecosystem files or CLI prepend + `--update-env` instead.
+<Accordion label="What does pm2 set myapp:KEY value do?" group="faq">
+It stores the key in `$PM2_HOME/module_conf.json`, restarts the app named `myapp` at once and injects the key at every later start. It beats the `env` block and loses to `env_<name>`. It is meant for modules such as `pm2-logrotate`, and `pm2 unset myapp:KEY` removes a stray entry.
 </Accordion>
 
-## Conclusion
+<Accordion label="Can I write the PM2 ecosystem file in TypeScript or ESM?" group="faq">
+ESM works through a named export: `export const apps = [...]` in `ecosystem.config.mjs`. `export default` fails with `No script path`. TypeScript does not work, because PM2 starts `ecosystem.config.ts` as an app script. Use `.cjs`, `.mjs`, `.json` or `.yaml`.
+</Accordion>
 
-PM2 environment variables come down to a few core rules:
-
-1. **Use ecosystem files for production.** They're explicit, version-controllable, and PM2 re-reads them on restart.
-2. **Use `--update-env` when changing CLI-set variables.** Without it, `pm2 restart` is conservative and won't pick up changes.
-3. **Delete and re-start for `NODE_ENV` changes.** `--update-env` doesn't work for variables read at startup.
-4. **Use `filter_env` to limit exposure.** Don't let your app inherit the entire server environment.
-5. **Test with `pm2 env <id>`.** Always verify what your process actually sees.
-
-For the full process management picture, see the [complete guide to managing applications with PM2](https://www.bitdoze.com/pm2-manage-apps/) and [choosing between fork and cluster mode](https://www.bitdoze.com/pm2-fork-cluster/). And if your Node.js dependencies are behind, [keeping your Node.js environment up to date](https://www.bitdoze.com/nodejs-update-dependencies/) is worth the effort. PM2 7.x requires Node.js 18+.
-
-If you're looking for an affordable VPS to run your PM2-managed apps, [Hetzner Cloud](https://go.bitdoze.com/hetzner) offers solid price-to-performance for European and US regions. [Hostinger VPS](https://go.bitdoze.com/hostinger-vps) is another budget option with NVMe storage.
-
-_VPS prices jumped across the board in 2026 — if you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
+<Accordion label="How do I run staging and production of one app on one server?" group="faq">
+Set `append_env_to_name: true`, give each `env_<name>` block its own `PORT`, and start the file once per environment. `pm2 start ecosystem.config.js --env staging` and `--env production` gave `web-staging` and `web-production` in the lab. Without `--env` the name stays `web`.
+</Accordion>
