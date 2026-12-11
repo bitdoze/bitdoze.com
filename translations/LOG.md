@@ -458,3 +458,9 @@ Remaining queue after this run: **69 pending** (older posts, newest-first per HA
 | 2026-11-05 | link-github-with-ssh-maco-linux | vincular-github-ssh-macos-linux | 205 lines; 12 code blocks; external-only links (subagent) |
 | 2026-11-05 | (final link sweep) | - | 598 EN→ES links repointed across ~200 ES files (markdown, absolute, link=, href= forms); 0 mapped-EN links remain |
 | 2026-11-05 | — pending queue complete | - | 69/69 older pending posts translated; index: 395 EN / 395 translated / 0 pending / 29 stale (clears on commit) |
+| 2026-12-11 | block-ai-crawlers | bloquear-rastreadores-ia | synced to refreshed EN; 770 lines; 15 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | seo-gets-tool | herramienta-seo-gets | synced to refreshed EN; 425 lines; 13 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | cloudpanel-setup-dockge | configurar-dockge-cloudpanel | synced to refreshed EN; 663 lines; 19 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | best-python-web-frameworks | mejores-frameworks-web-python | synced to refreshed EN; 468 lines; 15 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | install-wordpress-docker | instalar-wordpress-docker | synced to refreshed EN; 938 lines; 18 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | groq-api-mistral-streamlit | groq-api-mistral-streamlit | synced to refreshed EN; 646 lines; 16 ES links, 0 stayed EN (subagent) |

@@ -129,6 +129,16 @@ Yes. `docker compose up -d` recreates the three containers, and the volumes keep
 </Accordion>
 ```
 
+## Google search quality
+- Put a year in a title only when the post was tested or checked in that year. Remove the year when it is not.
+- Change the updated date only after checking the content and making real changes. Never bump dates by script.
+- Near the top of hands-on guides, state what was tested: tool name, version, operating system, and date.
+- Mark older guides clearly when they were written for older versions. Say which version they cover.
+- For multi-part searches, answer each part. Use a short comparison table near the top when the post compares tools.
+- When a search has two common needs, cover both and label them. Example: best quality, and best free self-hosted option.
+- Separate tested facts from opinion. Label unverified claims as unverified.
+- Keep screenshots and examples dated or versioned when the interface changes often.
+
 ## SVG Creation Guidelines
 
 Every post has a cover: author it as an SVG by the rules below, convert it to WebP (see WebP conversion), reference the `.webp` in the frontmatter `image:` field and store it under `src/assets/images/`. Keep it simple and nice with a short, large text (max 5 words) readable on any device, on a light 16:9 background. Flat SVG covers are the system for guides; photo covers are allowed for `gadgets` posts and buying guides.
