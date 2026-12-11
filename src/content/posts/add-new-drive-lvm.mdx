@@ -1,9 +1,9 @@
 ---
 date: 2024-03-21
-lastmod: 2026-07-28T00:00:00Z
-title: "Add a New Drive to Ubuntu LVM and Mount It Permanently"
-meta_title: "Add a New Drive to Ubuntu LVM & Mount It (Step-by-Step)"
-description: "Add a new drive to Ubuntu LVM: pvcreate, vgcreate, lvcreate, ext4 format, and persistent mount with fstab nofail. Step-by-step guide for Ubuntu 24.04."
+lastmod: 2026-12-11T00:00:00Z
+title: "Add a new drive to Ubuntu LVM and mount it permanently"
+meta_title: "Add a new drive to Ubuntu LVM and mount it permanently"
+description: "Add a new drive to Ubuntu LVM: run pvcreate, vgcreate, lvcreate, format ext4 or XFS, and set a boot-safe fstab nofail mount on Ubuntu 24.04 and 26.04 LTS."
 image: "../../assets/images/24/03/add-new-drive-lvm.jpeg"
 categories: ["linux"]
 authors: ["Dragos"]
@@ -17,84 +17,88 @@ import Accordion from "@components/widgets/Accordion.astro";
 
 *Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
 
-Adding a new drive to Ubuntu LVM is the most flexible way to expand server storage without downtime. LVM (Logical Volume Manager) sits between your physical disks and the filesystem, letting you stripe across multiple drives, resize volumes live, and add more storage later with a handful of commands. This guide walks through the full workflow, from detecting the disk to a persistent, boot-safe mount, on Ubuntu 24.04 LTS.
+To add a new drive to Ubuntu LVM, run `pvcreate`, `vgcreate`, and `lvcreate -l 100%FREE`, then format the volume with ext4 or XFS. Finish by adding a UUID line with `nofail` to `/etc/fstab` and running `systemctl daemon-reload` plus `mount -a`.
 
-The core sequence is: **pvcreate → vgcreate → lvcreate → mkfs → mount → fstab**. If you follow this order and verify each step, you'll have a working, persistent data volume in under 10 minutes.
+LVM (Logical Volume Manager) sits between raw block devices and your filesystem. That extra layer lets you grow volumes live, attach more drives later, or resize cloud block volumes without reformatting or shutting down services. This walkthrough covers Ubuntu 24.04 LTS and Ubuntu 26.04 LTS from disk detection to a boot-safe persistent mount.
 
-## Prerequisites
+<Notice type="info" title="Checked on 2026-12-11 (Ubuntu 24.04 LTS and 26.04 LTS)">
+All command flags and defaults match `lvm2` `2.03.16-3ubuntu3.2`, `e2fsprogs` `1.47.0-2.4~exp1ubuntu4.1`, and `xfsprogs` `6.6.0-1ubuntu2.1` manpages on Ubuntu 24.04.3 LTS, checked on 2026-12-11. Ubuntu 26.04 LTS (Resolute Raccoon) package records confirm `lvm2` `2.03.31-2ubuntu3`, `e2fsprogs` `1.47.2-3ubuntu4`, and `xfsprogs` `6.18.0-3` alongside official Ubuntu Server documentation. The sample 4 TB `lsblk`, `pvs`, `mkfs.ext4`, and `df` outputs below illustrate a typical 4 TB SSD layout rather than fresh live-disk captures.
+</Notice>
 
-Before you start, make sure the following are in place:
+## Should you create a new volume group or extend your existing one?
+
+Create a new volume group when the new drive holds isolated data like media, backups, or Docker storage, because a disk failure stays isolated from your OS. Extend your existing volume group with `vgextend` only when you need more space on `/` or an existing mount point and keep tested offsite backups.
+
+| Reader need | LVM layout | Key commands | Main trade-off |
+|---|---|---|---|
+| **Isolated expandable data drive** (media, backups, Docker data) | New Volume Group (`mediavg`) and dedicated mount (`/media/storage`) | `pvcreate`, `vgcreate mediavg`, `lvcreate -l 100%FREE` | Keeps OS and data disks separate; requires pointing apps at `/media/storage` |
+| **Expanding existing root or server space** (growing `/` on `ubuntu-vg`) | Add new PV to existing VG (`ubuntu-vg`) | `pvcreate`, `vgextend ubuntu-vg`, `lvextend -r -l +100%FREE` | Zero app reconfiguration, but a single dead disk breaks a non-mirrored spanned LV |
+
+Most admins arrive here with one of two goals, so pick your path before running `pvcreate`.
+
+You also need to pick a filesystem for the logical volume. For general Linux servers, ext4 is the safer default because it can shrink offline if you over-allocate. XFS fits multi-terabyte media libraries and large parallel writes, as long as you never need to shrink it:
+
+| Filesystem | Ubuntu package | Online grow | Offline shrink | Recommended `fstab` passno | Best fit |
+|---|---|---|---|---|---|
+| **ext4** (guide default) | `e2fsprogs` (`1.47.0` on 24.04, `1.47.2` on 26.04) | Yes (`lvextend -r` or `resize2fs`) | Yes (`umount`, `e2fsck`, `lvreduce -r`) | `2` | General data drives, Docker volumes, flexible sizing |
+| **XFS** | `xfsprogs` (`6.6.0` on 24.04, `6.18.0` on 26.04) | Yes (`lvextend -r` or `xfs_growfs`) | No (backup, recreate, restore) | `0` | Large media files, backup stores, high-concurrency I/O |
+
+![Ubuntu LVM storage stack from physical disk to persistent fstab mount with online expansion paths](../../assets/images/24/03/add-new-drive-lvm-stack.webp)
+
+*The six-layer Ubuntu LVM setup sequence (left) and both zero-downtime online expansion paths (right).*
+
+## Prerequisites and installing LVM2
+
+Confirm these four items before touching any block device:
 
 <ListCheck>
 <ul>
-<li>Root or sudo access on an Ubuntu system (22.04+ or 24.04 LTS recommended)</li>
-<li>A new disk physically attached and detected by the kernel</li>
-<li>LVM2 tools installed</li>
-<li>Any existing data on the target disk backed up. pvcreate is destructive</li>
+<li>Root or sudo shell access on Ubuntu 24.04 LTS or Ubuntu 26.04 LTS (Ubuntu 22.04 LTS uses the same commands)</li>
+<li>A new physical drive or cloud block volume attached and visible to the kernel</li>
+<li>The `lvm2` package installed (plus `xfsprogs` if you pick XFS)</li>
+<li>A verified backup of anything on the target disk, because `pvcreate` wipes existing metadata</li>
 </ul>
 </ListCheck>
 
 ### Install LVM2 on Ubuntu
 
-LVM2 is pre-installed on Ubuntu Server, but minimal or cloud images may not include it:
+Ubuntu Server images ship with `lvm2` pre-installed, while minimal cloud images often omit it. Install it with `apt`:
 
 ```sh
 sudo apt update && sudo apt install lvm2
 ```
 
-Verify it's installed:
+If you plan to format with XFS instead of ext4, install `xfsprogs` at the same time:
 
 ```sh
-lvm version
+sudo apt install xfsprogs
 ```
 
-You should see `LVM version: 2.03.16` (or later). If you're managing a fleet of servers, tools like a [self-hosted server panel](/best-self-hosted-panels/) can help you track what's installed where.
-
-### Confirm the new disk is detected
-
-Use `lsblk` to see all block devices:
+Verify the installed LVM2 toolchain:
 
 ```sh
-lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,MODEL
+sudo lvm version
 ```
 
-Example output with a new 4TB drive:
+Expect `LVM version: 2.03.16(2)` on Ubuntu 24.04 LTS or `2.03.31` on Ubuntu 26.04 LTS. On Ubuntu 24.04 LTS, `/etc/lvm/lvm.conf` leaves `use_devicesfile = 0` by default, so LVM scans newly attached drives automatically without extra `lvmdevices` registration. If you manage multiple Linux hosts, a [self-hosted server panel](/best-self-hosted-panels/) helps track package versions and disk usage across the fleet.
 
-```sh
-NAME                      SIZE TYPE MOUNTPOINT MODEL
-sda                       3.6T disk            Samsung SSD 870
-sdb                       476G disk            RS512GSSD310
-├─sdb1                    1.1G part /boot/efi
-├─sdb2                      2G part /boot
-└─sdb3                  473.9G part
-  └─ubuntu--vg-ubuntu--lv 466G lvm  /
-```
-
-If the disk doesn't show up, check `dmesg | tail -20` for detection messages. On hot-added disks (common on cloud servers), you may need to rescan the SCSI bus:
-
-```sh
-echo "- - -" | sudo tee /sys/class/scsi_host/host0/scan
-```
-
-Repeat for `host1`, `host2`, etc. until the disk appears.
-
-<Notice type="warning" title="pvcreate is destructive">
-Running `pvcreate` on a disk will erase its partition table and all data. If there's anything on the disk you care about, [back up your disk with dd](/linux-dd-command-guide/) before proceeding. Double-check the device name. Running pvcreate on `/dev/sdb` (your OS disk) instead of `/dev/sda` will destroy your system.
+<Notice type="warning" title="pvcreate erases existing data">
+Running `pvcreate` destroys the target disk's partition table and signatures. If the drive holds anything you want to keep, [clone or back up the disk with dd](/linux-dd-command-guide/) first. Double-check the device path before every write command so you never touch your OS disk.
 </Notice>
 
-If you're building a [home server with multiple drives](/best-mini-pc-home-server/) or need a VPS with expandable block storage, <a href="https://go.bitdoze.com/hetzner" target="_blank" rel="noopener noreferrer">Hetzner Cloud Volumes</a> support online resizing, a natural fit for LVM. You can also [benchmark your cloud server's disk performance](/benchmark-cloud-servers/) after setup to confirm you're getting the throughput you expect.
+Building a [home server with multiple drives](/best-mini-pc-home-server/) or renting a VPS with expandable storage? [Hetzner Cloud Volumes](https://go.bitdoze.com/hetzner) offer triple-replicated NVMe block storage from 10 GB to 10 TB that expands online in 1 GB steps. Check [Hetzner Cloud pricing and plans](/hetzner-cloud-cost-optimized-plans/) for storage rates. After mounting, [benchmark your cloud server's disk performance](/benchmark-cloud-servers/) to verify throughput.
 
-_VPS prices jumped across the board in 2026 — if you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
+*VPS prices climbed across providers in 2026. If you are weighing cloud storage against local disks, read [what changed and when a mini PC wins](/vps-price-increases/).*
 
 ## Step 1: Identify the new drive with lsblk
 
-Replace the older `lshw -C disk` approach with `lsblk`. It's installed everywhere, shows the block device tree, and is easier to read:
+Run `lsblk` to list every attached block device along with its size, mount point, model, and serial number:
 
 ```sh
 lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,MODEL,SERIAL
 ```
 
-Output:
+Illustrative output for a server with a 476 GB OS SSD and a blank 4 TB Samsung data SSD:
 
 ```sh
 NAME                      SIZE TYPE MOUNTPOINT MODEL              SERIAL
@@ -106,72 +110,77 @@ sdb                       476G disk            RS512GSSD310       EB091502A00056
   └─ubuntu--vg-ubuntu--lv 466G lvm  /
 ```
 
-Here `/dev/sda` (3.6T Samsung SSD) is the new data drive, and `/dev/sdb` is the OS disk. The new drive has no partitions and isn't mounted, exactly what you want to see before creating a physical volume.
+In this example, `/dev/sda` is the new 3.6T data drive with no partitions and no mount point, while `/dev/sdb` holds the operating system. Confirm the target device has zero child partitions and zero mount points before continuing.
 
-For detailed hardware info, `sudo lshw -C disk` still works, but `lsblk` gives you everything you need for LVM operations.
+On a VPS with multiple attached cloud volumes, `lsblk -So NAME,MODEL,SERIAL` isolates SCSI devices and displays each volume's provider serial ID so you do not mix up disks.
 
-### Use stable device paths in VPS environments
+If a freshly hot-added drive does not appear in `lsblk`, check `dmesg | tail -20` and force a SCSI bus rescan:
 
-<Notice type="info" title="VPS device name instability">
-On cloud/VPS servers (Hetzner Volumes, DigitalOcean block storage), `/dev/sdX` names can shift between reboots. Before running `pvcreate`, check the stable identifier:
+```sh
+echo "- - -" | sudo tee /sys/class/scsi_host/host0/scan
+```
+
+Repeat with `host1`, `host2`, and so on until the kernel detects the disk.
+
+### Use persistent `/dev/disk/by-id/` paths on a VPS
+
+<Notice type="info" title="Why /dev/sdX names shift on cloud servers">
+Cloud providers attach virtual disks dynamically, so `/dev/sda` and `/dev/sdb` can swap after a reboot or volume attach. Look up the hardware-tied path in `/dev/disk/by-id/` before running `pvcreate`.
 </Notice>
+
+List stable device links:
 
 ```sh
 ls -la /dev/disk/by-id/
 ```
 
-This shows persistent paths like `scsi-0HC_Volume_12345` that won't change. You can use these paths directly with `pvcreate`:
+You will see entries like `scsi-0HC_Volume_12345` pointing to the current `/dev/sdX` node. Pass that stable path straight to `pvcreate`:
 
 ```sh
 sudo pvcreate /dev/disk/by-id/scsi-0HC_Volume_12345
 ```
 
-Once the PV is created, LVM resolves the disk through its own metadata, so this matters most for the initial `pvcreate` command, not for day-to-day operations.
+Once initialized, LVM tracks physical volumes by internal UUID metadata rather than kernel letter order, so the `by-id` path protects the initial destructive step from targeting the wrong disk.
 
 ## Step 2: Check existing physical volumes with pvs
 
-Run `pvs` to see what LVM already knows about:
+List all physical volumes LVM already manages:
 
 ```sh
 sudo pvs
 ```
 
-Output:
+Illustrative output:
 
 ```sh
   PV         VG        Fmt  Attr PSize    PFree
   /dev/sdb3  ubuntu-vg lvm2 a--  <473.89g    0
 ```
 
-This shows one physical volume (`/dev/sdb3`) in volume group `ubuntu-vg`, which is the OS disk. The new drive `/dev/sda` isn't listed yet. That's expected.
+Only `/dev/sdb3` (the OS volume group `ubuntu-vg`) shows up right now. Your new `/dev/sda` drive should be absent from this table.
 
-Column meanings:
-- **PV**: physical volume device path
-- **VG**: volume group it belongs to
-- **PSize**: total size
-- **PFree**: free space available for new logical volumes
+Key `pvs` columns:
+
+- **PV**: underlying block device path
+- **VG**: volume group owning that physical volume (blank until assigned)
+- **PSize**: total usable physical volume capacity
+- **PFree**: unallocated space ready for logical volumes
 
 ## Step 3: Create a physical volume with pvcreate
 
-Create a physical volume on the new disk:
+Initialize the new drive as an LVM physical volume:
 
 ```sh
 sudo pvcreate /dev/sda
 ```
 
-Output:
+Expected output:
 
 ```sh
   Physical volume "/dev/sda" successfully created.
 ```
 
-Verify the new PV is registered:
-
-```sh
-sudo pvs
-```
-
-Output:
+Confirm LVM sees the new physical volume with `sudo pvs`:
 
 ```sh
   PV         VG        Fmt  Attr PSize    PFree
@@ -179,70 +188,58 @@ Output:
   /dev/sdb3  ubuntu-vg lvm2 a--  <473.89g        0
 ```
 
-`/dev/sda` now appears as an LVM physical volume with ~3.64 TB free. For a more detailed view:
-
-```sh
-sudo pvdisplay /dev/sda
-```
-
-<Notice type="warning" title="Double-check the device name">
-Running `pvcreate` on your OS disk will destroy it. Always verify with `lsblk` first. If the disk has leftover partition signatures, `pvcreate` may refuse. See the troubleshooting section below for the `wipefs` fix.
-</Notice>
-
-If there's any data on this disk you need, [back it up with dd](/linux-dd-command-guide/) before this step. Once `pvcreate` runs, the old partition table is gone.
+To inspect extent size and PV UUID details, run `sudo pvdisplay /dev/sda`. If `pvcreate` refuses because of leftover partition or filesystem signatures, jump to the `wipefs -a` fix in the troubleshooting section after verifying your [disk backup](/linux-dd-command-guide/).
 
 ## Step 4: Create a volume group with vgcreate
 
-Create a volume group named `mediavg` using the new physical volume:
+Bundle the physical volume into a new volume group named `mediavg`:
 
 ```sh
 sudo vgcreate mediavg /dev/sda
 ```
 
-Output:
+Expected output:
 
 ```sh
   Volume group "mediavg" successfully created
 ```
 
-Use descriptive names for volume groups. `mediavg` tells you what it's for, unlike `vg0` which tells you nothing. You can add more physical volumes to this group later with `vgextend`.
+Check the new pool with `sudo vgs`. Pick descriptive names like `mediavg`, `datavg`, or `dockervg` instead of generic `vg0`. Clear naming prevents costly mistakes months later when you inspect `/dev/mapper/` during maintenance.
 
 ## Step 5: Create a logical volume with lvcreate
 
-Create a logical volume that uses all available space in the volume group:
+Allocate 100% of the free space in `mediavg` to a logical volume named `medialv`:
 
 ```sh
-sudo lvcreate -l +100%FREE -n medialv mediavg
+sudo lvcreate -l 100%FREE -n medialv mediavg
 ```
 
-Output:
+Expected output:
 
 ```sh
   Logical volume "medialv" created.
 ```
 
-Flag breakdown:
-- **`-l +100%FREE`**: allocate all free space in the VG to this LV
-- **`-n medialv`**: name the logical volume
+Notice there is no `+` sign before `100%FREE` in `lvcreate`. The `lvcreate(8)` manpage specifies `-l Number[PERCENT]` for a new volume, while `lvextend(8)` accepts `-l +100%FREE` to add extents on top of an existing size.
 
-If you want multiple volumes (e.g., separate LVs for media and backups), use specific sizes instead:
+If you prefer separate logical volumes inside the same volume group (for example, media and backups with independent mount options), set fixed sizes with `-L` instead:
 
 ```sh
 sudo lvcreate -L 2T -n medialv mediavg
 sudo lvcreate -L 1.6T -n backuplv mediavg
 ```
 
-For this guide, we'll use one LV with all the space.
+Verify the new logical volume with `sudo lvs`.
 
-## Step 6: Create an ext4 filesystem (with reserved block tuning)
+## Step 6: Format the logical volume (ext4 or XFS)
 
-Format the logical volume with ext4:
+For most Ubuntu servers, format `medialv` with ext4 and reclaim the default root block reserve:
 
 ```sh
 sudo mkfs.ext4 -m 0 /dev/mediavg/medialv
 ```
 
-Output:
+Illustrative output:
 
 ```sh
 mke2fs 1.47.0 (5-Feb-2023)
@@ -260,290 +257,310 @@ Creating journal (262144 blocks): done
 Writing superblocks and filesystem accounting information: done
 ```
 
-<Notice type="info" title="Why -m 0 matters">
-By default, ext4 reserves 5% of the filesystem for the root user. On a 4TB data drive, that's roughly 200 GB wasted on space you'll never use. The `-m 0` flag sets reserved blocks to 0%, which is safe for pure data drives (media, backups, archives). If the drive will see heavy file creation and deletion, keep 1% with `-m 1` to avoid fragmentation when the drive is nearly full. You can adjust this after formatting with `sudo tune2fs -m 0 /dev/mediavg/medialv`.
+<Notice type="info" title="Why -m 0 saves hundreds of gigabytes on data drives">
+`mkfs.ext4` reserves 5% of blocks for root by default so system daemons keep logging if `/` fills up. On a 4 TB data drive, 5% locks away roughly 200 GB. Setting `-m 0` frees that space on archive or media drives. For volumes with heavy churn (databases or active Docker builds), use `-m 1` to reduce fragmentation near full capacity. You can change the percentage anytime later with `sudo tune2fs -m 0 /dev/mediavg/medialv`.
 </Notice>
 
-## Step 7: Mount the new filesystem
+### Optional: format with XFS instead
 
-Create a mount point and mount the volume:
+If the drive stores multi-gigabyte media files, VM images, or high-concurrency backup repos and you never expect to shrink it, format with XFS:
+
+```sh
+sudo mkfs.xfs /dev/mediavg/medialv
+```
+
+XFS does not reserve a 5% root block buffer, grows online with `lvextend -r` or `xfs_growfs`, and skips boot-time `fsck`. Remember the hard constraint: XFS filesystems cannot be shrunk.
+
+## Step 7: Mount the filesystem and check device paths
+
+Create the mount directory and mount the logical volume:
 
 ```sh
 sudo mkdir -p /media/storage
 sudo mount /dev/mediavg/medialv /media/storage
 ```
 
-Verify the mount:
-
-```sh
-df -h /media/storage
-```
-
-Output:
+Verify available capacity with `df -h /media/storage`:
 
 ```sh
 Filesystem                   Size  Used Avail Use% Mounted on
-/dev/mapper/mediavg-medialv  3.6T   28K  3.4T   1% /media/storage
+/dev/mapper/mediavg-medialv  3.6T   28K  3.6T   1% /media/storage
 ```
 
-The path `/dev/mapper/mediavg-medialv` is the device-mapper path that LVM creates. You can use either this or `/dev/mediavg/medialv`. They point to the same device.
+Both `/dev/mediavg/medialv` and `/dev/mapper/mediavg-medialv` resolve to the same device-mapper block device. Run `lsblk -f` to view the full disk tree, filesystem type, and UUID side by side.
 
-For a tree view of all filesystems and their UUIDs:
+## Step 8: Make the mount persistent in /etc/fstab
 
-```sh
-lsblk -f
-```
-
-## Step 8: Make the mount persistent with fstab (using nofail)
-
-Get the UUID of the new filesystem:
+Manual mounts disappear after a reboot. Grab the filesystem UUID with `blkid`:
 
 ```sh
 sudo blkid /dev/mediavg/medialv
 ```
 
-Output:
+Illustrative output:
 
 ```sh
 /dev/mediavg/medialv: UUID="2d665675-4b2e-4a1f-9af6-4652e387d76e" BLOCK_SIZE="4096" TYPE="ext4"
 ```
 
-Add an entry to `/etc/fstab`:
+Open `/etc/fstab` (`sudo nano /etc/fstab`) and append one line matching your filesystem.
 
-```
-UUID=2d665675-4b2e-4a1f-9af6-4652e387d76e /media/storage ext4 defaults,nofail 0 2
+For **ext4**:
+
+```text
+UUID=2d665675-4b2e-4a1f-9af6-4652e387d76e /media/storage ext4 defaults,nofail,x-systemd.device-timeout=10 0 2
 ```
 
-<Notice type="error" title="Always use nofail for non-root drives">
-Without `nofail`, if the drive fails, is removed, or LVM can't activate the logical volume at boot, your system will drop to emergency mode and refuse to boot. This is the most common footgun with fstab on data drives. The `nofail` option tells systemd to continue booting even if this mount fails. For drives that are slow to appear (external USB, some cloud volumes), also add `x-systemd.device-timeout=10s` to avoid a long hang.
+For **XFS** (notice the sixth field is `0`, because XFS does not run boot-time `fsck`):
+
+```text
+UUID=2d665675-4b2e-4a1f-9af6-4652e387d76e /media/storage xfs defaults,nofail,x-systemd.device-timeout=10 0 0
+```
+
+<Notice type="error" title="Never omit nofail on a non-root data drive">
+Without `nofail`, a disconnected disk, delayed cloud volume, or inactive volume group causes systemd to drop the machine into emergency mode and halt boot. Adding `nofail` marks the mount as wanted rather than required by `local-fs.target`. Adding `x-systemd.device-timeout=10` caps systemd's wait at 10 seconds instead of the default 90-second device timeout. Note that `x-systemd.device-timeout=` works inside `/etc/fstab` only.
 </Notice>
 
-You can use either the UUID or the `/dev/mapper` path in fstab. Both are persistent under LVM:
+You can also use `/dev/mapper/mediavg-medialv` instead of `UUID=...` because device-mapper names stay stable under LVM:
 
+```text
+/dev/mapper/mediavg-medialv /media/storage ext4 defaults,nofail,x-systemd.device-timeout=10 0 2
 ```
-/dev/mapper/mediavg-medialv /media/storage ext4 defaults,nofail 0 2
-```
 
-The mapper path is more human-readable, but UUID is the safer default if you ever move the disk between systems. If you hit a [kernel panic from a bad fstab entry](/fix-kernel-panic-unable-mount-root-fs/), boot to recovery mode and fix the line.
+UUID is safer if you ever rename the volume group or move the drive between Ubuntu hosts. If a broken `fstab` edit ever locks up boot, follow our guide to [fix kernel panic and mount failures on Ubuntu](/fix-kernel-panic-unable-mount-root-fs/).
 
-## Step 9 — Verify fstab before reboot with mount -a
+## Step 9: Reload systemd and verify fstab before rebooting
 
-<Notice type="warning" title="Never skip this step on a remote server">
-A typo in fstab can prevent your system from booting. On a remote VPS with no console access, that means reinstalling the OS. Always test with `mount -a` before rebooting.
+<Notice type="warning" title="Always validate fstab before rebooting a remote server">
+A typo in `/etc/fstab` on a remote VPS can break startup or leave applications writing into an unmounted root directory. Always run `systemctl daemon-reload`, `findmnt --verify`, and `mount -a` first.
 </Notice>
+
+On Ubuntu 24.04 LTS and 26.04 LTS, `systemd-fstab-generator` converts `/etc/fstab` entries into native `.mount` units at boot and on daemon reload. Run these three verification commands in order:
 
 ```sh
+sudo systemctl daemon-reload
+sudo findmnt --verify --verbose
 sudo mount -a
 ```
 
-If this returns silently (no output), the fstab entry is valid. If you get an error, fix the entry before rebooting.
+What each command checks:
 
-Confirm the mount is working:
+- `sudo systemctl daemon-reload` regenerates systemd's mount units from your edited `/etc/fstab` (skipping it triggers the warning `your fstab has been modified, but systemd still uses the old version`).
+- `sudo findmnt --verify --verbose` checks `/etc/fstab` syntax, mount options, target paths, and matching device UUIDs before anything mounts.
+- `sudo mount -a` mounts every unmounted entry in `/etc/fstab` and returns zero output when clean.
+
+To prove the new `fstab` line itself mounts cleanly, unmount and remount via `mount -a`:
 
 ```sh
+sudo umount /media/storage
+sudo mount -a
 df -h /media/storage
 ```
 
-Output:
-
-```sh
-Filesystem                   Size  Used Avail Use% Mounted on
-/dev/mapper/mediavg-medialv  3.6T   28K  3.4T   1% /media/storage
-```
-
-If `mount -a` produced no errors and `df` shows the filesystem, you're safe to reboot.
-
-## Step 10 — Reboot and final verify
+Once `df -h /media/storage` shows `/dev/mapper/mediavg-medialv` mounted again, reboot when your maintenance window allows:
 
 ```sh
 sudo reboot
 ```
 
-After the system comes back up, verify the mount survived the reboot:
+After SSH reconnects, confirm the mount survived startup with `df -h /media/storage` and `lsblk -f`.
+
+## Do you need a partition table before running pvcreate?
+
+No, LVM does not need a partition table on a dedicated data drive. A whole-disk PV (`pvcreate /dev/sda`) lets `pvresize` expand cloud disks live, while a single GPT LVM partition (`/dev/sda1`) protects shared bare-metal servers where other admins inspect partition tables.
+
+![Decision tree for choosing whole-disk PV, partitioned PV, or extending an existing VG on Ubuntu](../../assets/images/24/03/add-new-drive-lvm-decision.webp)
+
+*Decision flow for Ubuntu LVM disk layout. The blue highlighted path (whole-disk PV in a new volume group) is the setup walked through in Steps 1 to 9.*
+
+| Approach | Command target | Pros | Cons |
+|---|---|---|---|
+| **Whole-disk PV** (guide default) | `/dev/sda` or `/dev/disk/by-id/...` | Zero partition table overhead; `pvresize` grows resized cloud disks in one command | Tools like `fdisk -l` may flag the disk as unpartitioned |
+| **Single-partition PV** | `/dev/sda1` (GPT LVM type) | `fdisk -l` and hardware scanners clearly mark the disk in use; required on boot disks | Growing a virtual disk requires extending the partition with `growpart` or `parted` before `pvresize` |
+
+On shared servers or hosts with strict disk-inventory agents, create one full-disk GPT partition tagged as Linux LVM (`8e00` in `gdisk` or `Linux LVM` in `fdisk`). Then substitute `/dev/sda1` wherever this guide writes `/dev/sda`.
+
+## How do you extend LVM storage later without downtime?
+
+Add a second disk with `pvcreate` and `vgextend`, or expand a resized cloud volume with `pvresize`. Then run `lvextend -r -l +100%FREE` to grow both the logical volume and its ext4 or XFS filesystem online without unmounting or rebooting.
+
+### Path A: Add a second physical drive to `mediavg`
+
+Attach the new disk (for example `/dev/sdc`), initialize it, add it to the volume group, and expand both the logical volume and filesystem in a single command:
 
 ```sh
-df -h /media/storage
-```
-
-Output:
-
-```sh
-Filesystem                   Size  Used Avail Use% Mounted on
-/dev/mapper/mediavg-medialv  3.6T   28K  3.4T   1% /media/storage
-```
-
-Check the full block device tree:
-
-```sh
-lsblk -f
-```
-
-You should see `mediavg-medialv` mounted on `/media/storage` with the ext4 filesystem and UUID displayed.
-
-If the mount didn't survive, check the troubleshooting section below — most likely the VG wasn't activated or there's a typo in fstab.
-
-## Whole-disk vs partition — which approach?
-
-This guide creates a physical volume directly on the raw disk (`/dev/sda`) without a partition table. This works fine and has advantages. Here's the trade-off:
-
-| Approach | Pros | Cons |
-|----------|------|------|
-| **Whole-disk PV** | Simpler; `pvresize` works live if the block device grows; no partition table to manage | Other tools/OSes may show the disk as "empty" and offer to format it |
-| **Single-partition PV** | `fdisk -l` clearly shows the disk is in use (type `8e` or GPT LVM flag) | Resizing requires partition manipulation, often a reboot or `partprobe` |
-
-<Accordion label="Do I need a partition table for LVM?" group="faq">
-**Short answer: no.** LVM doesn't require a partition table. Using the whole disk as a PV is the simpler approach and works well in practice.
-
-**When to use a partition anyway:**
-- If you share this server with other admins, a partition prevents someone from accidentally thinking the disk is unused and reformatting it
-- If you plan to boot from the disk (rare for a data drive), you need a partition table
-- Some monitoring tools report unpartitioned disks as "unused" — a partition with the LVM flag makes the intent clear
-
-**For solo operators and VPS volumes:** whole-disk PV is fine. It's especially good for Hetzner-style volumes that can be resized online, since `pvresize` on a whole disk is simpler than deleting and recreating a partition.
-
-If you decide to use a partition, create a single Linux LVM partition (type `8e` in MBR, or `LVM` in GPT) that spans the entire disk, then run `pvcreate` on the partition (`/dev/sda1`) instead of the raw disk.
-</Accordion>
-
-## How to extend your LVM storage later
-
-One of LVM's biggest selling points is easy, live resizing. When you need more space, add another disk and extend the volume group — no downtime, no unmount:
-
-```sh
-# 1. Create a PV on the new disk
+# 1. Initialize the new disk as a physical volume
 sudo pvcreate /dev/sdc
 
-# 2. Add it to the existing volume group
+# 2. Add the physical volume to your existing volume group
 sudo vgextend mediavg /dev/sdc
 
-# 3. Extend the logical volume to use all free space
-sudo lvextend -l +100%FREE /dev/mediavg/medialv
-
-# 4. Grow the filesystem to fill the new space (works online, no unmount)
-sudo resize2fs /dev/mediavg/medialv
+# 3. Grow the logical volume AND the ext4 or XFS filesystem online
+sudo lvextend -r -l +100%FREE /dev/mediavg/medialv
 ```
 
-Verify:
+The `-r` (`--resizefs`) flag invokes `fsadm(8)`, which automatically calls `resize2fs` for ext4 or `xfs_growfs` for XFS while the volume remains mounted.
+
+### Path B: Expand a resized cloud volume in place
+
+When you increase a <a href="https://go.bitdoze.com/hetzner" target="_blank" rel="noopener noreferrer">Hetzner Cloud Volume</a> or VM disk in your provider console, a whole-disk PV takes just two commands to claim the extra gigabytes:
 
 ```sh
-df -h /media/storage
+# 1. Tell LVM to detect the larger underlying block device
+sudo pvresize /dev/sda
+
+# 2. Extend the logical volume and filesystem together online
+sudo lvextend -r -l +100%FREE /dev/mediavg/medialv
 ```
 
-<Notice type="success" title="Zero downtime storage expansion">
-LVM lets you add storage to a live system with no unmount, no reboot, and no service interruption. `resize2fs` grows the ext4 filesystem while it's mounted and serving data. That's the whole point of LVM.
+If you used a partitioned PV (`/dev/sda1`), expand the partition first with `sudo growpart /dev/sda 1` (from `cloud-guest-utils`) before running `sudo pvresize /dev/sda1`.
+
+### Path C: Extend Ubuntu's default root volume (`ubuntu-vg`)
+
+If your goal is adding capacity directly to `/` on a default Ubuntu Server install:
+
+```sh
+sudo pvcreate /dev/sdc
+sudo vgextend ubuntu-vg /dev/sdc
+sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
+```
+
+Verify the new size in every path with `df -h /media/storage` (or `df -h /`).
+
+<Notice type="warning" title="Spanning disks with LVM is not RAID">
+A linear logical volume stretched across two drives has zero fault tolerance. If either disk dies, the filesystem on that logical volume breaks. Keep regular offsite backups with a tool like [Pluton and Restic](/pluton-self-hosted-backup/), or use hardware RAID, ZFS, or LVM RAID1 (`--type raid1`) when uptime across disk failure matters.
 </Notice>
 
-Once you have extra storage, you can [share your new storage over the network with NFS](/setup-nfs-linux/) or [set up a Samba share for Windows access](/setup-samba-linux/). If you're running containers that need lots of disk space, check out these [Docker containers for a home server](/docker-containers-home-server/). You can also [reclaim disk space from Docker overlay2](/clean-docker-overlay2-dir/) if `/var/lib/docker` is eating your root volume.
+Once your storage pool is mounted, [share it over the network with NFS](/setup-nfs-linux/) or [set up a Samba share for Windows and macOS](/setup-samba-linux/). You can also store heavy [Docker containers for a home server](/docker-containers-home-server/) on the new mount. If `/var/lib/docker` is crowding your root disk, [reclaim Docker overlay2 space](/clean-docker-overlay2-dir/) and enable [server and disk monitoring](/sever-monitoring/) so a full volume never surprises you. For cloud object storage instead of local disks, read our guide to [mounting an S3 bucket as a filesystem on a VPS](/s3-bucket-filesystem-vps/).
 
-Shrinking a logical volume is also possible but requires unmounting the filesystem and running `fsck` first — see the LVM documentation for the `lvreduce` workflow. I'd recommend expanding rather than shrinking whenever possible.
+I recommend expanding volumes rather than shrinking them whenever possible. Shrinking ext4 requires unmounting the filesystem, running `e2fsck -f`, and using `lvreduce -r`, and any mistake with manual block counts risks data loss.
+
+## LVM command and fstab option reference
+
+Keep this reference handy for day-two administration on Ubuntu 24.04 LTS and 26.04 LTS:
+
+| Command or option | Layer | What it does |
+|---|---|---|
+| `lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,MODEL,SERIAL` | Block device | Lists drives, partitions, LVM mounts, models, and serials |
+| `ls -la /dev/disk/by-id/` | Block device | Maps persistent hardware/cloud volume IDs to `/dev/sdX` nodes |
+| `sudo pvcreate /dev/sda` | Physical volume | Writes LVM2 PV metadata header to a disk or partition (destructive) |
+| `sudo pvresize /dev/sda` | Physical volume | Expands an existing PV online after a cloud or virtual disk grows |
+| `sudo vgcreate mediavg /dev/sda` | Volume group | Creates a new storage pool from one or more PVs |
+| `sudo vgextend mediavg /dev/sdc` | Volume group | Adds a new PV's capacity to an existing VG online |
+| `sudo lvcreate -l 100%FREE -n medialv mediavg` | Logical volume | Creates a new LV using all free extents in `mediavg` (no `+` sign) |
+| `sudo lvextend -r -l +100%FREE /dev/mediavg/medialv` | LV + filesystem | Grows the LV and resizes ext4 or XFS online via `fsadm(8)` |
+| `sudo pvs`, `sudo vgs`, `sudo lvs` | Inspection | Compact status tables for physical volumes, volume groups, and LVs |
+| `sudo mkfs.ext4 -m 0 /dev/mediavg/medialv` | Filesystem | Formats ext4 with 0% root reserved blocks for dedicated data drives |
+| `sudo mkfs.xfs /dev/mediavg/medialv` | Filesystem | Formats XFS for large files and parallel I/O (grow-only) |
+| `sudo systemctl daemon-reload` | systemd | Regenerates mount units after editing `/etc/fstab` |
+| `sudo findmnt --verify --verbose` | Mount verification | Validates `/etc/fstab` syntax, options, and target devices before mount |
+| `nofail` (`/etc/fstab` option) | Boot safety | Allows Ubuntu to finish booting if a non-root data drive is absent |
+| `x-systemd.device-timeout=10` (`/etc/fstab`) | Boot safety | Caps missing-device wait time at 10 seconds instead of 90 seconds |
 
 ## Troubleshooting common LVM issues
 
-### pvcreate fails: "Can't open /dev/sda exclusively"
+### `pvcreate` fails: "Can't open /dev/sda exclusively" or signature warning
 
-The disk has an existing partition table, filesystem signature, or is mounted. Fix:
+The target drive still contains an old partition table, filesystem header, RAID superblock, or active mount. Confirm with `lsblk` that nothing is mounted from `/dev/sda`, then clear the old signatures:
 
 ```sh
-# Remove all signatures from the disk
+# Remove existing filesystem and partition signatures (add -b to back them up first)
 sudo wipefs -a /dev/sda
 
-# Or zero the first few MB for a clean slate
-sudo dd if=/dev/zero of=/dev/sda bs=1M count=10
-
-# Then retry
+# Retry creating the physical volume
 sudo pvcreate /dev/sda
 ```
 
-### mount fails: "unknown filesystem type 'LVM2_member'"
+If `wipefs` still reports a busy device, check `lsblk` for active device-mapper or `mdadm` holders before retrying.
 
-You're trying to mount the physical volume (the raw disk) instead of the logical volume. Use the LV path, not the disk path:
+### `mount` fails: "unknown filesystem type 'LVM2_member'"
+
+You passed the physical volume (`/dev/sda`) to `mount` instead of the logical volume. Always mount the logical volume path:
 
 ```sh
-# Wrong:
+# Wrong (physical volume):
 sudo mount /dev/sda /media/storage
 
-# Right:
+# Right (logical volume):
 sudo mount /dev/mediavg/medialv /media/storage
 ```
 
-### LV not active after reboot
+### Logical volume is not active after reboot
 
-The volume group may not have been activated. Check and fix:
+If the logical volume is missing under `/dev/mapper/` after startup, inspect and activate the volume group manually:
 
 ```sh
-# Check VG status
 sudo vgdisplay mediavg
-
-# Activate the VG
 sudo vgchange -ay mediavg
-
-# Then mount
 sudo mount /dev/mediavg/medialv /media/storage
 ```
 
-### df shows old size after lvextend
+### `df` still shows the old size after `lvextend`
 
-You extended the logical volume but forgot to grow the filesystem:
+You extended the logical volume without the `-r` flag, so the filesystem has not claimed the new blocks yet. Resize it online now:
 
 ```sh
+# For ext4:
 sudo resize2fs /dev/mapper/mediavg-medialv
+
+# For XFS (pass the mount point):
+sudo xfs_growfs /media/storage
 ```
 
-This works online (no unmount needed) for ext4.
+### Boot hangs after editing `/etc/fstab`
 
-### Boot hangs after fstab edit
+<Accordion label="Recover from a boot hang after editing /etc/fstab" group="troubleshooting">
+If Ubuntu stalls at boot or drops to emergency mode after an `/etc/fstab` change, the line has a syntax error, wrong UUID, or missing `nofail` option.
 
-<Accordion label="Boot hangs after fstab edit" group="troubleshooting">
-If the system hangs at boot after editing fstab, the entry is wrong or the `nofail` option is missing.
-
-**Recovery steps:**
-
-1. Boot into recovery mode (hold Shift during boot on BIOS systems, or select recovery in GRUB)
-2. Select "root — Drop to root shell prompt"
-3. Remount the root filesystem as read-write:
+1. Boot into GRUB recovery mode (hold `Shift` on BIOS or tap `Esc` on UEFI during startup) and select **root (Drop to root shell prompt)**.
+2. Remount the root filesystem read-write:
    ```sh
    mount -o remount,rw /
    ```
-4. Edit fstab:
-   ```sh
-   nano /etc/fstab
-   ```
-5. Either fix the entry or comment it out with `#` to boot normally
-6. Reboot:
-   ```sh
-   reboot
-   ```
+3. Open `/etc/fstab` with `nano /etc/fstab` and fix the typo or comment out the new line with `#`.
+4. Run `findmnt --verify` to confirm no syntax errors remain, then type `reboot`.
 
-If you're on a remote VPS with no console access, most providers offer a rescue mode or VNC console. Use that to fix fstab remotely. See [fix kernel panic from a bad fstab entry](/fix-kernel-panic-unable-mount-root-fs/) for more recovery options.
+On a remote VPS without GRUB access, boot into your provider's rescue system or VNC console, mount the root LV, and edit `/etc/fstab` from there. See our [Ubuntu kernel panic and root mount recovery guide](/fix-kernel-panic-unable-mount-root-fs/) for full rescue steps.
 </Accordion>
 
-### Disk not detected after hot-add
+### Hot-added disk is missing from `lsblk`
 
-The kernel didn't rescan the SCSI bus. Force a rescan:
+When you attach a virtual disk or hot-swap drive on a running host, the SCSI controller may not poll automatically. Rescan each host adapter:
 
 ```sh
-# Repeat for each host adapter until the disk appears
 echo "- - -" | sudo tee /sys/class/scsi_host/host0/scan
 echo "- - -" | sudo tee /sys/class/scsi_host/host1/scan
 echo "- - -" | sudo tee /sys/class/scsi_host/host2/scan
 ```
 
-Check with `lsblk` after each scan.
+Run `lsblk` after each scan until the new device appears. Need a VPS with online-expandable NVMe volumes built for this workflow? <a href="https://go.bitdoze.com/hetzner" target="_blank" rel="noopener noreferrer">Hetzner Cloud Volumes</a> attach cleanly via `/dev/disk/by-id/` and grow live with `pvresize` and `lvextend -r`.
 
-## Conclusion
+## FAQ
 
-You've added a new drive to Ubuntu LVM and mounted it permanently. The sequence is always the same:
+<Accordion label="Does pvcreate erase existing data on the new drive?" group="faq">
+Yes. `pvcreate` writes an LVM2 physical volume header onto the target disk and invalidates any existing partition table or filesystem metadata. Always check `lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,MODEL,SERIAL` and back up existing data before running `pvcreate`.
+</Accordion>
 
-1. **Identify** the disk with `lsblk`
-2. **Create** a physical volume with `pvcreate`
-3. **Create** a volume group with `vgcreate`
-4. **Create** a logical volume with `lvcreate`
-5. **Format** with `mkfs.ext4 -m 0`
-6. **Mount** and verify
-7. **Add to fstab** with `defaults,nofail`
-8. **Test** with `mount -a` before rebooting
+<Accordion label="Should I use lvcreate -l 100%FREE or -l +100%FREE?" group="faq">
+Use `-l 100%FREE` without a plus sign when creating a new logical volume with `lvcreate`, as documented in `lvcreate(8)`. Reserve the plus prefix (`-l +100%FREE`) for `lvextend`, where `+` adds all remaining volume group extents onto the volume's current size.
+</Accordion>
 
-The two safety lessons worth remembering: always add `nofail` to fstab for non-root drives, and always test with `mount -a` before rebooting a remote server.
+<Accordion label="Why run systemctl daemon-reload after editing /etc/fstab on Ubuntu?" group="faq">
+On Ubuntu 24.04 LTS and 26.04 LTS, `systemd-fstab-generator` converts `/etc/fstab` into native systemd `.mount` units at boot and whenever you reload systemd. Running `sudo systemctl daemon-reload` before `sudo findmnt --verify` and `sudo mount -a` syncs systemd with your new mount entry and prevents stale-unit warnings.
+</Accordion>
 
-From here, you can expand the volume group with `vgextend` when you need more space, [share the storage over NFS](/setup-nfs-linux/), [set up Samba for Windows clients](/setup-samba-linux/), or [mount cloud object storage as a filesystem](/s3-bucket-filesystem-vps/) for offsite backups.
+<Accordion label="Is ext4 or XFS better for an Ubuntu LVM data volume?" group="faq">
+Choose ext4 (`mkfs.ext4 -m 0`) if you want the safest general-purpose default and the option to shrink the logical volume offline later. Choose XFS (`mkfs.xfs`) for large media files, VM images, or heavy parallel writes, keeping in mind that XFS can only grow and never shrink.
+</Accordion>
 
-Need a VPS with expandable block storage? <a href="https://go.bitdoze.com/hetzner" target="_blank" rel="noopener noreferrer">Hetzner Cloud Volumes</a> expand online with no downtime and work well with LVM.
+<Accordion label="How do I resize an LVM volume after expanding a Hetzner Cloud Volume?" group="faq">
+If you initialized the whole volume with `pvcreate /dev/disk/by-id/...`, expand the volume in the Hetzner Console, then run `sudo pvresize /dev/sda` followed by `sudo lvextend -r -l +100%FREE /dev/mediavg/medialv`. Both commands run online with zero downtime and no unmount.
+</Accordion>
+
+<Accordion label="Can I shrink an LVM logical volume later if I over-allocated space?" group="faq">
+Only if the logical volume uses a shrinkable filesystem like ext4, not XFS. Unmount the volume, run `sudo e2fsck -f /dev/mediavg/medialv`, then shrink both filesystem and LV together with `sudo lvreduce -r -L <new-size> /dev/mediavg/medialv` after taking a backup.
+</Accordion>
+
+<Accordion label="Does LVM protect my data if one drive fails?" group="faq">
+No. Standard linear LVM volumes have no built-in redundancy, so if a single drive in a multi-disk volume group fails, data on any logical volume spanning that drive is lost. Keep separate offsite backups, or configure LVM RAID1 mirroring (`lvcreate --type raid1`) or underlying hardware RAID if you need drive-failure resilience.
+</Accordion>

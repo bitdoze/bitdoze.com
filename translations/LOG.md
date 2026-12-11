@@ -464,3 +464,9 @@ Remaining queue after this run: **69 pending** (older posts, newest-first per HA
 | 2026-12-11 | best-python-web-frameworks | mejores-frameworks-web-python | synced to refreshed EN; 468 lines; 15 ES links, 0 stayed EN (subagent) |
 | 2026-12-11 | install-wordpress-docker | instalar-wordpress-docker | synced to refreshed EN; 938 lines; 18 ES links, 0 stayed EN (subagent) |
 | 2026-12-11 | groq-api-mistral-streamlit | groq-api-mistral-streamlit | synced to refreshed EN; 646 lines; 16 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | cloudpanel-remote-backups | copias-seguridad-remotas-cloudpanel | synced to refreshed EN; 547 lines; 13 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | perplexity | perplexity | synced to refreshed EN; 325 lines; 9 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | migrate-astro-bun | migrar-astro-bun | synced to refreshed EN; 353 lines; 9 ES links, 2 stayed EN (subagent) |
+| 2026-12-11 | nicegui-pages | paginas-nicegui | synced to refreshed EN; 630 lines; 14 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | add-new-drive-lvm | anadir-disco-lvm | synced to refreshed EN; 567 lines; 16 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | docker-run-python | docker-ejecutar-python | synced to refreshed EN; 516 lines; 20 ES links, 0 stayed EN (subagent) |
