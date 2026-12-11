@@ -686,7 +686,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 398 | [Headscale Setup Guide: Self-Host Your Tailscale Control Server](../src/content/posts/headscale-self-hosted-tailscale-setup.mdx) | 2026-05-20 | 2026-11-19 | updated | 2026-11-19 | 2026-11-19 |
 | 399 | [iVANKY FusionDock Ultra Review: 26-Port Thunderbolt 5 Dock](../src/content/posts/ivanky-fusiondock-ultra-review.mdx) | 2026-04-28 | 2026-11-19 | updated | not updated (file 2026-04-28) | n/a |
 | 400 | [NetBird Self-Hosted Setup: Open-Source Mesh VPN on Docker](../src/content/posts/netbird-self-hosted-setup.mdx) | 2026-11-19 | 2026-11-19 | not updated | not updated (file 2026-11-19) | not updated (file 2026-11-19) |
-| 401 | [NetBird vs Headscale vs Tailscale: Which Mesh VPN Should You Use?](../src/content/posts/netbird-vs-headscale-vs-tailscale.mdx) | 2026-05-20 | 2026-11-19 | updated | 2026-11-19 | 2026-11-19 |
+| 401 | [NetBird vs Headscale vs Tailscale: Which Should You Use?](../src/content/posts/netbird-vs-headscale-vs-tailscale.mdx) | 2026-05-20 | 2026-12-11 | updated | 2026-12-11 | 2026-12-11 |
 | 402 | [Tailscale Setup Guide: MagicDNS, Subnets & Exit Nodes](../src/content/posts/tailscale-setup-guide.mdx) | 2026-11-19 | 2026-11-19 | not updated | not updated (file 2026-11-19) | not updated (file 2026-11-19) |
 | 403 | [VPS Setup for AI Coding Agents: Secure & Ready to Code](../src/content/posts/vps-ai-coding-setup.mdx) | 2026-04-20 | 2026-11-19 | updated | not updated (file 2026-10-19) | n/a |
 | 404 | [Best Docker Desktop Alternatives 2026: OrbStack, Colima, Kiri](../src/content/posts/best-docker-desktop-alternatives.mdx) | 2026-11-20 | 2026-11-20 | not updated | not updated (file 2026-11-20) | not updated (file 2026-11-20) |

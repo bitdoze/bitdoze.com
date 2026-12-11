@@ -476,3 +476,4 @@ Remaining queue after this run: **69 pending** (older posts, newest-first per HA
 | 2026-12-11 | git-commands | comandos-git | synced to refreshed EN; 1676 lines; 16 ES links, 0 stayed EN (subagent) |
 | 2026-12-11 | linux-commands | comandos-linux | synced to refreshed EN; 1240 lines; 25 ES links, 0 stayed EN (subagent) |
 | 2026-12-11 | secure-ssh-server-linux | securizar-servidor-ssh-linux | synced to refreshed EN; 892 lines; 23 ES links, 3 stayed EN (subagent) |
+| 2026-12-11 | netbird-vs-headscale-vs-tailscale | netbird-vs-headscale-vs-tailscale | corrected NetBird Cloud free limits (5 users, 100 machines) and self-hosted vs cloud wording; synced to refreshed EN; 244 lines; 13 ES links, 0 stayed EN (parent) |
