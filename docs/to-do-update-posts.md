@@ -4,9 +4,9 @@ _Started 2026-11-23 from frontmatter (`date`, `lastmod`) and git history (`git l
 
 ## Overdue queue (added 2026-12-06)
 
-_172 rows under `## The list` carried the Status `updated` with a `Last updated` older than 60 days (before 2026-10-07) on 2026-12-06, the rule Step 0 uses to pick a candidate. A batch that reads only the `not updated` rows never reaches them, which is how the two Bunny posts, 27 and 80, went through every refresh round without an update until 2026-12-06. Take these rows first, in this order (oldest `Last updated` first), then the `not updated` rows top-down. A refreshed post leaves the queue and its row gets the new date: 27, 29, 30, 32, 33, 34 and 80 left it on 2026-12-06, 40, 42, 43, 44, 45, 46 and 48 left it later the same day, and 49, 50, 53, 54, 58 and 59 left it on 2026-12-07, and 62, 63, 64, 65 and 66 left it later the same day. The 15 Carrd rows on the same dates are held until the owner says otherwise._
+_172 rows under `## The list` carried the Status `updated` with a `Last updated` older than 60 days (before 2026-10-07) on 2026-12-06, the rule Step 0 uses to pick a candidate. A batch that reads only the `not updated` rows never reaches them, which is how the two Bunny posts, 27 and 80, went through every refresh round without an update until 2026-12-06. Take these rows first, in this order (oldest `Last updated` first), then the `not updated` rows top-down. A refreshed post leaves the queue and its row gets the new date: 27, 29, 30, 32, 33, 34 and 80 left it on 2026-12-06, 40, 42, 43, 44, 45, 46 and 48 left it later the same day, and 49, 50, 53, 54, 58 and 59 left it on 2026-12-07, and 62, 63, 64, 65 and 66 left it later the same day, and 67, 69, 70, 71, 72 and 73 left it on 2026-12-11. The 15 Carrd rows on the same dates are held until the owner says otherwise._
 
-67, 69, 70, 71, 72, 73, 74, 75, 77, 78, 84, 86, 87, 88, 90, 91, 92, 93, 94
+74, 75, 77, 78, 84, 86, 87, 88, 90, 91, 92, 93, 94
 95, 97, 98, 100, 101, 103, 104, 105, 106, 109, 110, 112, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123
 124, 125, 126, 127, 128, 129, 130, 131, 133, 134, 135, 136, 137, 138, 139, 140, 142, 143, 145, 146, 147, 149
 151, 152, 153, 154, 155, 157, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 174, 175
@@ -257,6 +257,8 @@ PROCESS: identify every pattern → rewrite each → ask "what still sounds AI?"
 
 - **Refresh on 2026-12-07, second batch (rows 62, 63, 64, 65 and 66)**: the five EN posts `pm2-env-vars`, `pm2-manage-apps`, `pm2-fork-cluster`, `streamlit-vs-taipy` and `pdf-extract-text-linux-cmd` went through the full pipeline on the instruction "do another 5 articles": research against live sources, the FAQ as the last H2, the humanizer and unslop-seo passes, and 66 new WebP visuals (24 diagrams and charts rendered from SVG, 42 captures of a local run in a throwaway lab). The facts that changed: PM2 is 7.1.4, `filter_env` is a block list, `pm2 logrotate` exists, `max_restarts` is 16 consecutive unstable restarts, `pdftotext --version` is not a flag (it is `-v`), and Streamlit is 1.68.0 on Python 3.11 or newer. EN only: the ES and DE twins are behind their EN posts. The `meta_title` of `pm2-fork-cluster` and `pdf-extract-text-linux-cmd` and the title of `streamlit-vs-taipy` moved from 2026 to 2027. 19 inbound sentences went into other EN posts (3 for `pm2-env-vars`, 4 for `pm2-manage-apps`, 4 for `streamlit-vs-taipy`, 3 for `pdf-extract-text-linux-cmd`, 5 for `pm2-fork-cluster`), with no `lastmod` bump on the hosts. The batch build passed (`bun run build:ci`, 2026-12-07, exit 0, 17,356 files in `dist`, against the 20,000 file cap of Pages Free).
 
+- **Refresh on 2026-12-11 (rows 67, 69, 70, 71, 72 and 73)**: the six EN posts `pdf-merge-linux-cmd`, `outline-install`, `php-cloud-hosting`, `bun-package-manager`, `mastra-image-agent-kie-ai` and `umami-analytics-install` went through the full pipeline on the instruction to update the next six under the owner's Google search quality rules: research against live sources, a dated tested block near the top of each guide, a version line for older material, the comparison table near the top, the FAQ as the last H2, the humanizer and unslop-seo passes, and 57 new WebP visuals (17 diagrams and charts rendered from SVG, 17 terminal captures, 23 screenshots of a local run or a public page). The facts that changed: PHP 8.6.0 (19 Nov 2026) is the latest release and 8.2 security support ends 31 Dec 2026; Outline is 1.13.0 with about 42k stars, and the default upload limit in its code is 1000000 bytes; Umami is v3.5.1 and `APP_SECRET` is required since v3.5.0; Bun 1.4.5 installed the 463 packages of this site in 1.27 s against 18.85 s for `npm ci`; `pdfunite` keeps URI links and drops bookmarks, and `qpdf --empty --pages` drops bookmarks too; the image agent code compiles against `@mastra/core` 1.89.0. Three titles changed: the Umami title lost its year, the PHP and Mastra titles gained a short qualifier. The ES twins were synced the same day (6 full 1:1 mirrors; the 39 host sentences in Spanish in 38 twins and in German in 5 where a twin exists), so their ES cells and those DE cells moved to 2026-12-11 too. 39 other EN posts gained one sentence linking to these six (7 for `bun-package-manager`, 7 for `php-cloud-hosting`, 5 for `pdf-merge-linux-cmd`, 7 for `mastra-image-agent-kie-ai`, 7 for `umami-analytics-install`, 6 for `outline-install`), with no `lastmod` bump on the hosts; the log is `applied-backlinks.md` in `/home/dragos/projects/mastra-app/workspace/article-updates/batch-2026-12-11/`. `best-self-hosted-panels` took the PHP link, so the Outline proposal for that host is still open. The batch builds passed (`bun run build:ci`, 2026-12-11, exit 0; 17,530 files in `dist` before the twin sync, 17,517 after, against the 20,000 file cap of Pages Free).
+
 ## Data issues found while building the list
 
 Not fixed here, only listed. Each one makes the post look newer or older than it is.
@@ -282,7 +284,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 7 | [Docker cleanup: safely remove images, volumes and cache](../src/content/posts/cleanup-all-docker-things.mdx) | 2023-08-16 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 8 | [OpnForm review: self-hosting the open source form builder](../src/content/posts/opnform-open-source.mdx) | 2023-08-18 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 9 | [Install Docker on Ubuntu ARM: steps, checks, uninstall](../src/content/posts/install-docker-ubuntu-arm.mdx) | 2023-09-28 | 2026-11-27 | updated | 2026-11-27 | n/a |
-| 10 | [Compare Two Folders in the Terminal: diff, git and rsync](../src/content/posts/compare-folders-content-differences.mdx) | 2023-11-14 | 2026-11-27 | updated | 2026-12-07 | n/a |
+| 10 | [Compare Two Folders in the Terminal: diff, git and rsync](../src/content/posts/compare-folders-content-differences.mdx) | 2023-11-14 | 2026-11-27 | updated | 2026-12-11 | n/a |
 | 11 | [Fix rpm DB_RUNRECOVERY: Fatal error, run database recovery](../src/content/posts/fix-rpmdb-error-bdb0087-db_runrecovery.mdx) | 2024-05-24 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 12 | [oha load testing: how to run it and read the results](../src/content/posts/oha-website-load-testing.mdx) | 2025-02-10 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 13 | [Agno team tutorial: build a research squad with Streamlit](../src/content/posts/agno-squad.mdx) | 2025-04-09 | 2026-11-27 | updated | 2026-12-07 | n/a |
@@ -291,7 +293,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 16 | [ASUS ROG Strix OLED XG32UCWG review: a work-first 4K OLED](../src/content/posts/asus-rog-strix-oled-xg32ucwg-review.mdx) | 2025-09-26 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 17 | [How to Choose a Domain Name and Register It the Right Way](../src/content/posts/choose-domain-name.mdx) | 2026-02-26 | 2026-11-23 | updated | 2026-11-23 | n/a |
 | 18 | [CloudPanel Varnish Cache for WordPress: Setup Guide](../src/content/posts/cloudpanel-varnish-cache.mdx) | 2026-02-26 | 2026-11-23 | updated | 2026-11-23 | n/a |
-| 19 | [Pangolin self-hosted: a Cloudflare Tunnels alternative](../src/content/posts/pangolin-cloudflare-tunnels-alternative.mdx) | 2026-05-20 | 2026-11-27 | updated | 2026-12-07 | n/a |
+| 19 | [Pangolin self-hosted: a Cloudflare Tunnels alternative](../src/content/posts/pangolin-cloudflare-tunnels-alternative.mdx) | 2026-05-20 | 2026-11-27 | updated | 2026-12-11 | n/a |
 | 20 | [Coolify vs Dokploy vs Kamal 2: Pick Your Self-Hosted PaaS](../src/content/posts/coolify-vs-dokploy-vs-kamal-2.mdx) | 2026-05-25 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 21 | [Cheapest AI Models for Hermes Agent in 2026 (Under $1/M Tokens)](../src/content/posts/best-cheap-models-hermes-agent.mdx) | 2026-04-30 | 2026-12-04 | updated (2026-12-04: MiniMax M4 and GLM 5.4 release pass) | 2026-12-04 | 2026-12-04 |
 | 22 | [Codex App With Any Model: GLM, MiniMax, MiMo and Go](../src/content/posts/codex-app-any-model.mdx) | 2026-06-12 | 2026-12-04 | updated (2026-12-04: MiniMax M4 and GLM 5.4 release pass) | 2026-12-04 | n/a |
@@ -318,20 +320,20 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 43 | [How to Build a One Page Website on a Budget: 3 Ways](../src/content/posts/build-one-page-website-budget.mdx) | 2023-11-22 | 2026-12-06 | updated | 2026-12-06 | n/a |
 | 44 | [How to Check Remote Ports Using the nc Command in Linux](../src/content/posts/check-remote-port-in-linux-nc.mdx) | 2023-11-22 | 2026-12-06 | updated | 2026-12-06 | n/a |
 | 45 | [How to Enable Syntax Highlighting in Zsh: Setup & Colors](../src/content/posts/enable-syntax-highlighting-zsh.mdx) | 2023-11-16 | 2026-12-06 | updated | 2026-12-06 | n/a |
-| 46 | [Best Self-Hosted Server Panels: 2027 Comparison Guide](../src/content/posts/best-self-hosted-panels.mdx) | 2023-11-29 | 2026-12-06 | updated | 2026-12-07 | n/a |
+| 46 | [Best Self-Hosted Server Panels: 2027 Comparison Guide](../src/content/posts/best-self-hosted-panels.mdx) | 2023-11-29 | 2026-12-06 | updated | 2026-12-11 | n/a |
 | 47 | [How To Add Pricing Table to Carrd.co](../src/content/posts/carrd-add-pricing-table.mdx) | 2023-11-27 | 2026-07-13 | updated | 2026-07-13 | 2026-07-13 |
 | 48 | [Launch a Self-Hosted Newsletter with Keila and Docker](../src/content/posts/keila-setup.mdx) | 2023-11-28 | 2026-12-06 | updated | 2026-12-06 | n/a |
 | 49 | [Mail.Baby Review 2027: Cheap SMTP Service Pros & Cons](../src/content/posts/mail-baby-review.mdx) | 2023-11-27 | 2026-12-07 | updated | 2026-12-07 | n/a |
-| 50 | [Plausible Analytics for Astro with Cloudflare Workers](../src/content/posts/astro-plausible-cloudflare-workers.mdx) | 2023-12-07 | 2026-12-07 | updated | 2026-12-07 | n/a |
+| 50 | [Plausible Analytics for Astro with Cloudflare Workers](../src/content/posts/astro-plausible-cloudflare-workers.mdx) | 2023-12-07 | 2026-12-07 | updated | 2026-12-11 | n/a |
 | 51 | [Best Hermes Agent Dashboards & Mobile Apps (2026 Guide)](../src/content/posts/best-hermes-dashboards.mdx) | 2026-04-22 | 2026-11-27 | updated | 2026-11-27 | 2026-11-27 |
 | 52 | [Hermes Agent Setup Guide (2026): Self-Improving AI on Your Server](../src/content/posts/hermes-agent-setup-guide.mdx) | 2026-03-20 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 53 | [How to Update All Node.js Dependencies to Latest Version](../src/content/posts/nodejs-update-dependencies.mdx) | 2023-12-06 | 2026-12-07 | updated | 2026-12-07 | n/a |
 | 54 | [Add a Contact Form to Any Static Website: Free Services](../src/content/posts/add-contact-form-static-websites.mdx) | 2024-01-10 | 2026-12-07 | updated | 2026-12-07 | n/a |
 | 55 | [How to Add a Custom Domain to Carrd (Step-by-Step Guide)](../src/content/posts/carrd-add-domain.mdx) | 2024-01-16 | 2026-07-15 | updated | 2026-07-15 | 2026-07-15 |
-| 56 | [Mastra vs Eve: Best TypeScript AI agent framework in 2026](../src/content/posts/mastra-vs-eve-typescript-ai-agents.mdx) | 2026-07-16 | 2026-11-28 | updated | 2026-11-28 | n/a |
+| 56 | [Mastra vs Eve: Best TypeScript AI agent framework in 2026](../src/content/posts/mastra-vs-eve-typescript-ai-agents.mdx) | 2026-07-16 | 2026-11-28 | updated | 2026-12-11 | n/a |
 | 57 | [Meetily Review: Self-Hosted AI Meeting Assistant Guide](../src/content/posts/meetily-self-hosted-ai-meeting-assistant.mdx) | 2026-07-16 | 2026-11-28 | updated | 2026-11-28 | n/a |
-| 58 | [Deploy Slash Link Shortener with Docker and Dockge](../src/content/posts/slash-docker-deploy.mdx) | 2024-01-17 | 2026-12-07 | updated | 2026-12-07 | n/a |
-| 59 | [Deploy Streamlit on a VPS and Proxy to Cloudflare Tunnels](../src/content/posts/streamlit-deploy-vps-cloudflare.mdx) | 2024-01-18 | 2026-12-07 | updated | 2026-12-07 | n/a |
+| 58 | [Deploy Slash Link Shortener with Docker and Dockge](../src/content/posts/slash-docker-deploy.mdx) | 2024-01-17 | 2026-12-07 | updated | 2026-12-11 | n/a |
+| 59 | [Deploy Streamlit on a VPS and Proxy to Cloudflare Tunnels](../src/content/posts/streamlit-deploy-vps-cloudflare.mdx) | 2024-01-18 | 2026-12-07 | updated | 2026-12-11 | n/a |
 | 60 | [Kie.ai Review 2026: Pricing, API Limits and Alternatives](../src/content/posts/kie-ai-review.mdx) | 2026-07-17 | 2026-11-28 | updated | 2026-11-28 | n/a |
 | 61 | [LM Studio Bionic Review: Local AI Agent on Mac and Linux](../src/content/posts/lm-studio-bionic.mdx) | 2026-07-17 | 2026-11-28 | updated | 2026-11-28 | 2026-11-28 |
 | 62 | [PM2 Environment Variables: Setup, Update & Best Practices](../src/content/posts/pm2-env-vars.mdx) | 2024-01-20 | 2026-12-07 | updated | 2026-12-07 | n/a |
@@ -339,24 +341,24 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 64 | [How to Choose Between Fork and Cluster Mode in PM2](../src/content/posts/pm2-fork-cluster.mdx) | 2024-01-21 | 2026-12-07 | updated | 2026-12-07 | n/a |
 | 65 | [Streamlit vs Taipy 2027: Best Python Web App Framework?](../src/content/posts/streamlit-vs-taipy.mdx) | 2024-01-22 | 2026-12-07 | updated | 2026-12-07 | n/a |
 | 66 | [Extract Text From PDF on Linux Command Line (pdftotext)](../src/content/posts/pdf-extract-text-linux-cmd.mdx) | 2024-01-23 | 2026-12-07 | updated | 2026-12-07 | n/a |
-| 67 | [How to Merge PDF Files on Linux Command Line (pdfunite)](../src/content/posts/pdf-merge-linux-cmd.mdx) | 2024-01-23 | 2026-07-19 | updated | 2026-07-19 | n/a |
+| 67 | [How to Merge PDF Files on Linux Command Line (pdfunite)](../src/content/posts/pdf-merge-linux-cmd.mdx) | 2024-01-23 | 2026-12-11 | updated | 2026-12-11 | n/a |
 | 68 | [Openship vs Coolify vs Dokploy: Self-Hosted PaaS Compared](../src/content/posts/openship-self-hosted-paas.mdx) | 2026-07-20 | 2026-11-28 | updated | 2026-11-28 | n/a |
-| 69 | [How to Install Outline Wiki on Docker: Complete Guide](../src/content/posts/outline-install.mdx) | 2024-02-06 | 2026-07-20 | updated | 2026-07-20 | n/a |
-| 70 | [Best PHP Cloud Hosting Providers](../src/content/posts/php-cloud-hosting.mdx) | 2024-02-01 | 2026-07-20 | updated | 2026-07-20 | n/a |
-| 71 | [Bun Package Manager: Complete Guide vs NPM, Yarn & PNPM](../src/content/posts/bun-package-manager.mdx) | 2024-02-07 | 2026-07-21 | updated | 2026-12-07 | n/a |
-| 72 | [Add an AI Image Agent to Mastra with Kie.ai](../src/content/posts/mastra-image-agent-kie-ai.mdx) | 2026-07-17 | 2026-07-21 | updated | not updated (file 2026-07-17) | n/a |
-| 73 | [How to Install Umami Analytics on Docker (2026 Guide)](../src/content/posts/umami-analytics-install.mdx) | 2024-02-07 | 2026-07-21 | updated | 2026-07-21 | n/a |
+| 69 | [How to Install Outline Wiki on Docker: Complete Guide](../src/content/posts/outline-install.mdx) | 2024-02-06 | 2026-12-11 | updated | 2026-12-11 | n/a |
+| 70 | [Best PHP Cloud Hosting Providers: Managed, VPS and Shared](../src/content/posts/php-cloud-hosting.mdx) | 2024-02-01 | 2026-12-11 | updated | 2026-12-11 | n/a |
+| 71 | [Bun Package Manager: Complete Guide vs NPM, Yarn & PNPM](../src/content/posts/bun-package-manager.mdx) | 2024-02-07 | 2026-12-11 | updated | 2026-12-11 | n/a |
+| 72 | [Add an AI Image Agent to Mastra with Kie.ai: Setup Guide](../src/content/posts/mastra-image-agent-kie-ai.mdx) | 2026-07-17 | 2026-12-11 | updated | 2026-12-11 | n/a |
+| 73 | [How to Install Umami Analytics on Docker: Compose Guide](../src/content/posts/umami-analytics-install.mdx) | 2024-02-07 | 2026-12-11 | updated | 2026-12-11 | n/a |
 | 74 | [How to Block AI Crawlers & Safeguard Your Website (2026)](../src/content/posts/block-ai-crawlers.mdx) | 2024-02-09 | 2026-07-22 | updated | 2026-12-07 | n/a |
-| 75 | [SEO Gets Tool Review: GSC & GA4 Analytics in 2026](../src/content/posts/seo-gets-tool.mdx) | 2024-02-12 | 2026-07-22 | updated | 2026-07-22 | n/a |
+| 75 | [SEO Gets Tool Review: GSC & GA4 Analytics in 2026](../src/content/posts/seo-gets-tool.mdx) | 2024-02-12 | 2026-07-22 | updated | 2026-12-11 | n/a |
 | 76 | [How to Create a Carrd Mobile Responsive Navbar (3 Methods)](../src/content/posts/carrd-mobile-navbar.mdx) | 2024-02-14 | 2026-07-23 | updated | 2026-07-23 | 2026-07-23 |
-| 77 | [CloudPanel as Reverse Proxy: Docker & Dockge Setup Guide](../src/content/posts/cloudpanel-setup-dockge.mdx) | 2024-02-13 | 2026-07-23 | updated | 2026-07-23 | n/a |
+| 77 | [CloudPanel as Reverse Proxy: Docker & Dockge Setup Guide](../src/content/posts/cloudpanel-setup-dockge.mdx) | 2024-02-13 | 2026-07-23 | updated | 2026-12-11 | n/a |
 | 78 | [30+ Best Python Web Frameworks for 2026 (Compared)](../src/content/posts/best-python-web-frameworks.mdx) | 2024-02-16 | 2026-07-24 | updated | 2026-07-24 | n/a |
 | 79 | [Build Your Own AI Agent with Mastra (Files, Web, Browser)](../src/content/posts/build-ai-agent-mastra.mdx) | 2026-06-22 | 2026-12-04 | updated (2026-12-04: MiniMax M4 release pass) | 2026-12-07 | n/a |
 | 80 | [Bunny.net Review 2027: My Honest Take After 1 Year of Use](../src/content/posts/bunny-net-review.mdx) | 2026-04-08 | 2026-12-06 | updated | 2026-12-06 | n/a |
 | 81 | [Clone Your Voice with Fish Audio in 2 Minutes (2026 Guide)](../src/content/posts/fish-audio-clone-voice.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | 2026-12-02 |
 | 82 | [Fish Audio vs ElevenLabs 2026: I Switched and Saved $84/Year](../src/content/posts/fish-audio-vs-elevenlabs.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | n/a |
 | 83 | [Fish Audio vs MiniMax 2026: Which AI Voice Tool Wins?](../src/content/posts/fish-audio-vs-minimax.mdx) | 2026-07-02 | 2026-12-02 | updated (2026-12-02: Fish Audio S3 Pro release pass) | 2026-12-02 | n/a |
-| 84 | [How to Install WordPress with Docker Compose: Full Stack Guide](../src/content/posts/install-wordpress-docker.mdx) | 2024-02-21 | 2026-07-24 | updated | 2026-07-24 | n/a |
+| 84 | [How to Install WordPress with Docker Compose: Full Stack Guide](../src/content/posts/install-wordpress-docker.mdx) | 2024-02-21 | 2026-07-24 | updated | 2026-12-11 | n/a |
 | 85 | [How to Add a Back to Top Button on Carrd (2026 Guide)](../src/content/posts/carrd-back-to-top-button.mdx) | 2024-02-28 | 2026-07-25 | updated | 2026-07-25 | 2026-07-25 |
 | 86 | [How to Use Groq's FREE API in Your Streamlit App](../src/content/posts/groq-api-mistral-streamlit.mdx) | 2024-03-01 | 2026-07-25 | updated | 2026-12-07 | n/a |
 | 87 | [CloudPanel Remote Backups to OneDrive & Google Drive](../src/content/posts/cloudpanel-remote-backups.mdx) | 2024-03-14 | 2026-07-26 | updated | 2026-07-26 | n/a |
@@ -369,10 +371,10 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 94 | [Deploy PGvector & PGadmin on Docker and Ditch Pinecone](../src/content/posts/deploy-pgvector-pgadmin-docker.mdx) | 2024-06-12 | 2026-07-29 | updated | 2026-07-29 | n/a |
 | 95 | [How to Install Python on Mac, Upgrade It & Use VENV (2026)](../src/content/posts/install-upgrade-python-mac.mdx) | 2024-03-26 | 2026-07-29 | updated | 2026-07-29 | n/a |
 | 96 | [Mastra Fish Audio TTS: add your cloned voice to an agent](../src/content/posts/mastra-fish-audio-tts.mdx) | 2026-07-29 | 2026-12-02 | updated | 2026-12-02 | n/a |
-| 97 | [60+ Docker Commands Every Developer Must Know](../src/content/posts/docker-commands.mdx) | 2024-07-10 | 2026-07-30 | updated | 2026-07-30 | n/a |
+| 97 | [60+ Docker Commands Every Developer Must Know](../src/content/posts/docker-commands.mdx) | 2024-07-10 | 2026-07-30 | updated | 2026-12-11 | n/a |
 | 98 | [100+ Git Commands Every Developer MUST Know (2026 Guide)](../src/content/posts/git-commands.mdx) | 2024-07-10 | 2026-07-30 | updated | 2026-07-30 | n/a |
 | 99 | [Mastra MCP vs Native Tools: Which Should Your Agent Use?](../src/content/posts/mastra-tools-vs-mcp.mdx) | 2026-07-30 | 2026-11-28 | updated | 2026-11-28 | n/a |
-| 100 | [100+ Essential Linux Commands You MUST Know (2026 Guide)](../src/content/posts/linux-commands.mdx) | 2024-07-10 | 2026-07-31 | updated | 2026-12-07 | n/a |
+| 100 | [100+ Essential Linux Commands You MUST Know (2026 Guide)](../src/content/posts/linux-commands.mdx) | 2024-07-10 | 2026-07-31 | updated | 2026-12-11 | n/a |
 | 101 | [How to Secure an SSH Server in Linux: Hardening Guide](../src/content/posts/secure-ssh-server-linux.mdx) | 2024-07-12 | 2026-07-31 | updated | 2026-07-31 | n/a |
 | 102 | [70 best AI GitHub repos in 2027 (actively maintained)](../src/content/posts/top-ai-github-repos.mdx) | 2026-07-31 | 2026-12-07 | updated | 2026-12-07 | 2026-12-07 |
 | 103 | [Docmost Docker Compose Install: Self-Hosted Wiki for Teams](../src/content/posts/docmost-docker-install.mdx) | 2024-07-29 | 2026-08-01 | updated | 2026-08-01 | n/a |
@@ -412,8 +414,8 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 137 | [Build an Astro Blog Theme from Scratch with AI (2026)](../src/content/posts/windsurd-build-astro-blog.mdx) | 2025-03-11 | 2026-08-17 | updated | 2026-08-17 | n/a |
 | 138 | [Deploy a Python uv Project with Git and Railpack in Dokploy](../src/content/posts/dokploy-python-railpack-uv.mdx) | 2025-03-12 | 2026-08-18 | updated | 2026-12-07 | n/a |
 | 139 | [Getting Started with uv: Python Project Setup in 2026](../src/content/posts/uv-get-start.mdx) | 2025-03-12 | 2026-08-18 | updated | 2026-08-18 | n/a |
-| 140 | [Getting Started with Agno Agents: uv, RAG & Memory](../src/content/posts/agno-get-start.mdx) | 2025-03-17 | 2026-08-19 | updated | 2026-08-19 | n/a |
-| 141 | [Fish Creative by Fish Audio: Lip-Sync, Image & Video](../src/content/posts/fish-audio-image-video-generation.mdx) | 2026-08-20 | 2026-11-29 | updated | 2026-11-29 | n/a |
+| 140 | [Getting Started with Agno Agents: uv, RAG & Memory](../src/content/posts/agno-get-start.mdx) | 2025-03-17 | 2026-08-19 | updated | 2026-12-11 | n/a |
+| 141 | [Fish Creative by Fish Audio: Lip-Sync, Image & Video](../src/content/posts/fish-audio-image-video-generation.mdx) | 2026-08-20 | 2026-11-29 | updated | 2026-12-11 | n/a |
 | 142 | [Google ADK Multi-Agent Research Team with Tavily & Crawl4AI](../src/content/posts/google-adk-multi-agent-search.mdx) | 2025-04-14 | 2026-08-20 | updated | 2026-08-20 | n/a |
 | 143 | [Agno Workflows Tutorial: AI Article Writer with Streamlit](../src/content/posts/agno-workflow-writing-team.mdx) | 2025-04-15 | 2026-08-21 | updated | 2026-08-21 | n/a |
 | 144 | [Pluton Self-Hosted Backups: Restic and Rclone Setup](../src/content/posts/pluton-self-hosted-backup.mdx) | 2026-08-21 | 2026-11-30 | updated | 2026-12-07 | n/a |
@@ -439,25 +441,25 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 164 | [Self-Host SearXNG: Private Search Engine With Docker](../src/content/posts/searxng-self-host-privacy-search.mdx) | 2025-07-29 | 2026-08-31 | updated | 2026-08-31 | n/a |
 | 165 | [How to Self-Host Stirling PDF (Docker, Traefik, Dokploy)](../src/content/posts/stirling-pdf-self-host-manipulation.mdx) | 2025-07-29 | 2026-08-31 | updated | 2026-08-31 | n/a |
 | 166 | [How to Add YouTube Videos to Your Astro Blog (SSG + SSR)](../src/content/posts/add-youtube-videos-astro-blog.mdx) | 2025-07-30 | 2026-09-01 | updated | 2026-09-01 | n/a |
-| 167 | [Google Opal AI App Builder: Build Mini-Apps Without Code](../src/content/posts/google-opal-ai-app-builder.mdx) | 2025-07-30 | 2026-09-01 | updated | 2026-09-01 | n/a |
+| 167 | [Google Opal AI App Builder: Build Mini-Apps Without Code](../src/content/posts/google-opal-ai-app-builder.mdx) | 2025-07-30 | 2026-09-01 | updated | 2026-12-11 | n/a |
 | 168 | [Build a Real-Time App with Astro and Convex (2026 Tutorial)](../src/content/posts/astro-convex-realtime-app.mdx) | 2025-07-31 | 2026-09-02 | updated | 2026-09-02 | n/a |
 | 169 | [Deploy Astro + Convex to Vercel: 2026 Production Setup](../src/content/posts/astro-convex-vercel-deployment.mdx) | 2025-07-31 | 2026-09-02 | updated | 2026-09-02 | n/a |
 | 170 | [How to Add a Sidebar Menu to Your Carrd Website (2026)](../src/content/posts/carrd-sidebar-menu.mdx) | 2025-08-04 | 2026-09-03 | updated | 2026-09-03 | 2026-09-03 |
-| 171 | [How to Self-Host n8n in 2026 (Docker, Traefik & Dokploy)](../src/content/posts/n8n-self-host-workflow-automation.mdx) | 2025-08-04 | 2026-09-03 | updated | 2026-09-03 | n/a |
+| 171 | [How to Self-Host n8n in 2026 (Docker, Traefik & Dokploy)](../src/content/posts/n8n-self-host-workflow-automation.mdx) | 2025-08-04 | 2026-09-03 | updated | 2026-12-11 | n/a |
 | 172 | [Astro i18n: Add Localization to Your Site (Complete Guide)](../src/content/posts/astro-i18n-localization.mdx) | 2025-09-05 | 2026-09-04 | updated | 2026-09-04 | n/a |
-| 173 | [Astro Build Speed Optimization: 35 to 127 Pages/Second](../src/content/posts/astro-ssg-build-optimization.mdx) | 2025-09-05 | 2026-09-04 | updated | 2026-09-04 | n/a |
+| 173 | [Astro Build Speed Optimization: 35 to 127 Pages/Second](../src/content/posts/astro-ssg-build-optimization.mdx) | 2025-09-05 | 2026-09-04 | updated | 2026-12-11 | n/a |
 | 174 | [AI Affiliate Websites with Amazon Products (2026 Guide)](../src/content/posts/ai-affiliate-websites-amazon.mdx) | 2025-10-06 | 2026-09-10 | updated | 2026-09-10 | n/a |
 | 175 | [Amp Code Free Is Paused: What It Was and What to Use Instead](../src/content/posts/amp-code-free-ai-coding-agent.mdx) | 2025-10-16 | 2026-09-10 | updated | 2026-09-10 | n/a |
 | 176 | [Astro vs WordPress in 2027: costs, security and ops](../src/content/posts/astro-vs-wordpress.mdx) | 2026-09-10 | 2026-11-30 | updated | 2026-12-07 | n/a |
 | 177 | [Best 32-Inch 4K OLED Monitors 2026: 9 Picks Compared](../src/content/posts/best-32-inch-oled-monitors-guide.mdx) | 2025-09-29 | 2026-09-10 | updated | 2026-09-10 | n/a |
 | 178 | [Best Headless CMS for Astro in 2026: From No CMS to Enterprise](../src/content/posts/best-headless-cms-for-astro.mdx) | 2026-07-21 | 2026-09-10 | updated | 2026-09-10 | n/a |
 | 179 | [BrightData MCP: AI Web Scraping Guide (5000 Free Requests)](../src/content/posts/brightdata-mcp-guide.mdx) | 2025-10-06 | 2026-09-10 | updated | 2026-09-10 | n/a |
-| 180 | [Dokploy Install: Self-Host Your SaaS, Ditch Vercel & Heroku](../src/content/posts/dokploy-install.mdx) | 2024-06-11 | 2026-09-11 | updated | 2026-09-11 | n/a |
+| 180 | [Dokploy Install: Self-Host Your SaaS, Ditch Vercel & Heroku](../src/content/posts/dokploy-install.mdx) | 2024-06-11 | 2026-09-11 | updated | 2026-12-11 | n/a |
 | 181 | [GitHub Copilot Pro: Best $10 AI Coding Plan with Zed IDE & CLI](../src/content/posts/github-copilot-complete-guide.mdx) | 2025-10-20 | 2026-09-11 | updated | 2026-09-11 | n/a |
 | 182 | [ASUS Master Thunderbolt 5 Dock DC510 Review: Real-World Testing & Performance](../src/content/posts/asus-thunderbolt-5-dock-dc510-review.mdx) | 2025-10-27 | 2026-09-12 | updated | 2026-09-12 | n/a |
 | 183 | [ASUS DC510 vs Razer Thunderbolt 5 Dock: Which One Wins?](../src/content/posts/asus-vs-razer-thunderbolt-5-comparison.mdx) | 2025-10-27 | 2026-09-12 | updated | 2026-09-12 | n/a |
-| 184 | [Run AI CLI Tools in Docker or Podman Safely (2026 Guide)](../src/content/posts/docker-podman-ai-cli-tools-safe-environment.mdx) | 2025-11-05 | 2026-09-13 | updated | 2026-09-13 | n/a |
-| 185 | [Deploy TanStack Start on Your VPS with Dokploy - Complete Guide](../src/content/posts/tanstack-start-dokploy-deploy.mdx) | 2025-10-29 | 2026-09-13 | updated | 2026-09-13 | n/a |
+| 184 | [Run AI CLI Tools in Docker or Podman Safely (2026 Guide)](../src/content/posts/docker-podman-ai-cli-tools-safe-environment.mdx) | 2025-11-05 | 2026-09-13 | updated | 2026-12-11 | n/a |
+| 185 | [Deploy TanStack Start on Your VPS with Dokploy - Complete Guide](../src/content/posts/tanstack-start-dokploy-deploy.mdx) | 2025-10-29 | 2026-09-13 | updated | 2026-12-11 | n/a |
 | 186 | [How to Start Programming with AI: 2026 Beginner's Guide](../src/content/posts/ai-programming-beginners-guide.mdx) | 2025-11-12 | 2026-12-04 | updated (2026-12-04: MiniMax M4 release pass) | 2026-12-04 | n/a |
 | 187 | [Configure Dokploy Backups with Cloudflare R2 - Complete Guide](../src/content/posts/dokploy-backups-cloudflare-r2.mdx) | 2025-11-12 | 2026-09-14 | updated | 2026-09-14 | n/a |
 | 188 | [How to Self-Host Cognee with Dokploy or Docker Compose](../src/content/posts/cognee-self-host.mdx) | 2025-12-05 | 2026-09-15 | updated | 2026-09-15 | n/a |
@@ -467,10 +469,10 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 192 | [What Is MCP (Model Context Protocol)? Beginner's Guide 2026](../src/content/posts/mcp-introduction-beginners.mdx) | 2025-12-05 | 2026-09-18 | updated | 2026-09-18 | n/a |
 | 193 | [Self-Host RustFS in 2026: Dokploy or Docker Compose Guide](../src/content/posts/rustfs-self-host.mdx) | 2025-12-05 | 2026-09-18 | updated | 2026-09-18 | n/a |
 | 194 | [Python Video Intro Editor: Silero VAD + MoviePy on Mac](../src/content/posts/python-video-intro-editor.mdx) | 2025-12-09 | 2026-09-19 | updated | 2026-09-19 | 2026-09-19 |
-| 195 | [Sed Delete Lines: Advanced Techniques & Practical Examples](../src/content/posts/sed-delete-lines.mdx) | 2023-11-24 | 2026-09-19 | updated | 2026-09-19 | n/a |
+| 195 | [Sed Delete Lines: Advanced Techniques & Practical Examples](../src/content/posts/sed-delete-lines.mdx) | 2023-11-24 | 2026-09-19 | updated | 2026-12-11 | n/a |
 | 196 | [Docker Compose Secrets: What Works & Secure Alternatives](../src/content/posts/docker-compose-secrets.mdx) | 2024-09-06 | 2026-09-20 | updated | 2026-12-07 | n/a |
 | 197 | [Starship + Ghostty: Turbocharge Your Mac Terminal Setup](../src/content/posts/starship-ghostty-terminal.mdx) | 2025-05-20 | 2026-09-20 | updated | 2026-09-20 | 2026-09-20 |
-| 198 | [How to Build a Link Shortener in Astro (Static Redirect Pages)](../src/content/posts/astro-link-shortener.mdx) | 2026-09-20 | 2026-09-21 | updated | 2026-12-07 | n/a |
+| 198 | [How to Build a Link Shortener in Astro (Static Redirect Pages)](../src/content/posts/astro-link-shortener.mdx) | 2026-09-20 | 2026-09-21 | updated | 2026-12-11 | n/a |
 | 199 | [The Best 2.5GbE and 10GbE Switch for a Homelab (2027)](../src/content/posts/best-2-5-10gbe-switch-homelab.mdx) | 2026-09-22 | 2026-11-30 | updated | 2026-11-30 | n/a |
 | 200 | [Best Mini PC for Local LLMs and Ollama (2027 Picks)](../src/content/posts/best-mini-pc-local-llm.mdx) | 2026-09-22 | 2026-11-30 | updated | 2026-11-30 | n/a |
 | 201 | [Best Mini PC for Proxmox in 2027](../src/content/posts/best-mini-pc-proxmox.mdx) | 2026-09-22 | 2026-12-01 | updated | 2026-12-01 | n/a |
@@ -486,16 +488,16 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 211 | [16 Best Mini PCs for a Home Server in 2026 (7W N150 to 10GbE)](../src/content/posts/best-mini-pc-home-server.mdx) | 2024-09-13 | 2026-09-23 | updated | 2026-11-13 | 2026-09-23 |
 | 212 | [Carrd.co Review 2026: The Best Budget Landing Page Builder](../src/content/posts/carrd-review.mdx) | 2023-05-23 | 2026-09-23 | updated | 2026-09-23 | 2026-09-23 |
 | 213 | [Carrd Smooth Scroll: Native Anchor Links + Custom Code](../src/content/posts/carrd-smooth-scroll.mdx) | 2026-01-21 | 2026-09-23 | updated | 2026-09-23 | 2026-09-23 |
-| 214 | [VPS Price Increases Into 2027: The Hikes and Mini PC Math](../src/content/posts/vps-price-increases.mdx) | 2026-09-23 | 2026-12-05 | updated | 2026-12-05 | n/a |
+| 214 | [VPS Price Increases Into 2027: The Hikes and Mini PC Math](../src/content/posts/vps-price-increases.mdx) | 2026-09-23 | 2026-12-05 | updated | 2026-12-11 | n/a |
 | 215 | [Carrd Testimonial Slider: How to Add One (Copy-Paste Code)](../src/content/posts/carrd-testimonial-slider.mdx) | 2026-01-21 | 2026-09-24 | updated | 2026-09-24 | 2026-09-24 |
 | 216 | [How to Add a WhatsApp Chat Button to Carrd (2026 Guide)](../src/content/posts/carrd-whatsapp-button.mdx) | 2026-01-21 | 2026-09-24 | updated | 2026-09-24 | 2026-09-24 |
-| 217 | [How to Benchmark Cloud Servers (VPS) in 2026: YABS & More](../src/content/posts/benchmark-cloud-servers.mdx) | 2025-03-07 * | 2026-09-25 | updated | 2026-09-25 | n/a |
-| 218 | [Composio MCP Guide: Codex, Claude Code & Mastra, 2,000+ Apps](../src/content/posts/composio-mcp-guide.mdx) | 2026-09-25 | 2026-12-05 | updated | 2026-12-05 | n/a |
+| 217 | [How to Benchmark Cloud Servers (VPS) in 2026: YABS & More](../src/content/posts/benchmark-cloud-servers.mdx) | 2025-03-07 * | 2026-09-25 | updated | 2026-12-11 | n/a |
+| 218 | [Composio MCP Guide: Codex, Claude Code & Mastra, 2,000+ Apps](../src/content/posts/composio-mcp-guide.mdx) | 2026-09-25 | 2026-12-05 | updated | 2026-12-11 | n/a |
 | 219 | [Executor.sh: Self-Hosted Open-Source Composio Alternative](../src/content/posts/executor-sh-vs-composio.mdx) | 2026-07-15 | 2026-09-25 | updated | 2026-09-25 | n/a |
-| 220 | [Fish Audio Review: Free Tier, Pricing & Voice Cloning Tested](../src/content/posts/fish-audio-review.mdx) | 2026-07-02 | 2026-12-02 | updated | 2026-12-02 | 2026-12-02 |
+| 220 | [Fish Audio Review: Free Tier, Pricing & Voice Cloning Tested](../src/content/posts/fish-audio-review.mdx) | 2026-07-02 | 2026-12-02 | updated | 2026-12-11 | 2026-12-11 |
 | 221 | [How to Embed YouTube Videos in Gatsby (MDX + Markdown)](../src/content/posts/embed-youtube-videos-to-gatsby.mdx) | 2025-03-07 * | 2026-09-26 | updated | 2026-09-26 | n/a |
 | 222 | [Best Gatsby.js Online Courses in 2026 (Still Worth Taking?)](../src/content/posts/gatsby-js-online-courses.mdx) | 2025-03-07 * | 2026-09-26 | updated | 2026-09-26 | n/a |
-| 223 | [How To Install CloudPanel and Host Node.js Apps (2026)](../src/content/posts/install-cloudpanel-host-nodejs.mdx) | 2025-03-07 * | 2026-09-27 | updated | 2026-12-07 | n/a |
+| 223 | [How To Install CloudPanel and Host Node.js Apps (2026)](../src/content/posts/install-cloudpanel-host-nodejs.mdx) | 2025-03-07 * | 2026-09-27 | updated | 2026-12-11 | n/a |
 | 224 | [Astro YouTube Embed: Add Responsive Videos to MDX (2026)](../src/content/posts/responsive-youtube-astrojs.mdx) | 2025-03-07 * | 2026-09-27 | updated | 2026-09-27 | n/a |
 | 225 | [Coolify Install: Free Self-Hosted Heroku Alternative](../src/content/posts/coolify-install-heroku-alternative.mdx) | 2025-03-07 * | 2026-09-28 | updated | 2026-12-07 | n/a |
 | 226 | [How to Deploy Astro on a VPS with CloudPanel (2026 Guide)](../src/content/posts/deploy-astro-on-vps.mdx) | 2025-03-07 * | 2026-09-28 | updated | 2026-12-07 | n/a |
@@ -503,7 +505,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 228 | [Uptime Kuma vs Gatus (2027): Which Should You Self-Host?](../src/content/posts/uptime-kuma-vs-gatus.mdx) | 2026-09-28 | 2026-12-05 | updated | 2026-12-07 | n/a |
 | 229 | [How to Deploy Uptime Kuma With One Click (Coolify 2026)](../src/content/posts/deploy-uptime-kuma.mdx) | 2025-03-07 * | 2026-09-29 | updated | 2026-09-29 | n/a |
 | 230 | [EmDash CMS Review: 8 Months In, After the 1.7 Release](../src/content/posts/emdash-cms-review.mdx) | 2026-09-29 | 2026-12-05 | updated | 2026-12-05 | 2026-12-05 |
-| 231 | [EmDash CMS Tutorial: Build Your First Site Step by Step](../src/content/posts/emdash-cms-tutorial.mdx) | 2026-09-29 | 2026-12-05 | updated | 2026-12-07 | n/a |
+| 231 | [EmDash CMS Tutorial: Build Your First Site Step by Step](../src/content/posts/emdash-cms-tutorial.mdx) | 2026-09-29 | 2026-12-05 | updated | 2026-12-11 | n/a |
 | 232 | [Shots.so: Free Mockup Generator for Screenshots and Devices](../src/content/posts/shots-so-mockups.mdx) | 2025-03-07 * | 2026-09-29 | updated | 2026-09-29 | n/a |
 | 233 | [How to Convert Images to SVG Free With Vectorizer.ai](../src/content/posts/convert-images-to-svg.mdx) | 2025-03-07 * | 2026-09-30 | updated | 2026-09-30 | n/a |
 | 234 | [How to Build a Custom EmDash Theme: Tokens, Blocks, and Seed Schema](../src/content/posts/emdash-custom-theme.mdx) | 2026-09-30 | 2026-09-30 | not updated | not updated (file 2026-10-19) | n/a |
@@ -522,7 +524,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 247 | [Sed Insert and Append Text: Examples & macOS Gotchas](../src/content/posts/sed-insert-append-text.mdx) | 2025-03-07 * | 2026-10-05 | updated | 2026-10-05 | n/a |
 | 248 | [Deploy EmDash with Docker: Postgres, S3 Media & Real Benchmarks](../src/content/posts/deploy-emdash-docker.mdx) | 2026-10-06 | 2026-10-06 | not updated | 2026-10-18 | n/a |
 | 249 | [How to Use Docker Environment Variables: ARG vs ENV](../src/content/posts/docker-env-vars.mdx) | 2025-03-07 * | 2026-10-06 | updated | 2026-12-07 | n/a |
-| 250 | [Dockge Install - Docker Compose Manager for Self-Hosting](../src/content/posts/dockge-install.mdx) | 2025-03-07 * | 2026-10-06 | updated | not updated (file 2026-02-16) | n/a |
+| 250 | [Dockge Install - Docker Compose Manager for Self-Hosting](../src/content/posts/dockge-install.mdx) | 2025-03-07 * | 2026-10-06 | updated | 2026-12-11 | n/a |
 | 251 | [Streamlit vs. NiceGUI (2026): Best Python Web Framework](../src/content/posts/streamlit-vs-nicegui.mdx) | 2025-03-07 * | 2026-10-07 | updated | 2026-10-18 | 2026-10-07 |
 | 252 | [Zoxide Tutorial: Smarter Terminal Navigation (2026)](../src/content/posts/zoxide.mdx) | 2025-03-07 * | 2026-10-07 | updated | 2026-10-18 | n/a |
 | 253 | [Bun Update Packages: How to Update to the Latest Version](../src/content/posts/bun-update-packages.mdx) | 2025-03-07 * | 2026-10-08 | updated | 2026-12-07 | n/a |
@@ -531,22 +533,22 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 256 | [How to Install FlowiseAI with Docker Compose (2026)](../src/content/posts/flowiseai-install.mdx) | 2025-03-07 * | 2026-10-09 | updated | 2026-10-18 | n/a |
 | 257 | [How to Install Langflow with Docker Compose (2026 Guide)](../src/content/posts/langflow-docker-install.mdx) | 2025-03-07 * | 2026-10-10 | updated | 2026-10-18 | n/a |
 | 258 | [Langfuse Docker Install: Self-Hosted LangSmith Alternative](../src/content/posts/langfuse-docker-install.mdx) | 2025-03-07 * | 2026-10-10 | updated | 2026-10-18 | n/a |
-| 259 | [Multiple Postgres Databases in One Docker Compose Service](../src/content/posts/multiple-postgres-databases-docker.mdx) | 2025-03-07 * | 2026-10-11 | updated | 2026-12-07 | n/a |
+| 259 | [Multiple Postgres Databases in One Docker Compose Service](../src/content/posts/multiple-postgres-databases-docker.mdx) | 2025-03-07 * | 2026-10-11 | updated | 2026-12-11 | n/a |
 | 260 | [Ollama Docker Compose: Setup Guide with Open WebUI (2026)](../src/content/posts/ollama-docker-install.mdx) | 2025-03-07 * | 2026-10-11 | updated | 2026-10-18 | n/a |
 | 261 | [LiteLLM Docker Compose Install: 2026 Self-Host Guide](../src/content/posts/litellm-docker-install.mdx) | 2025-03-07 * | 2026-10-12 | updated | 2026-10-18 | 2026-10-12 |
 | 262 | [Install tmux on MacOS and Basics Commands for Beginners](../src/content/posts/tmux-basics.mdx) | 2025-03-07 * | 2026-10-12 | updated | 2026-10-18 | n/a |
-| 263 | [Docker Containers for Business: 20+ Best Self-Hosted Apps](../src/content/posts/docker-containers-business.mdx) | 2025-03-07 * | 2026-10-13 | updated | 2026-10-18 | 2026-10-13 |
+| 263 | [Docker Containers for Business: 20+ Best Self-Hosted Apps](../src/content/posts/docker-containers-business.mdx) | 2025-03-07 * | 2026-10-13 | updated | 2026-12-11 | 2026-12-11 |
 | 264 | [Ghostty Terminal: The Complete Mac Setup Guide (2026)](../src/content/posts/ghostty-terminal.mdx) | 2025-03-07 * | 2026-12-07 | updated | 2026-12-07 | 2026-12-07 |
-| 265 | [Best 125+ Docker Containers for Home Server in 2026](../src/content/posts/docker-containers-home-server.mdx) | 2025-03-07 * | 2026-12-07 | updated | 2026-12-07 | 2026-12-07 |
+| 265 | [Best 125+ Docker Containers for Home Server in 2026](../src/content/posts/docker-containers-home-server.mdx) | 2025-03-07 * | 2026-12-07 | updated | 2026-12-11 | 2026-12-11 |
 | 266 | [Railpack vs Nixpacks (2026): Which One Should You Use Now?](../src/content/posts/nixpacks-vs-railpack.mdx) | 2025-03-12 | 2026-10-14 | updated | 2026-12-07 | n/a |
-| 267 | [How to Build a Free Astro Blog with Cloudflare in 30 Minutes](../src/content/posts/build-astro-blog-free.mdx) | 2025-04-07 | 2026-10-15 | updated | 2026-12-07 | n/a |
+| 267 | [How to Build a Free Astro Blog with Cloudflare in 30 Minutes](../src/content/posts/build-astro-blog-free.mdx) | 2025-04-07 | 2026-10-15 | updated | 2026-12-11 | n/a |
 | 268 | [Best Open Source LLMs to Replace Claude Opus 5.5 (2026)](../src/content/posts/best-open-source-llms-claude-alternative.mdx) | 2025-07-30 | 2026-12-04 | updated (2026-12-04: MiniMax M4 and GLM 5.4 release pass) | 2026-12-04 | 2026-12-04 |
 | 269 | [Freebuff Review 2026: 30h/Day Free AI Coding Agent Tested (CLI & Desktop)](../src/content/posts/freebuff-free-ai-coding-agent.mdx) | 2026-07-01 | 2026-10-16 | updated | 2026-10-18 | 2026-10-16 |
 | 270 | [Google ADK OpenRouter: Use Any Model in Your AI Agent](../src/content/posts/google-adk-openrouter-models.mdx) | 2025-04-10 | 2026-10-16 | updated | 2026-10-18 | n/a |
 | 271 | [Hetzner Cloud Review 2026: Still Worth It After Price Hike?](../src/content/posts/hetzner-cloud-review.mdx) | 2025-07-10 | 2026-10-16 | updated | 2026-10-18 | n/a |
 | 272 | [Extend Muse AI With Custom MCPs: TinyFish, Composio & Fish Audio](../src/content/posts/muse-tinyfish-search-fetch.mdx) | 2026-10-16 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 273 | [OpenCode Go Plan Review (2026): $10 vs $40 Go Plus, Limits & Models](../src/content/posts/opencode-go-plan.mdx) | 2026-05-21 | 2026-12-04 | updated (2026-12-04: MiniMax M4 and GLM 5.4 release pass) | 2026-12-04 | 2026-12-04 |
-| 274 | [TinyFish Review: Free Web Search and Fetch API for AI Coding Agents](../src/content/posts/tinyfish-ai-agents-web-search.mdx) | 2026-05-13 | 2026-11-27 | updated | 2026-11-27 | n/a |
+| 274 | [TinyFish Review: Free Web Search and Fetch API for AI Coding Agents](../src/content/posts/tinyfish-ai-agents-web-search.mdx) | 2026-05-13 | 2026-11-27 | updated | 2026-12-11 | n/a |
 | 275 | [Free Web Search for AI Coding Agents: TinyFish Search + Fetch Setup Guide](../src/content/posts/tinyfish-free-search-coding-agents.mdx) | 2026-07-10 | 2026-11-27 | updated | 2026-11-27 | n/a |
 | 276 | [Best Thunderbolt 5 Docks 2026: CalDigit vs Anker vs Budget](../src/content/posts/best-thunderbolt-5-docks-guide.mdx) | 2025-09-29 | 2026-10-17 | updated | 2026-10-18 | 2026-10-17 |
 | 277 | [Hetzner Cloud Pricing & Cost-Optimized Plans (2026): CX23, CPX & Alternatives](../src/content/posts/hetzner-cloud-cost-optimized-plans.mdx) | 2025-10-16 | 2026-10-20 | updated | 2026-10-20 | 2026-10-20 |
@@ -619,7 +621,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 344 | [Breakdance Builder Review: Is It Still Worth It in 2026?](../src/content/posts/breakdance-builder-review.mdx) | 2026-02-26 | 2026-11-10 | updated | not updated (file 2026-10-24) | n/a |
 | 345 | [Breakdance Static WordPress Site: Deploy Free on Sevalla](../src/content/posts/breakdance-kinsta-static-site.mdx) | 2026-02-26 | 2026-11-10 | updated | not updated (file 2026-10-24) | n/a |
 | 346 | [Oh My Fish (OMF): Install Themes & Plugins (2026 Update)](../src/content/posts/oh-my-fish-install-themes-plugins.mdx) | 2026-02-24 | 2026-11-10 | updated | 2026-11-13 | n/a |
-| 347 | [31 Self-Hosted Apps That Run Entirely on Cloudflare Workers](../src/content/posts/self-hosted-apps-cloudflare-workers.mdx) | 2026-08-21 | 2026-11-25 | updated | 2026-12-07 | 2026-12-07 |
+| 347 | [31 Self-Hosted Apps That Run Entirely on Cloudflare Workers](../src/content/posts/self-hosted-apps-cloudflare-workers.mdx) | 2026-08-21 | 2026-11-25 | updated | 2026-12-11 | 2026-12-11 |
 | 348 | [Stop Wasting Time: Free AI Tools You Didn't Know Existed](../src/content/posts/stop-wasting-time-free-ai-tools.mdx) | 2026-11-10 | 2026-11-27 | updated | 2026-11-27 | 2026-11-27 |
 | 349 | [Best Cameras for Frigate & Home Assistant (2026)](../src/content/posts/best-cameras-frigate-home-assistant.mdx) | 2026-11-11 | 2026-11-11 | not updated | 2026-11-11 | n/a |
 | 350 | [Best PoE Video Doorbell for Home Assistant (2026)](../src/content/posts/best-poe-doorbell-home-assistant.mdx) | 2026-11-11 | 2026-11-11 | not updated | 2026-11-11 | n/a |
@@ -630,7 +632,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 355 | [Rex Use Cases: Agents, Phone Sessions, and a Cloud Box](../src/content/posts/rex-use-cases.mdx) | 2026-11-12 | 2026-11-12 | not updated | not updated (file 2026-11-12) | n/a |
 | 356 | [Superlogical Rex: Ghostty Creator's Terminal Multiplexer](../src/content/posts/superlogical-rex.mdx) | 2026-10-08 | 2026-11-12 | updated | 2026-11-12 | 2026-11-12 |
 | 357 | [Deindexed from Bing and DuckDuckGo: How to Get Back In](../src/content/posts/deindexed-in-bing-and-duckduckgo-now-what.mdx) | 2026-02-26 | 2026-11-13 | updated | 2026-11-13 | n/a |
-| 358 | [DigitalOcean vs Vultr vs Hetzner: Which VPS Wins in 2026?](../src/content/posts/digitalocean-vs-vultr-vs-hetzner.mdx) | 2026-02-26 | 2026-11-13 | updated | 2026-11-13 | n/a |
+| 358 | [DigitalOcean vs Vultr vs Hetzner: Which VPS Wins in 2026?](../src/content/posts/digitalocean-vs-vultr-vs-hetzner.mdx) | 2026-02-26 | 2026-11-13 | updated | 2026-12-11 | n/a |
 | 359 | [Export WordPress Post URLs and Titles: 5 Free Methods](../src/content/posts/export-wordpress-post-urls-titles.mdx) | 2026-02-26 | 2026-11-13 | updated | 2026-11-13 | n/a |
 | 360 | [Hetzner vs Oracle ARM VPS: Benchmarks After the 2026 Cuts](../src/content/posts/hetzner-oracle-arm-performance.mdx) | 2026-02-26 | 2026-11-13 | updated | 2026-12-07 | n/a |
 | 361 | [HolyArrs Docker Guide: Replace the *arr Stack in 15 MB](../src/content/posts/holyarrs-docker-guide.mdx) | 2026-11-13 | 2026-11-13 | not updated | not updated (file 2026-11-13) | not updated (file 2026-11-15) |
@@ -641,7 +643,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 366 | [16GB Raspberry Pi 5 ($385) vs Mini PCs: Homelab Math](../src/content/posts/raspberry-pi-5-vs-mini-pc.mdx) | 2026-11-13 | 2026-11-13 | not updated | not updated (file 2026-11-13) | n/a |
 | 367 | [ServerOS Panel Review: Multi-VPS Panel With MCP Server](../src/content/posts/serveros-panel-review.mdx) | 2026-11-13 | 2026-11-13 | not updated | not updated (file 2026-11-13) | n/a |
 | 368 | [ZCode AI Review 2026: Free AI Coding Agent vs Cursor](../src/content/posts/zcode-ai-review.mdx) | 2026-02-12 | 2026-12-04 | updated (2026-12-04: GLM 5.4 release pass) | 2026-12-04 | n/a |
-| 369 | [How to Install WordPress on Ubuntu ARM with CloudPanel](../src/content/posts/install-wordpress-on-ubuntu-arm.mdx) | 2026-02-26 | 2026-11-14 | updated | not updated (file 2026-10-24) | n/a |
+| 369 | [How to Install WordPress on Ubuntu ARM with CloudPanel](../src/content/posts/install-wordpress-on-ubuntu-arm.mdx) | 2026-02-26 | 2026-11-14 | updated | 2026-12-11 | n/a |
 | 370 | [OpenOrange: Run Cloudflare Workers on Your Own Servers](../src/content/posts/open-orange-cloudflare-workers.mdx) | 2026-11-14 | 2026-11-14 | not updated | 2026-11-14 | n/a |
 | 371 | [How to Safely Update CloudPanel: Snapshot First (2026)](../src/content/posts/safely-update-cloudpanel.mdx) | 2026-02-26 | 2026-11-14 | updated | 2026-11-14 | n/a |
 | 372 | [How To Secure CloudPanel: 10-Step Hardening Guide (2026)](../src/content/posts/secure-cloudpanel.mdx) | 2026-02-26 | 2026-11-14 | updated | 2026-11-14 | n/a |
@@ -692,7 +694,7 @@ Not fixed here, only listed. Each one makes the post look newer or older than it
 | 417 | [Herdr review (2026): open-source runtime for AI coding agents](../src/content/posts/herdr-agent-multiplexer.mdx) | 2026-07-10 | 2026-11-21 | updated | 2026-11-21 | 2026-11-21 |
 | 418 | [Herdr Desktop App layouts and mods: 312+ workspace gallery](../src/content/posts/herdr-app-layouts-mods.mdx) | 2026-11-08 | 2026-11-21 | updated | 2026-11-21 | 2026-11-21 |
 | 419 | [Hermes Kanban Setup Guide: Multi-Agent Task Boards (2026)](../src/content/posts/hermes-kanban-setup-guide.mdx) | 2026-05-04 | 2026-11-27 | updated | 2026-11-27 | 2026-11-27 |
-| 420 | [OpenCode Setup Guide: Open-Source Claude Code Alternative](../src/content/posts/opencode-setup-guide.mdx) | 2026-04-30 | 2026-12-04 | updated (2026-12-04: MiniMax M4 and GLM 5.4 release pass) | 2026-12-04 | 2026-12-04 |
+| 420 | [OpenCode Setup Guide: Open-Source Claude Code Alternative](../src/content/posts/opencode-setup-guide.mdx) | 2026-04-30 | 2026-12-04 | updated (2026-12-04: MiniMax M4 and GLM 5.4 release pass) | 2026-12-11 | 2026-12-11 |
 | 421 | [Qwen 3.6 for AI Coding Agents: Setup, Pricing & Benchmarks](../src/content/posts/qwen36-ai-coding-agents.mdx) | 2026-04-30 | 2026-12-04 | updated (2026-12-04: MiniMax M4 and GLM 5.4 release pass) | 2026-12-04 | n/a |
 | 422 | [Mirage Tutorial: Virtual Filesystem for AI Agents (2026)](../src/content/posts/mirage-virtual-filesystem-ai-agents.mdx) | 2026-05-12 | 2026-11-22 | updated | 2026-11-22 | n/a |
 | 423 | [AssemblyAI Review: I Tested Accuracy, Speed and Pricing](../src/content/posts/assemblyai-review.mdx) | 2026-11-23 | 2026-11-23 | not updated | not updated (file 2026-11-23) | not updated (file 2026-11-23) |
