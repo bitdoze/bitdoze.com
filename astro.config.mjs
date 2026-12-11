@@ -69,7 +69,7 @@ export default defineConfig({
 
   experimental: {
     // Skip re-rendering pages whose cacheKey + dependency graph are unchanged.
-    // Post routes return cacheKey from getStaticPaths (lastmod ?? date).
+    // Post routes return a cacheKey that hashes every post and author from getStaticPaths.
     incrementalBuild: true,
     // Optimize imported SVGs at build time (~165 SVGs ship under _astro).
     svgOptimizer: svgoOptimizer(),
