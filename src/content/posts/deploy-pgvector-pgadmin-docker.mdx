@@ -1,9 +1,9 @@
 ---
 date: 2024-06-12
-lastmod: 2026-07-29T00:00:00Z
-title: "Deploy PGvector & PGadmin on Docker and Ditch Pinecone"
-meta_title: "Deploy PGvector & PGadmin on Docker: Ditch Pinecone"
-description: "Deploy PGvector & PGadmin on Docker Compose and run your own vector database. Self-host embeddings, skip Pinecone's $50/month minimum, and save big."
+lastmod: 2026-12-11T00:00:00Z
+title: "Deploy pgvector and pgAdmin on Docker to replace Pinecone"
+meta_title: "Deploy pgvector and pgAdmin on Docker to replace Pinecone"
+description: "Deploy pgvector 1.0 and pgAdmin 4 with Docker Compose on PostgreSQL 18. Verify HNSW indexes, secure loopback ports, and skip Pinecone's $50/month minimum."
 image: "../../assets/images/24/05/deploy-pgvector-docker.jpeg"
 categories: ["self-hosting"]
 authors: ["Dragos"]
@@ -21,14 +21,52 @@ import imag1 from "../../assets/images/24/01/cloudflare-tunel-setup.png";
 
 *Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
 
-**PGvector** turns PostgreSQL into a self-hosted vector database. It lets you store, index, and query embeddings right inside Postgres instead of paying for a separate managed service. **PGAdmin** gives you a web UI to manage it. Together on Docker, you get a vector database stack running on a cheap VPS in under 10 minutes.
+Run pgvector 1.0.0 on PostgreSQL 18 and pgAdmin 4 with one Docker Compose file to host your own vector database without per-query fees. Bind PostgreSQL to `127.0.0.1`, enable the `vector` extension, and build an HNSW index for similarity search.
 
-The original guide used the `ankane/pgvector` Docker image (abandoned since 2023) and an outdated Docker Compose format. This update replaces them with the official `pgvector/pgvector:pg17` image, current Compose syntax and verification steps the original lacked.
+<Notice type="info" title="Tested on 2026-12-11">
+Verified on Ubuntu 24.04.3 LTS with Docker Engine 29.2.1 and Docker Compose v5.0.2 using `pgvector/pgvector:1.0.0-pg18` (PostgreSQL 18.7 on Debian 13 Trixie, pgvector 1.0.0) and `dpage/pgadmin4:9.20.0`. Also verified in-place extension upgrades from pgvector 0.8.6 to 1.0.0 on PostgreSQL 17.11 and full `pg_dump` restore into a clean database.
+</Notice>
 
-If you pay for Pinecone or another managed vector database, this stack replaces it.
+## Which vector database fits your workload: pgvector, Pinecone, or Qdrant?
 
-<Notice type="info" title="About the video below">
-The video was recorded with an older version of the stack (`ankane/pgvector` image, Docker Compose v1). The written guide below has the fully updated steps.
+Pick self-hosted pgvector for flat VPS billing and SQL joins in one container, or Pinecone when managed scaling outweighs a $50/month floor. Pick Qdrant when you need a dedicated Apache 2.0 vector engine on your own server or Qdrant Cloud.
+
+| Stack | Need it fits | Monthly cost (checked 2026-12-11) | Key limits and trade-offs |
+|-------|-------------|-----------------------------------|---------------------------|
+| **pgvector 1.0 on a VPS** | Free self-hosted SQL + vectors | VPS cost only (Hetzner shared plans start at €5.49/mo excl. VAT + €0.50 IPv4) | Unlimited queries and indexes; you handle backups, RAM sizing, and updates |
+| **Pinecone Starter** | Managed free prototyping | $0/mo | Hard caps: 2 GB storage, 1M read units/mo, 2M write units/mo, 5 indexes, AWS `us-east-1` only |
+| **Pinecone Builder** | Solo managed apps | $20/mo flat | Hard caps: 10 GB storage, 2M read units/mo, 5M write units/mo, 10 indexes/project; blocks requests past caps |
+| **Pinecone Standard** | Managed zero-ops production | $50/mo minimum usage | Pay-as-you-go above $50: $0.33/GB storage, $16 to $18/M read units, $4 to $4.50/M write units, $0.10/GB egress after 100 GB |
+| **Pinecone Enterprise** | Compliance and BYOC | $500/mo minimum usage | $0.33/GB storage, $24 to $27/M read units, $6 to $6.75/M write units, 99.95% SLA with annual contract |
+| **Qdrant OSS (Docker)** | Dedicated self-hosted vector engine | $0 license + VPS cost | Apache 2.0, fast payload filtering; runs as a separate service from your SQL database |
+| **Qdrant Cloud** | Managed Qdrant | $0 Free Tier (0.5 vCPU, 1 GB RAM, 4 GB disk); Standard bills hourly | Standard unit pricing is calculator-only on Qdrant's pricing page; 99.5% SLA on Standard |
+
+Two common setups cover most teams:
+
+- **Best free self-hosted SQL + vector stack.** PostgreSQL 18 with pgvector 1.0.0 on a VPS or home server. One database holds user records, metadata, full-text search, and embeddings with no usage meters.
+- **Best managed zero-ops vector DB.** Pinecone Serverless. You trade predictable flat server billing for hosted indexes, built-in embedding models, and zero database administration.
+
+*Pricing note:* Official vendor pricing pages list every rate above (checked 2026-12-11). Hetzner raised cloud server prices in April and June 2026, and its Cost-Optimized plans (CX/CAX) often show as unavailable to order. See the [Hetzner Cloud pricing and availability breakdown](/hetzner-cloud-cost-optimized-plans/) and the [VPS price increases and mini PC math](/vps-price-increases/) before choosing hardware.
+
+### Why teams replace Pinecone with self-hosted pgvector
+
+Pinecone meters every namespace scan in read units. One query costs 1 read unit per GB of the namespace it searches (minimum 0.25 read units). On the Standard plan ($16 to $18 per million read units, checked 2026-12-11), 10 million read units costs $160 to $180 on reads alone. Storage ($0.33/GB) and backups ($0.10/GB) add on top.
+
+Running pgvector on a VPS from [Hetzner](https://go.bitdoze.com/hetzner), [Hostinger VPS](https://go.bitdoze.com/hostinger-vps), or [Vultr](https://go.bitdoze.com/vultr) keeps the bill flat no matter how many similarity queries your RAG pipeline runs. For most apps under a few million vectors, running one PostgreSQL container beats paying metered API fees and syncing two separate databases (opinion, not a benchmark).
+
+Four operational differences stand out beyond raw price:
+
+- **One database to back up.** Relational tables, permissions, full-text search, and embeddings live in one PostgreSQL instance with one `pg_dump` backup path.
+- **Loopback latency.** App containers on the same host reach PostgreSQL over loopback or a Docker bridge instead of crossing the public internet on every lookup.
+- **Local data residency.** Private documents and customer embeddings stay on your own disk rather than a third-party cloud endpoint.
+- **Predictable monthly floor.** Starter and Builder plans block requests once monthly caps hit, while Standard starts at $50/month even during quiet months.
+
+If you prefer managing Docker stacks from a web panel, deploy this Compose file inside [Dokploy](/dokploy-install/) or [Coolify](/coolify-install-heroku-alternative/).
+
+<Button text="Deploy on Hetzner" link="https://go.bitdoze.com/hetzner" variant="solid" color="green" size="md" icon="arrow-right" />
+
+<Notice type="info" title="Video version notice">
+The video below covers an older 2024 stack (`ankane/pgvector` and Docker Compose v1). Follow the written guide underneath it for pgvector 1.0.0, PostgreSQL 18, and current Docker Compose v2 syntax.
 </Notice>
 
 <YouTubeEmbed
@@ -36,402 +74,408 @@ The video was recorded with an older version of the stack (`ankane/pgvector` ima
   label="How to Deploy PGvector and PGadmin on Docker and Ditch Pinecone"
 />
 
-## What is PGvector? PostgreSQL as a vector database
+## What does pgvector 1.0 add to PostgreSQL?
 
-PGvector is a Postgres extension that adds vector similarity search to any PostgreSQL database. It supports exact and approximate nearest neighbor search with HNSW and IVFFlat indexing, distance operators for L2, cosine, and inner product, and up to 16,000 dimensions per vector (HNSW indexing supports up to 2,000 for full precision, 4,000 with `halfvec`, 64,000 with `bit`).
+pgvector 1.0.0 (released 2026-12-08, 24,005 GitHub stars on 2026-12-11) turns PostgreSQL 15 through 19 into a vector store with full SQL transactions. It turns on iterative HNSW scans by default and adds asynchronous I/O for indexes (defaults checked against the official release notes and lab run on 2026-12-11):
 
-With 22,000+ GitHub stars, pgvector has become the default choice for teams that want vector search without running a separate service. The "one database for everything" argument is strong: your relational data and your embeddings live in the same Postgres instance. Same backup strategy, same access controls, same monitoring stack. No separate billing, no separate API keys.
+| Feature | Default in pgvector 1.0.0 | When to use it |
+|---------|---------------------------|----------------|
+| `vector` type | Float32, 4 bytes/dim; up to 16,000 dims (2,000 indexed) | Standard dense embeddings up to 2,000 dimensions (such as OpenAI `text-embedding-3-small` at 1,536) |
+| `halfvec` type | Float16, 2 bytes/dim; up to 4,000 dims indexed | Cut storage and HNSW RAM roughly in half, or index 3,072-dim models like `text-embedding-3-large` |
+| `bit` + `binary_quantize()` | 1 bit/dim; up to 64,000 dims indexed | Compress huge embedding tables, then re-rank top candidates with full vectors |
+| `sparsevec` type | Up to 1,000 non-zero elements indexed (`vector_dims` added in 1.0.0) | Learned sparse retrieval models (SPLADE, BM25-style sparse vectors) |
+| `hnsw.iterative_scan` | `strict_order` (enabled by default in 1.0.0) | Prevents filtered `WHERE` queries from returning fewer rows than `LIMIT` |
+| `ivfflat.probes` | `sqrt(lists)` (dynamic `-1` default in 1.0.0) | Gives better IVFFlat recall out of the box without manual probe math |
+| Async index I/O | Enabled via Postgres `effective_io_concurrency` | Pairs with PostgreSQL 18's `io_method = worker` for faster cold index reads |
+| Supported Postgres | PostgreSQL 15, 16, 17, 18, and 19 (13 and 14 dropped) | Official Docker Hub tags default to Debian 13 Trixie (`-bookworm` tags remain available) |
 
-Common use cases:
+![Architecture diagram of pgvector 1.0.0 and pgAdmin 4 running in Docker Compose with loopback host ports, internal bridge network, volumes, and pg_dump backup path](../../assets/images/24/05/deploy-pgvector-pgadmin-docker-architecture.webp)
 
-- **RAG pipelines**: store OpenAI or local LLM embeddings and retrieve relevant context for augmenting AI responses.
-- **Semantic search**: find similar documents, products, or support tickets by vector distance instead of keyword matching.
-- **Recommendations**: match users to items based on embedding similarity.
-- **Image/audio search**: compare multimodal embeddings from CLIP or similar models.
+*Architecture of the Compose stack: loopback-only host bindings, private bridge SQL traffic between pgAdmin and Postgres, named volumes, and `pg_dump` backups.*
 
-For higher scale, TimescaleDB's `pgvectorscale` extension adds StreamingDiskANN indexing on top of pgvector. Not needed for most setups, but it's there when you outgrow basic HNSW.
-
-<Notice type="info" title="PostgreSQL version support">
-pgvector 0.8.5 (July 2026) supports PostgreSQL 13 and later (including PG 18). PostgreSQL 12 support was dropped in pgvector 0.8.0. This guide uses the `pgvector/pgvector:pg17` image, which bundles PostgreSQL 17 with pgvector 0.8.5.
-</Notice>
-
-## Why ditch Pinecone? Updated pricing and cost comparison
-
-The "ditch Pinecone" angle was relevant in 2024 when this article was first published. It's gotten stronger since. In October 2025, Pinecone introduced a **$50/month minimum** on their Standard plan. That change effectively killed the hobby-tier use case and sent the vector database community looking for alternatives.
-
-### Pinecone's $50/month minimum vs self-hosted pgvector
-
-Here's the cost math:
-
-| Setup | Monthly Cost | What You Get |
-|-------|-------------|--------------|
-| Pinecone Starter (free) | $0 | 2 GB storage, 1M read units/mo, 5 indexes, community support only |
-| Pinecone Builder | $20/mo | Usage-capped, solo dev tier |
-| Pinecone Standard | $50/mo | Production use, per-unit pricing on top: $8.25/M reads, $2.00/M writes |
-| **Self-hosted pgvector on [Hetzner](https://go.bitdoze.com/hetzner) CX22** | **~€5/mo** | Unlimited queries, unlimited indexes, your data on your server |
-
-_VPS prices jumped across the board in 2026. If you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
-
-A [Hetzner](https://go.bitdoze.com/hetzner) CX22 (2 vCPU, 4 GB RAM, 40 GB NVMe) at ~€5/month or a [Hostinger VPS](https://go.bitdoze.com/hostinger-vps) KVM plan handles pgvector for thousands of embeddings with no per-query charges. No usage caps. No surprise invoices. You can also check [Vultr](https://go.bitdoze.com/vultr) for global datacenter options.
-
-The savings add up. Pinecone's serverless pricing adds $0.33/GB/month for storage plus per-read/write units. At moderate traffic (10M reads/month), you're looking at $82.50 in read charges alone on top of the base fee. pgvector on a VPS? Same flat €5-15/month regardless of query volume.
-
-<Button text="Deploy on Hetzner" link="https://go.bitdoze.com/hetzner" variant="solid" color="green" size="md" icon="arrow-right" />
-
-### Vendor lock-in, latency, and other hidden costs
-
-Beyond price, there's the operational reality:
-
-- **Network latency**: every vector query to Pinecone crosses the internet. A local Postgres query hits localhost. For RAG pipelines making dozens of lookups per request, that adds up fast.
-- **API key management**: Pinecone requires API keys, rate limit awareness, and error handling for service outages. pgvector is just a Postgres connection.
-- **Data sovereignty**: your embeddings (which often encode sensitive business knowledge) stay on your infrastructure. No third-party data processing agreements needed.
-- **Pricing risk**: Pinecone already changed their pricing once. With self-hosted, your cost is whatever your VPS provider charges, and you can move providers anytime.
-
-If you're already running Docker for your app stack, you can also [self-host your own infrastructure](https://www.bitdoze.com/dokploy-install/) with Dokploy or use a [self-hosted platform as a service](https://www.bitdoze.com/coolify-install-heroku-alternative/) like Coolify. Either way, you control the bill.
+Common workloads include RAG retrieval pipelines, semantic document search, product recommendations, and self-hosted AI agent memory stacks such as [Hindsight on Docker](/hindsight-docker-deploy/) and [Cognee](/cognee-self-host/).
 
 ## Prerequisites
 
-Before you start, you need:
+Make sure the host has these pieces ready before deploying:
 
 <ListCheck>
 <ul>
-<li>Linux VPS with Docker support. Any provider works: [Hetzner](https://go.bitdoze.com/hetzner), [Hostinger VPS](https://go.bitdoze.com/hostinger-vps), [Vultr](https://go.bitdoze.com/vultr), DigitalOcean, or your own hardware</li>
-<li>Docker Engine 24+ and Docker Compose v2+ installed. Verify with `docker compose version`</li>
-<li>Basic terminal/SSH access</li>
-<li>(Optional) A domain or subdomain for Cloudflare Tunnel remote access</li>
-<li>(Optional) [Dockge](https://www.bitdoze.com/dockge-install/) or another container manager for easier compose file management</li>
+<li>A Linux VPS or local server with Docker support ([Hetzner](https://go.bitdoze.com/hetzner), [Hostinger VPS](https://go.bitdoze.com/hostinger-vps), [Vultr](https://go.bitdoze.com/vultr), or a home mini PC)</li>
+<li>Docker Engine 24+ and Docker Compose v2+ (`docker compose version` returns a `v2` or `v5` version string)</li>
+<li>SSH access to the server</li>
+<li>Optional: a domain on Cloudflare if you plan to expose pgAdmin through a Cloudflare Tunnel</li>
+<li>Optional: [Dockge](/dockge-install/) if you prefer editing Compose files from a browser UI</li>
 </ul>
 </ListCheck>
 
-No Kubernetes, no external databases, no cloud accounts needed. Docker Compose handles everything.
+Looking for other services to run alongside your vector database? Browse the list of [self-hosted Docker containers for a home server](/docker-containers-home-server/).
 
-If you're looking for a good VPS deal, check [Hetzner](https://go.bitdoze.com/hetzner) for cheap EU instances or [Hostinger VPS](https://go.bitdoze.com/hostinger-vps) for budget global options. For more container ideas, see our guide to [self-hosted Docker containers for your home server](https://www.bitdoze.com/docker-containers-home-server/).
+## Step 1: create the `.env` file
 
-## Environment variables (.env file)
+Create a project directory and place a `.env` file next to your Compose file so credentials stay out of `compose.yaml`.
 
-Create a `.env` file next to your compose file. These credentials configure both Postgres and PGAdmin:
-
+```bash
+mkdir -p ~/pgvector-stack && cd ~/pgvector-stack
 ```
+
+Generate two random passwords first:
+
+```bash
+openssl rand -base64 24
+openssl rand -base64 24
+```
+
+Save `.env` with your generated passwords:
+
+```dotenv
 POSTGRES_USER=pguser
-POSTGRES_PASSWORD=change-me-use-a-strong-password
+POSTGRES_PASSWORD=replace-with-strong-generated-password
 POSTGRES_DB=vectors
 PGADMIN_DEFAULT_EMAIL=admin@example.com
-PGADMIN_DEFAULT_PASSWORD=change-me-too
+PGADMIN_DEFAULT_PASSWORD=replace-with-second-strong-password
 ```
 
-Replace the placeholder passwords with real ones. The `POSTGRES_*` variables configure the database; the `PGADMIN_*` variables set your PGAdmin login.
+The `POSTGRES_*` values initialize the database role and default database on first boot. The `PGADMIN_*` values create the login account for the pgAdmin 4 web interface. Lock down permissions on the file with `chmod 600 .env`, and read the [Docker environment variables guide](/docker-env-vars/) if you want to understand Compose variable precedence.
 
-The compose file uses `${VAR:-default}` syntax, so if you miss a variable it falls back to a default value. But don't rely on defaults for credentials. Set them explicitly.
-
-For more on how Docker handles environment variables, see [environment variables in Docker Compose](https://www.bitdoze.com/docker-env-vars/).
-
-<Notice type="warning" title="Don't commit .env to version control">
-Add `.env` to your `.gitignore`. For production deployments, consider [securing your Docker Compose credentials](https://www.bitdoze.com/docker-compose-secrets/) with Docker secrets or a vault.
+<Notice type="warning" title="Keep .env out of Git">
+Add `.env` to `.gitignore` before committing your project folder. For multi-user production hosts, review [Docker Compose secrets and safer alternatives](/docker-compose-secrets/).
 </Notice>
 
-## Docker Compose file for pgvector and PGAdmin
+## Step 2: write `compose.yaml` for pgvector 1.0 and pgAdmin 4
 
-Copy this into `docker-compose.yml` (or `compose.yml`, both work):
-
-### Complete docker-compose.yml
+Create `compose.yaml` (Docker Compose also reads `docker-compose.yml`, though `compose.yaml` is the preferred name). Pin exact image versions so an automatic pull never jumps across a major PostgreSQL release without a dump and restore.
 
 ```yaml
 services:
   db:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:1.0.0-pg18
     container_name: pgvector_db
     restart: unless-stopped
-    shm_size: '256mb'
+    shm_size: "256mb"
     ports:
       - "127.0.0.1:5432:5432"
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-vector}
-      POSTGRES_USER: ${POSTGRES_USER:-user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-vectors}
+      POSTGRES_USER: ${POSTGRES_USER:-pguser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
-      - ./local_pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-user} -d ${POSTGRES_DB:-vector}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pguser} -d ${POSTGRES_DB:-vectors}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
       start_period: 10s
 
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: dpage/pgadmin4:9.20.0
     container_name: pgadmin4
     restart: unless-stopped
     ports:
-      - "5016:80"
+      - "127.0.0.1:5016:80"
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
-    user: "${UID:-5050}:${GID:-5050}"
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?Set PGADMIN_DEFAULT_EMAIL in .env}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Set PGADMIN_DEFAULT_PASSWORD in .env}
     volumes:
-      - ./pgadmin-data:/var/lib/pgadmin
+      - pgadmin_data:/var/lib/pgadmin
     depends_on:
       db:
         condition: service_healthy
+
+volumes:
+  pgdata:
+  pgadmin_data:
 ```
 
-### What changed from the previous version
+### Why each Compose setting matters
 
-If you're migrating from the old article's compose file, here's every change and why:
+| Setting | Purpose |
+|---------|---------|
+| `pgvector/pgvector:1.0.0-pg18` | Pins PostgreSQL 18.7 (Debian Trixie) with pgvector 1.0.0. Replace `pg18` with `pg17` or `pg19` if you standardize on another major release. |
+| `pgdata:/var/lib/postgresql` | Required mount point for PostgreSQL 18 and 19. Inside the container, `PGDATA` resolves to `/var/lib/postgresql/18/docker`. |
+| `shm_size: "256mb"` | Parallel HNSW index builds use `/dev/shm`. Docker's 64 MB default crashes large index builds; raise `shm_size` to match if you bump `maintenance_work_mem` above 256 MB. |
+| `127.0.0.1:5432:5432` and `127.0.0.1:5016:80` | Keeps both PostgreSQL and pgAdmin off the public internet. Reach pgAdmin through Cloudflare Tunnel or SSH port forwarding, and connect pgAdmin to PostgreSQL over the internal Docker bridge. |
+| `pgadmin_data:/var/lib/pgadmin` | Named volume avoids host UID `5050` bind-mount permission errors when pgAdmin initializes on Linux. |
+| `depends_on: condition: service_healthy` | Prevents pgAdmin from starting until `pg_isready` confirms PostgreSQL accepts connections. |
 
-| Change | Why |
-|--------|-----|
-| `ankane/pgvector` → `pgvector/pgvector:pg17` | The `ankane/pgvector` image is abandoned (last update: Oct 2023, pgvector 0.5.1). The official image moved to the `pgvector` Docker Hub org with pgvector 0.6.0. |
-| Removed `version: "3.8"` | The `version` field is deprecated in Compose v2+ and ignored entirely. Modern compose files start with `services:` directly. |
-| Added `shm_size: '256mb'` | Parallel HNSW index builds (pgvector 0.6.0+) use shared memory. Default Docker `/dev/shm` is 64 MB, which causes crashes during large index builds. |
-| Port binding `0.0.0.0:5432` → `127.0.0.1:5432` | Don't expose Postgres to the internet. PGAdmin connects via Docker's internal network anyway. |
-| Removed `POSTGRES_HOST_AUTH_METHOD=trust` | This disabled password authentication entirely. Anyone who could reach port 5432 could connect without credentials. |
-| Added `depends_on` with `condition: service_healthy` | PGAdmin now waits for Postgres to be ready before starting. No more race conditions on fresh deploys. |
-| Added `start_period: 10s` to healthcheck | Avoids false "unhealthy" reports during Postgres initialization. |
-| Removed `hostname` | Not needed with modern Docker networking. `container_name` is sufficient for identification. |
-| `docker-compose` (hyphen) → `docker compose` (space) | Docker Compose v1 (`docker-compose` with hyphen) was removed in April 2025. The command is now `docker compose`. |
-| `${VAR:-default}` fallbacks | The compose file won't break if an env var is missing. It uses sensible defaults. |
-
-<Notice type="error" title="POSTGRES_HOST_AUTH_METHOD=trust was a security risk">
-The old compose file included `POSTGRES_HOST_AUTH_METHOD=trust`, which disabled password authentication entirely. Anyone who could reach port 5432 could connect without a password. The updated file removes it. If you're migrating from the old setup, make sure `POSTGRES_PASSWORD` is set in your `.env` file and update any connection strings that relied on passwordless auth.
+<Notice type="warning" title="PostgreSQL 18 and 19 volume path change">
+PostgreSQL 18+ Docker images refuse to start with a volume mounted at `/var/lib/postgresql/data`. They exit with a `pg_ctlcluster` directory format error. Mount `/var/lib/postgresql` for `pg18` and `pg19`, and keep `/var/lib/postgresql/data` only on `pg17` or older. See [multiple Postgres databases in Docker](/multiple-postgres-databases-docker/) for more on this layout and [what is new in PostgreSQL 19](/postgresql-19-whats-new/) if you plan to target PG 19.
 </Notice>
 
-<Notice type="warning" title="The ankane/pgvector image is abandoned">
-The `ankane/pgvector` Docker image hasn't been updated since October 2023 (pgvector 0.5.1). The official image is now `pgvector/pgvector` on Docker Hub. Always use the official org image.
+<Notice type="error" title="Avoid abandoned images and trust auth">
+Older online tutorials still reference `ankane/pgvector` (abandoned in October 2023 at pgvector 0.5.1), `POSTGRES_HOST_AUTH_METHOD=trust` (which turns off password checks completely), and the retired `docker-compose` v1 hyphen binary. Always use the official `pgvector/pgvector` repository, enforce `POSTGRES_PASSWORD`, and run `docker compose`.
 </Notice>
 
-<Accordion label="Why bind Postgres to 127.0.0.1?" group="faq">
-By default, Docker maps published ports to `0.0.0.0`. That means anyone on the internet can reach your Postgres port if no firewall is in place. Binding to `127.0.0.1` means only processes on the host machine (and other Docker containers on the same network) can connect.
+## Step 3: deploy and check container health
 
-This is fine because PGAdmin connects to the `db` service via Docker's internal network, not through the host port. If you need remote Postgres access from another server, use an SSH tunnel or a VPN. Never expose port 5432 directly to the internet.
-</Accordion>
-
-## Deploy pgvector and PGAdmin with Docker Compose
-
-With the compose file and `.env` in place, deploy:
+Pull both pinned images and bring the stack up:
 
 ```bash
-# Pull the latest images
 docker compose pull
-
-# Start in detached mode
 docker compose up -d
-
-# Verify both containers are running
 docker compose ps
+```
 
-# Check Postgres logs for errors
+Check startup logs if either service looks stuck:
+
+```bash
 docker compose logs db
-
-# Check PGAdmin logs
 docker compose logs pgadmin
 ```
 
-**What success looks like:** `docker compose ps` shows both `pgvector_db` and `pgadmin4` as "Up". The `db` service should show `(healthy)` in the status column after a few seconds.
+A healthy deploy shows `pgvector_db` as `Up ... (healthy)` within 5 to 10 seconds and `pgadmin4` as `Up`. In lab testing on 2026-12-11, pgAdmin 4 v9.20.0 took 30 to 35 seconds on a cold volume to initialize its internal database before answering HTTP 200 on port 5016.
 
-**What failure looks like:** If `db` shows "unhealthy" or keeps restarting, check `docker compose logs db`. Common causes are port 5432 already in use on the host, or the data volume from a previous Postgres install with incompatible settings.
+Three startup failures show up most often:
 
-For more Docker commands and troubleshooting, see [essential Docker commands](https://www.bitdoze.com/docker-commands/).
+- **Port 5432 conflict.** Another PostgreSQL container or host service already holds loopback port 5432. Change the left side of the port mapping to `127.0.0.1:5433:5432`.
+- **`pg_ctlcluster` mount error.** You paired a `pg18` or `pg19` tag with `/var/lib/postgresql/data`. Switch the mount to `/var/lib/postgresql` for a fresh install, or keep `1.0.0-pg17` when reusing an existing PG 17 volume.
+- **Collation version mismatch (`2.36` vs `2.41`).** pgvector 1.0.0 switched default tags from Debian Bookworm to Debian Trixie. Use `pgvector/pgvector:1.0.0-pg17-bookworm` to stay on glibc 2.36, or rebuild indexes and run `ALTER DATABASE vectors REFRESH COLLATION VERSION;`.
 
-> If you are interested to monitor server resources like CPU, memory, disk space you can check: [How To Monitor Server and Docker Resources](https://www.bitdoze.com/sever-monitoring/)
+For day-to-day container troubleshooting, keep the [Docker commands reference](/docker-commands/) handy. To track host RAM and disk growth as HNSW indexes expand, set up [server and Docker resource monitoring](/sever-monitoring/).
 
-## Accessing PGAdmin and connecting to pgvector
+## Step 4: connect pgAdmin 4 and verify pgvector 1.0
 
-1. Open your browser to `http://your-vps-ip:5016`.
-2. Log in with the `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` from your `.env` file.
-3. In PGAdmin, right-click **Servers** in the left panel → **Register** → **Server**.
-4. In the **General** tab, give it a name (e.g., "pgvector").
-5. In the **Connection** tab, fill in:
-   - **Host name/address**: `pgvector_db` (the container name, Docker resolves it via internal network)
-   - **Port**: `5432`
-   - **Username**: the value of `POSTGRES_USER` from your `.env`
-   - **Password**: the value of `POSTGRES_PASSWORD` from your `.env`
-6. Click **Save**. The database should appear in PGAdmin's browser panel.
+Because `compose.yaml` binds pgAdmin to `127.0.0.1:5016`, open an SSH tunnel from your workstation until you add a reverse proxy. See the [Linux SSH tunneling guide](/ssh-tunneling-linux/) for persistent tunnels:
 
-**Verify:** Open a Query Tool (right-click the database → Query Tool) and run `SELECT version();` to confirm the Postgres version.
-
-<Notice type="info" title="PGAdmin 9.x workspace layouts">
-PGAdmin 9.x uses Workspace layouts by default. If you prefer the classic interface, switch via the user menu in the top-right corner.
-</Notice>
-
-## After deployment: verify pgvector and create your first index
-
-The original article stopped at "deploy." That's not enough. You need to confirm pgvector works, and understand how to index your data for real workloads.
-
-### Verify the pgvector extension is working
-
-Open a Query Tool in PGAdmin (or run via `docker compose exec db psql -U pguser -d vectors`) and execute:
-
-```sql
--- Enable the extension (first time per database)
-CREATE EXTENSION IF NOT EXISTS vector;
-
--- Check the version
-SELECT extversion FROM pg_extension WHERE extname = 'vector';
--- Should return '0.8.5' or similar
-
--- Test a simple vector operation
-SELECT '[1,2,3]'::vector <-> '[4,5,6]'::vector AS distance;
--- Should return: 5.196152422706632
+```bash
+ssh -L 5016:127.0.0.1:5016 user@your-vps-ip
 ```
 
-If the version query returns a value >= 0.8.2 and the distance query returns a number, pgvector is operational.
+Then register your PostgreSQL container inside pgAdmin 4:
 
-### Create an HNSW index for fast similarity search
+1. Open `http://127.0.0.1:5016` in your browser and sign in with `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD`.
+2. On the Dashboard under **Quick Links**, click **Add New Server** (or right-click **Servers** > **Register** > **Server**).
+3. Under **General**, set **Name** to `pgvector`.
+4. Switch to the **Connection** tab and enter:
+   - **Host name/address:** `db` (Compose resolves the service name on the private bridge network)
+   - **Port:** `5432`
+   - **Maintenance database:** `vectors`
+   - **Username:** `pguser` (your `POSTGRES_USER`)
+   - **Password:** your `POSTGRES_PASSWORD` (toggle **Save password** on if you want automatic reconnects)
+5. Click **Save**, then expand **Servers** > **pgvector** > **Databases** > **vectors**.
 
-For any real use case, you need an index. Without one, pgvector does a sequential scan on every query. Fine for 100 rows, terrible for 100,000.
+<Notice type="info" title="pgAdmin 9.x workspace layout">
+pgAdmin 9.x defaults to Workspace layouts with an icon rail on the left. If you prefer classic tabbed panels, open **Preferences** or switch layouts from the top-right user menu.
+</Notice>
+
+### Enable pgvector and run a real similarity query
+
+Open **Query Tool** on the `vectors` database (or run `docker compose exec db psql -U pguser -d vectors` in your terminal) and run these checks:
 
 ```sql
--- Create a table with a vector column
+-- Enable pgvector once per database
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- Confirm extension version (returns 1.0.0)
+SELECT extversion FROM pg_extension WHERE extname = 'vector';
+
+-- Sanity-check Euclidean (<->) distance (returns 5.196152422706632)
+SELECT '[1,2,3]'::vector <-> '[4,5,6]'::vector AS l2_distance;
+
+-- Confirm iterative scans default to strict_order in pgvector 1.0
+SHOW hnsw.iterative_scan;
+```
+
+*Lab note:* Running `SHOW hnsw.iterative_scan;` in a brand-new `psql` session before touching any vector operator returns `unrecognized configuration parameter` because PostgreSQL loads `vector.so` lazily. Execute a vector query or `LOAD 'vector';` first, and it reports `strict_order`.
+
+Next, create a small table, insert sample 3-dimensional vectors, build an HNSW cosine index, and query nearest neighbors with `<=>`:
+
+```sql
+CREATE TABLE documents (
+    id bigserial PRIMARY KEY,
+    title text NOT NULL,
+    category text NOT NULL,
+    embedding vector(3) NOT NULL
+);
+
+INSERT INTO documents (title, category, embedding) VALUES
+    ('Docker Compose networking guide', 'docker', '[0.10, 0.85, 0.20]'),
+    ('PostgreSQL HNSW index tuning', 'postgres', '[0.88, 0.15, 0.30]'),
+    ('pgvector iterative scans in 1.0', 'postgres', '[0.92, 0.12, 0.28]'),
+    ('Cloudflare Tunnel zero-trust setup', 'networking', '[0.18, 0.78, 0.45]'),
+    ('Backup and restore Postgres with pg_dump', 'postgres', '[0.81, 0.22, 0.35]');
+
+CREATE INDEX documents_embedding_hnsw_idx
+    ON documents USING hnsw (embedding vector_cosine_ops);
+
+SELECT
+    d.id,
+    d.title,
+    round((d.embedding <=> '[0.90, 0.14, 0.29]')::numeric, 6) AS cosine_distance,
+    e.extversion AS pgvector_version
+FROM documents d
+CROSS JOIN pg_extension e
+WHERE e.extname = 'vector'
+ORDER BY d.embedding <=> '[0.90, 0.14, 0.29]'
+LIMIT 3;
+```
+
+![pgAdmin 4 version 9.20.0 Query Tool connected to the local pgvector database showing cosine distance search results and pgvector version 1.0.0](../../assets/images/24/05/deploy-pgvector-pgadmin-docker-pgadmin-query.webp)
+
+*pgAdmin 4 v9.20.0 Query Tool returning the top three cosine matches and `pgvector_version = 1.0.0` against PostgreSQL 18.7, captured on 2026-12-11.*
+
+Terminal verification confirms healthy containers, extension version `1.0.0`, `strict_order` iterative scans, and the same cosine matches:
+
+![Terminal session showing docker compose ps status and psql verification of pgvector 1.0.0, hnsw.iterative_scan strict_order, and cosine distance results](../../assets/images/24/05/deploy-pgvector-pgadmin-docker-verify.webp)
+
+*Terminal verification captured on 2026-12-11 (using local lab ports 15432 and 15050) confirming pgvector 1.0.0 and HNSW similarity search.*
+
+For production embeddings from OpenAI `text-embedding-3-small` (1,536 dimensions), replace `vector(3)` with `vector(1536)` and build indexes concurrently so writes do not block:
+
+```sql
 CREATE TABLE items (
     id bigserial PRIMARY KEY,
     content text,
-    embedding vector(1536)  -- OpenAI ada-002 dimension
+    embedding vector(1536)
 );
 
--- HNSW index (recommended for most use cases)
-CREATE INDEX ON items USING hnsw (embedding vector_cosine_ops);
-
--- For production on large tables: create concurrently to avoid blocking writes
-CREATE INDEX CONCURRENTLY ON items USING hnsw (embedding vector_cosine_ops);
-
--- Increase maintenance_work_mem for faster index builds
 SET maintenance_work_mem = '2GB';
+CREATE INDEX CONCURRENTLY ON items USING hnsw (embedding vector_cosine_ops);
 ```
 
-### HNSW vs IVFFlat: which index should you use?
-Use HNSW. It queries faster and works on an empty table. IVFFlat only pays off when index build time or memory is the bottleneck.
+## HNSW vs IVFFlat: which index should you use?
 
-| | HNSW | IVFFlat |
-|---|------|---------|
-| **Query performance** | Better | Lower |
-| **Build speed** | Slower (but parallel since 0.6.0) | Faster |
-| **Memory during build** | Higher | Lower |
-| **Works on empty table** | Yes | No, needs data first |
-| **Default choice** | **Yes, use this** | Only if build time/memory is the bottleneck |
+Use HNSW as your default index in pgvector 1.0. It delivers faster query recall, works on an empty table, and now runs iterative scans automatically when `WHERE` filters prune rows.
 
-**Default recommendation:** Use HNSW. IVFFlat is only worth considering when you have a very large dataset where index build time is the bottleneck and you can tolerate slightly lower query accuracy.
+| Property | HNSW | IVFFlat |
+|----------|------|---------|
+| **Query speed and recall** | Higher recall at lower latency | Lower recall unless you raise `probes` |
+| **Build speed** | Slower, parallelized since pgvector 0.6.0 | Faster initial builds |
+| **Build memory** | Higher (fast when graph fits in `maintenance_work_mem`) | Lower |
+| **Empty table support** | Yes, create anytime | No, requires representative data first |
+| **pgvector 1.0 default** | `hnsw.iterative_scan = strict_order`, `ef_search = 40` | `ivfflat.probes = sqrt(lists)` (dynamic `-1`) |
+| **Recommended for** | Almost every RAG and semantic search table | Memory-constrained bulk builds where slightly lower recall is acceptable |
 
-<Notice type="info" title="Parallel HNSW builds in pgvector 0.6.0+">
-pgvector 0.6.0+ supports parallel HNSW index builds, up to 30x faster than before. The `shm_size: '256mb'` setting in the compose file ensures this works correctly in Docker. If you increase `maintenance_work_mem` beyond 256 MB, bump `shm_size` to match.
+<Notice type="info" title="Parallel HNSW builds and shared memory">
+Raise `maintenance_work_mem` during large index builds so the HNSW graph fits in memory, and bump `shm_size` in `compose.yaml` to match. PostgreSQL defaults to `max_parallel_maintenance_workers = 2` (verified on 2026-12-11), which you can raise on multi-core VPS instances.
 </Notice>
 
-<Accordion label="What about pgvectorscale and DiskANN?" group="pgvectorscale">
-TimescaleDB's `pgvectorscale` extension adds StreamingDiskANN indexing with Statistical Binary Quantization (SBQ) on top of pgvector. For workloads that need higher scale than native pgvector offers, it's worth evaluating.
+Watch for one pgvector 1.0 upgrade catch. Because `hnsw.iterative_scan` defaults to `strict_order` in 1.0.0, queries with a distance filter in `WHERE` can slow down. That happens when PostgreSQL evaluates filters like `WHERE embedding <=> $1 < 0.3 ORDER BY embedding <=> $1 LIMIT 5`. Per the official pgvector 1.0 upgrade notes, wrap the lookup in a `MATERIALIZED` CTE and filter outside:
 
 ```sql
-CREATE EXTENSION IF NOT EXISTS vectorscale CASCADE;
-CREATE INDEX ON items USING diskann (embedding vector_cosine_ops);
+WITH nearest AS MATERIALIZED (
+    SELECT id, title, embedding <=> '[0.90, 0.14, 0.29]' AS distance
+    FROM documents
+    ORDER BY distance
+    LIMIT 10
+)
+SELECT id, title, distance
+FROM nearest
+WHERE distance < 0.15
+ORDER BY distance;
 ```
 
-Timescale's benchmark reports 28x lower p95 latency and 16x higher throughput vs Pinecone's s1 index at 99% recall, at 75% less cost self-hosted. Not needed for most setups, but it's the upgrade path when you outgrow basic HNSW.
-</Accordion>
+## How do you expose pgAdmin securely with Cloudflare Tunnel?
 
-## Configure Cloudflare Tunnel for secure remote access
+Route a subdomain through Cloudflare Tunnel to `http://localhost:5016` and gate it with Cloudflare Access so you never open a public firewall port on your VPS. Your server IP stays hidden, and TLS terminates at Cloudflare's edge.
 
-Instead of opening PGAdmin's port directly to the internet, you can expose it through a Cloudflare Tunnel. You get SSL, DDoS protection, and Cloudflare Access policies. Your VPS IP address stays hidden.
+1. In Cloudflare Zero Trust, open **Networks** > **Tunnels** and select your tunnel.
+2. Open the **Public Hostname** tab and click **Add a public hostname**.
+3. Pick a subdomain (such as `pgadmin.yourdomain.com`), set **Service Type** to `HTTP`, and set **URL** to `localhost:5016`.
+4. Save the hostname, then add a Cloudflare Access policy requiring email OTP or GitHub/Google SSO before anyone reaches the pgAdmin login screen.
 
-1. In the Cloudflare dashboard, go to **Access → Tunnels**.
-2. Select your existing tunnel (or create a new one).
-3. Add a hostname mapping your subdomain (e.g., `pgadmin.yourdomain.com`) to the service `http://localhost:5016`.
-4. Save and wait for the tunnel to connect.
+<Picture formats={["webp"]} fallbackFormat="webp" src={imag1} alt="Cloudflare Zero Trust Public Hostname screen mapping a subdomain to a local Docker HTTP service" />
 
-<Picture formats={["webp"]} fallbackFormat="webp" src={imag1} alt="Cloudflare Tunnel configuration connecting a subdomain to pgvector PGAdmin Docker container on port 5016" />
-
-Once the tunnel is active, access PGAdmin at `https://pgadmin.yourdomain.com` with full Cloudflare protection.
+*Cloudflare Zero Trust Public Hostname form (UI captured January 2024; Subdomain, Domain, HTTP Type, and local URL fields still match; point URL to `localhost:5016`).*
 
 <Notice type="info" title="Alternative reverse proxies">
-You can also [set up Traefik as your reverse proxy](https://www.bitdoze.com/traefik-proxy-docker/) or [use CloudPanel as a reverse proxy with Docker](https://www.bitdoze.com/cloudpanel-setup-dockge/) instead of Cloudflare Tunnel. Pick whichever fits your stack.
+If you prefer self-hosted TLS on the VPS instead of Cloudflare Tunnel, put pgAdmin behind a [Traefik reverse proxy in Docker](/traefik-proxy-docker/) or use [CloudPanel as a reverse proxy with Docker](/cloudpanel-setup-dockge/).
 </Notice>
 
-## Security best practices for your pgvector Docker setup
+## Security hardening for pgvector on Docker
 
-The updated compose file already addresses the biggest security issues from the original article. Here's the full picture:
+Published Docker ports bypass UFW by default on Linux because Docker writes directly into iptables. Hardening this stack comes down to two controls:
 
-### Remove POSTGRES_HOST_AUTH_METHOD=trust
+### Keep both ports bound to loopback
 
-Already done in the updated compose file. The old file included this setting, which disabled password authentication entirely. Anyone who could reach port 5432 could connect without credentials. If you're migrating from the old setup, verify that `POSTGRES_PASSWORD` is set and update any connection strings.
+Binding `127.0.0.1:5432:5432` and `127.0.0.1:5016:80` stops internet scanners from hitting PostgreSQL or pgAdmin even when UFW allows no inbound rules. An exposed `0.0.0.0:5432` container triggers abuse notices fast. See how [Docker bypasses Linux firewalls](/docker-bypasses-firewall/) and how to [fix a Hetzner BSI exposed-port report](/bsi-security-report-docker-ufw/) using loopback bindings and `DOCKER-USER` rules.
 
-### Bind Postgres to localhost
+### Patch pgvector CVEs and upgrade cleanly
 
-The compose file binds `127.0.0.1:5432:5432` instead of `0.0.0.0:5432:5432`. PGAdmin connects via Docker's internal network (not the host port), so this only affects external access. If you need to reach Postgres from another server, use SSH tunnels or a VPN.
+`CVE-2026-3172` (disclosed February 25, 2026) was a heap buffer overflow in parallel HNSW index builds affecting pgvector `0.6.0` through `0.8.1`. It could leak memory from other relations or crash PostgreSQL. Version `0.8.2` patched `CVE-2026-3172`, and versions `0.8.6` and `0.8.7` patched additional IVFFlat buffer overflows.
 
-A pgvector container published on `0.0.0.0:5432` is exactly what a BSI report flags; the [guide to fixing such a report](/bsi-security-report-docker-ufw/) shows the loopback binding and the ufw and DOCKER-USER rules.
-
-### Use strong passwords and secure your .env
-
-Don't use `pass` or `pgpass` as your Postgres password. Generate random strings:
+Running `pgvector/pgvector:1.0.0-pg18` includes every one of those fixes. To upgrade an existing database within the same PostgreSQL major version, pull the new tag and recreate the container. Then update the extension SQL metadata inside each database:
 
 ```bash
-# Generate a random password
-openssl rand -base64 32
+docker compose pull
+docker compose up -d
+docker compose exec db psql -U pguser -d vectors -c "ALTER EXTENSION vector UPDATE;"
 ```
 
-Add `.env` to `.gitignore`. For production, consider [securing your Docker Compose credentials](https://www.bitdoze.com/docker-compose-secrets/) with Docker secrets or a vault.
-
-### Keep pgvector updated
-
-<Notice type="error" title="CVE-2026-3172: critical security fix">
-pgvector 0.8.0-0.8.1 had a heap buffer overflow vulnerability (CVE-2026-3172) in parallel HNSW index builds. pgvector 0.8.2 fixed it. The `pgvector/pgvector:pg17` tag currently ships 0.8.5, which is safe. If you're running an older version, update immediately:
-
-```bash
-docker compose pull && docker compose up -d
-```
-</Notice>
-
-Periodically check for updates. The `pgvector/pgvector:pg17` tag follows the latest pgvector release for PostgreSQL 17. A `docker compose pull && docker compose up -d` gets you the latest patch.
+Verify the running version afterward with `SELECT extversion FROM pg_extension WHERE extname = 'vector';`.
 
 ## How do you back up and restore pgvector?
 
-Run `docker compose exec db pg_dump -U pguser vectors` for a live backup and pipe the dump into `psql` to restore it. The original article didn't mention backups, and for a self-hosted database that was a gap.
+Run `docker compose exec -T db pg_dump -U pguser vectors` for a consistent live SQL backup, and pipe the file into `psql` to restore both the `vector` extension and HNSW indexes into a clean database.
 
 ```bash
-# Backup a single database
-docker compose exec db pg_dump -U pguser vectors > backup_$(date +%F).sql
+# Back up one database while Postgres stays online
+docker compose exec -T db pg_dump -U pguser vectors > backup_$(date +%F).sql
 
-# Backup the entire cluster (all databases)
-docker compose exec db pg_dumpall -U pguser > full_backup_$(date +%F).sql
+# Back up all databases and roles in the cluster
+docker compose exec -T db pg_dumpall -U pguser > full_backup_$(date +%F).sql
 
-# Restore from backup
-docker compose exec -T db psql -U pguser vectors < backup_2026-07-21.sql
+# Restore into a fresh database
+docker compose exec -T db psql -U pguser -d postgres -c "CREATE DATABASE vectors_restore OWNER pguser;"
+docker compose exec -T db psql -U pguser -d vectors_restore < backup_2026-12-11.sql
 ```
 
-For automated backups, add `pg_dump` to a cron job and sync the output to S3-compatible storage. The `./local_pgdata` volume directory can also be backed up directly, but stop the container first for a consistent snapshot, or use `pg_dump` for a live backup.
+In the 2026-12-11 lab verification, restoring the `pg_dump` output into a fresh database recreated `pgvector 1.0.0`, all rows, and the `documents_embedding_hnsw_idx` HNSW index with zero errors.
 
-<Notice type="warning" title="Never back up the raw data directory while Postgres is running">
-File-level copies of `./local_pgdata` while Postgres is up can produce inconsistent snapshots. Use `pg_dump` for live backups, or `docker compose stop db` before copying the volume.
+Automate the dump with cron and copy the resulting file off the VPS to S3 or Cloudflare R2. For GUI-driven encrypted schedules, check [Pluton self-hosted backups with Restic and Rclone](/pluton-self-hosted-backup/) or [Dokploy backups to Cloudflare R2](/dokploy-backups-cloudflare-r2/).
+
+<Notice type="warning" title="Never copy live Postgres data files">
+Copying the underlying `pgdata` volume directory while PostgreSQL is running risks corrupting your backup. Always use `pg_dump` for online backups, or stop the `db` container before snapshotting the volume.
 </Notice>
 
-## Scaling beyond the basics: halfvec, pgvectorscale and more
+## Scaling pgvector: `halfvec`, quantization, and `pgvectorscale`
 
-Once you have the basic setup running, pgvector has a few settings that matter when your workload grows:
+Once your table grows past a few hundred thousand vectors, four knobs cut RAM usage and keep queries fast inside PostgreSQL:
 
-**`halfvec` type** (pgvector 0.7.0+) stores vectors at half precision: 2 bytes per dimension instead of 4. OpenAI 1536-dim embeddings go from ~6 KB to ~3 KB each. Halves storage and memory costs.
+- **`halfvec` (2 bytes per dimension).** Halves vector storage and index RAM compared to 4-byte float32, and raises the HNSW ceiling from 2,000 to 4,000 dimensions. Index an existing `vector` column with an expression index: `CREATE INDEX ON items USING hnsw ((embedding::halfvec(1536)) halfvec_cosine_ops);`.
+- **`binary_quantize()` (1 bit per dimension).** Compresses embeddings up to 64,000 indexed dimensions. Fetch the top 20 candidates by Hamming distance (`<~>`), then re-rank those 20 rows by exact cosine distance (`<=>`) against the original vector.
+- **`sparsevec` (up to 1,000 non-zero elements).** Stores high-dimensional vectors where most entries are zero, useful for hybrid lexical and semantic retrieval.
+- **`hnsw.ef_search` (default `40`).** Raise it per session (`SET LOCAL hnsw.ef_search = 100;`) when you need higher recall and can spend extra milliseconds.
 
-**`sparsevec` type** (pgvector 0.7.0+): sparse vectors for high-dimensional data where most values are zero. Useful for text search embeddings that use sparse representations.
-
-**Binary quantization** via `binary_quantize()`: compress vectors to 1-bit per dimension. It saves storage at the cost of some recall accuracy. Good for initial filtering before a more precise reranking step.
-
-**`ef_search` tuning**: HNSW parameter that trades query speed for recall accuracy. Higher values = better recall, slower queries. Default is 40; bump to 100+ for critical accuracy requirements.
-
-<Accordion label="Install pgvectorscale alongside pgvector" group="scaling">
-For higher-scale workloads, TimescaleDB's `pgvectorscale` adds StreamingDiskANN indexing:
-
-```sql
-CREATE EXTENSION IF NOT EXISTS vectorscale CASCADE;
-CREATE INDEX ON items USING diskann (embedding vector_cosine_ops);
-```
-
-This installs alongside pgvector (the `CASCADE` flag handles dependencies). DiskANN is designed for datasets in the tens of millions of vectors where HNSW memory usage becomes prohibitive.
+<Accordion label="When and how to add pgvectorscale (StreamingDiskANN)" group="scaling">
+Timescale's open-source `pgvectorscale` extension adds StreamingDiskANN indexing on top of pgvector for datasets in the tens of millions of vectors where HNSW RAM usage gets expensive. It ships in Timescale's Docker image rather than `pgvector/pgvector`. Enable it with `CREATE EXTENSION IF NOT EXISTS vectorscale CASCADE;` and `CREATE INDEX ON items USING diskann (embedding vector_cosine_ops);`. Timescale's published benchmarks report lower latency and higher throughput than Pinecone's older s1 pod index at 99% recall (vendor-reported figures, unverified in lab testing).
 </Accordion>
 
-## Use pgvector/pgvector:pg17, verify the extension, index with HNSW
+## Next steps with your self-hosted Postgres stack
 
-You now have a self-hosted vector database running PostgreSQL 17 with pgvector 0.8.5 behind a PGAdmin web interface, all on Docker Compose. The cost is whatever your VPS runs you (€5-15/month on [Hetzner](https://go.bitdoze.com/hetzner) or [Hostinger VPS](https://go.bitdoze.com/hostinger-vps)). No per-query charges, no vendor lock-in, no pricing surprises.
+You now have PostgreSQL 18.7 with pgvector 1.0.0 and pgAdmin 4 v9.20.0 running on Docker Compose with loopback-only bindings, verified HNSW similarity search, and a tested `pg_dump` restore path. Start with `vector` or `halfvec` plus an HNSW index, then move to binary quantization or `pgvectorscale` only when RAM measurements show the graph no longer fits in memory.
 
-Start with the basic setup. Verify the extension works, create an HNSW index, and run a few similarity queries. When you outgrow the basics, reach for `halfvec` or pgvectorscale.
+Vector search is only one service PostgreSQL can absorb. Read [what Postgres can replace](/what-postgres-replaces/) for caches, queues, and full-text search on the same database. Check the [PostgreSQL 19 release guide](/postgresql-19-whats-new/) before your next major upgrade, or compare [self-hosted server panels](/best-self-hosted-panels/) for managing multiple stacks.
 
-pgvector is only one swap, by the way. [What Postgres can replace in 2026](/what-postgres-replaces/) covers cache, search, queues, and cron with the same trade-off approach, and the [PostgreSQL 19 guide](/postgresql-19-whats-new/) walks through the newest core release and what to check before upgrading a Docker database stack.
+<Button text="Get a VPS on Hetzner" link="https://go.bitdoze.com/hetzner" variant="solid" color="green" size="lg" icon="arrow-right" />
 
-If you're building out your self-hosted stack, explore more [self-hosted Docker containers for your home server](https://www.bitdoze.com/docker-containers-home-server/) or check out [self-hosted server management panels](https://www.bitdoze.com/best-self-hosted-panels/) for managing multiple services.
+## FAQ
 
-<Button text="Get a VPS and start" link="https://go.bitdoze.com/hetzner" variant="solid" color="green" size="lg" icon="arrow-right" />
+<Accordion label="Does pgvector 1.0 support PostgreSQL 17, 18, and 19?" group="faq">
+Yes. pgvector 1.0.0 supports PostgreSQL 15, 16, 17, 18, and 19, and dropped support for PostgreSQL 13 and 14. Official Docker Hub images publish pinned tags for each release, including `1.0.0-pg17`, `1.0.0-pg18`, and `1.0.0-pg19`.
+</Accordion>
+
+<Accordion label="Why does PostgreSQL 18 fail to start with a /var/lib/postgresql/data mount?" group="faq">
+PostgreSQL 18 changed the Docker image data layout so `PGDATA` lives inside a versioned subdirectory (`/var/lib/postgresql/18/docker`). Mounting a host folder or volume directly at `/var/lib/postgresql/data` triggers a startup error; mount `/var/lib/postgresql` on PG 18 and PG 19, and keep `/var/lib/postgresql/data` only on PG 17 or earlier.
+</Accordion>
+
+<Accordion label="Why should I bind PostgreSQL to 127.0.0.1 instead of 0.0.0.0?" group="faq">
+Docker maps published ports to `0.0.0.0` by default and inserts iptables rules that bypass UFW. That exposes port 5432 to internet scanners. Binding `127.0.0.1:5432:5432` limits host access to local processes while pgAdmin and other Compose services still connect to `db:5432` over Docker's private bridge network.
+</Accordion>
+
+<Accordion label="How do I upgrade an existing pgvector 0.8 container to 1.0.0 without losing data?" group="faq">
+Take a `pg_dump` backup first and stay on your current PostgreSQL major version tag (for example `pgvector/pgvector:1.0.0-pg17-bookworm` on a Bookworm volume). Pull and recreate the container, then run `ALTER EXTENSION vector UPDATE;` inside each database. If you move from Bookworm to the new Trixie default tag, reindex and run `ALTER DATABASE vectors REFRESH COLLATION VERSION;` to clear the glibc collation warning.
+</Accordion>
+
+<Accordion label="Can pgvector handle 3,072-dimension embeddings like OpenAI text-embedding-3-large?" group="faq">
+Yes, with half-precision indexing or dimension reduction. Full-precision `vector` HNSW indexes cap at 2,000 dimensions, while `halfvec` indexes up to 4,000 dimensions and `bit` binary quantization indexes up to 64,000 dimensions.
+</Accordion>
+
+<Accordion label="How much RAM does a VPS need for pgvector with HNSW indexes?" group="faq">
+A 4 GB RAM VPS handles tens to low hundreds of thousands of 1,536-dimension embeddings, especially with `halfvec` columns (about 3 KB per vector before graph overhead). Set `shared_buffers` to roughly 25% of host RAM, raise `maintenance_work_mem` during index builds, and match `shm_size` in `compose.yaml` to prevent shared-memory crashes.
+</Accordion>
+
+<Accordion label="When should I use pgvectorscale instead of native pgvector HNSW?" group="faq">
+Stay on native pgvector HNSW while your index fits in server RAM, since setup and upgrades stay tied to one official image. Look at Timescale's `pgvectorscale` (StreamingDiskANN) when your dataset reaches tens of millions of vectors and in-memory HNSW graphs become too costly to host.
+</Accordion>

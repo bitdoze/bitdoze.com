@@ -1,20 +1,15 @@
 ---
 date: 2024-07-12
-lastmod: 2026-07-31T00:00:00Z
-title: "How to Secure an SSH Server in Linux: Hardening Guide"
-meta_title: "Secure SSH Server Linux: Hardening Guide"
-description: "Secure your Linux SSH server with this hardening guide. Covers key-based auth, sshd_config best practices, fail2ban, firewall rules, and OpenSSH security."
+lastmod: 2026-12-11T00:00:00Z
+title: "How to secure an SSH server in Linux: hardening guide"
+meta_title: "How to secure an SSH server in Linux: hardening guide"
+description: "Secure an SSH server in Linux with Ed25519 keys, 01-hardening.conf drop-ins, Ubuntu 24.04 ssh.socket port rules, UFW, Fail2ban, and OpenSSH 10.6 checks."
 image: "../../assets/images/24/07/secure-ssh-server.jpeg"
-categories:
-  - linux
-authors:
-  - Dragos
-tags:
-  - ssh
-  - openssh
-  - server-hardening
+categories: ["linux"]
+authors: ["Dragos"]
+tags: ["ssh", "openssh", "server-hardening"]
 canonical: "https://www.bitdoze.com/secure-ssh-server-linux/"
-quickAnswer: "With key login working: set PermitRootLogin no and PasswordAuthentication no, then sudo sshd -t && sudo systemctl restart sshd."
+quickAnswer: "With key login tested: put PermitRootLogin no and PasswordAuthentication no in /etc/ssh/sshd_config.d/01-hardening.conf, run sudo sshd -t, then restart ssh (Ubuntu/Debian) or sshd (RHEL/Fedora)."
 ---
 
 import Notice from "@components/widgets/Notice.astro";
@@ -25,88 +20,117 @@ import Accordion from "@components/widgets/Accordion.astro";
 
 *Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
 
-To secure an SSH server in Linux, set `PermitRootLogin no` and `PasswordAuthentication no` in a drop-in file under `/etc/ssh/sshd_config.d/`, then check the file with `sudo sshd -t` and apply it with `sudo systemctl restart sshd`. SSH is the first thing attackers probe when a VPS comes online, and an unsecured sshd ends in unauthorized access and compromised infrastructure.
+Set `PermitRootLogin no` and `PasswordAuthentication no` in `/etc/ssh/sshd_config.d/01-hardening.conf`, run `sudo sshd -t`, and restart `ssh`. Use `sshd` on RHEL or Fedora, and keep one live session open while testing.
 
-The steps below go from a default sshd_config to a production-hardened setup. Every recommendation follows current OpenSSH behavior (10.x as of 2025), not blog posts that still reference protocol 1 or deprecated directives.
+Automated scanners probe port 22 within minutes of a VPS coming online. The steps below move a default `sshd_config` to a verified production setup. They cover Ubuntu 24.04 `ssh.socket` activation, OpenSSH drop-in precedence, and OpenSSH 10.6 defaults.
 
-If you need a server to practice on, [Hetzner Cloud](https://go.bitdoze.com/hetzner) offers VPS instances starting at ~€4/month, enough to test every step here. Need someone to audit or harden a production box for you? See my [VPS setup and hardening service](/services/vps-server-setup/) or browse all [Bitdoze consulting services](/services/).
+If you need a server to practice on, [Hetzner Cloud](https://go.bitdoze.com/hetzner) offers small VPS instances for testing every step here. Need someone to audit or harden a production server for you? See my [VPS setup and hardening service](/services/vps-server-setup/) or browse all [Bitdoze consulting services](/services/).
 
-_VPS prices jumped across the board in 2026. If you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
+*VPS prices climbed across providers in 2026. If you are weighing a rented box against local hardware, see [what changed and when a mini PC wins](/vps-price-increases/).*
 
-<Notice type="warning" title="regreSSHion (CVE-2024-6387)">
-If you're running OpenSSH 8.5p1 through 9.7p1, you had a critical unauthenticated remote code execution vulnerability (regreSSHion, discovered by Qualys). It was fixed in OpenSSH 9.8 (July 2024). Update your SSH server immediately before doing anything else: `sudo apt update && sudo apt install openssh-server` (or `sudo dnf update openssh-server` on RHEL/Fedora).
+<Notice type="info" title="Tested on 2026-12-11">
+Local `ssh-keygen`, `sshd -t`, `sshd -T`, `sshd_config.d` precedence, `ssh -Q`, and `ssh.socket` checks ran on `Ubuntu 24.04.3 LTS` with `OpenSSH_9.6p1` (`1:9.6p1-3ubuntu13.20`) on `2026-12-11`. Official OpenSSH release notes, OpenBSD `sshd_config(5)`, and `ssh-audit.com` supplied the OpenSSH 10.0 through `10.6p2` (released November 5, 2026), `PerSourcePenalties`, and `ssh-audit` details checked on `2026-12-11`. Both OpenSSH 9.6p1 and OpenSSH 9.8+/10.x paths carry explicit version labels below.
 </Notice>
 
-## Understanding SSH
+<Notice type="warning" title="regreSSHion (CVE-2024-6387) and LTS backports">
+OpenSSH 8.5p1 through 9.7p1 shipped with an unauthenticated remote code execution bug (CVE-2024-6387, fixed upstream in OpenSSH 9.8 in July 2024). LTS distributions like Ubuntu 24.04 stay on `9.6p1` and backport security fixes into the package (`1:9.6p1-3ubuntu13.20` patches CVE-2024-6387, CVE-2025-26465, and CVE-2025-26466). Run `sudo apt update && sudo apt install openssh-server` (or `sudo dnf update openssh-server` on RHEL/Fedora) before changing any config.
+</Notice>
 
-SSH is a cryptographic protocol for secure remote access over an unsecured network. It replaced Telnet and rsh in the mid-1990s and has become the standard for remote server management on Linux, BSD, and macOS.
+## Fast VPS baseline vs strict production hardening
 
-SSH operates on a client-server model:
+Most Linux operators fall into one of two needs: locking down a fresh VPS in five minutes, or hardening an internet-facing production host against audits and credential theft. Pick the tier that fits your risk level, then layer controls from the top down.
 
-1. The client initiates a connection to the SSH server
-2. The server sends its public key to the client
-3. The client verifies the server's identity (or prompts you to accept it)
-4. The client and server establish an encrypted channel
-5. User authentication takes place (public key, password, etc.)
-6. After authentication, the session starts
+| Control | Fast 5-minute VPS baseline | Strict production hardening |
+| --- | --- | --- |
+| Key authentication | Ed25519 key (`ssh-keygen -t ed25519 -a 100`) | Ed25519 or hardware FIDO2 key (`ed25519-sk`) + TOTP 2FA |
+| Root & passwords | `PermitRootLogin no`, `PasswordAuthentication no` in `01-hardening.conf` | Same, plus `AllowUsers` / `AllowGroups` allowlist |
+| Network exposure | UFW or firewalld allowing TCP 22 (plus `DOCKER-USER` if running Docker) | SSH bound to [Tailscale](/tailscale-setup-guide/) or [Headscale](/headscale-self-hosted-tailscale-setup/) VPN only |
+| Brute-force layer | Built-in `PerSourcePenalties` (OpenSSH 9.8+) or Fail2ban (Ubuntu 24.04) | Fail2ban or [CrowdSec](/crowdsec-secure-server/) firewall bouncer |
+| Crypto & forwarding | OpenSSH defaults + `MaxAuthTries 3` | Explicit `KexAlgorithms`/`Ciphers`/`MACs`, `RequiredRSASize 3072`, forwarding disabled |
+| Verification | `sudo sshd -t` and `sudo sshd -T` | Same, plus `ssh-audit` and `LogLevel VERBOSE` |
 
-| Component  | Description                                                                         |
-| ---------- | ----------------------------------------------------------------------------------- |
-| SSH Server | The program (sshd) running on the remote machine that listens for incoming connections |
-| SSH Client | The program (ssh) used to connect to an SSH server                                   |
-| Encryption | Algorithms used to secure the communication channel (key exchange, ciphers, MACs)    |
+![SSH defense-in-depth layers on Linux showing firewall, brute-force throttling, sshd_config.d hardening, and key authentication](../../assets/images/24/07/secure-ssh-server-linux-layers.webp)
+
+*Four SSH defense-in-depth layers on Linux; the fast baseline covers Layers 1, 2, and 4, while strict hardening locks down all four.*
+
+## How SSH authentication and encryption work
+
+SSH is a cryptographic protocol for remote administration over untrusted networks. It replaced Telnet and rsh in the mid-1990s and handles server access across Linux, BSD, and macOS.
+
+Every SSH connection follows six steps:
+
+1. The client opens a TCP connection to the SSH daemon (`sshd`).
+2. The server sends its public host key to prove its identity.
+3. The client checks that host key against `~/.ssh/known_hosts` (or prompts on first connect).
+4. Both sides run key exchange (KEX) to derive symmetric session keys.
+5. The server authenticates the user via public key, certificate, FIDO2 token, or password.
+6. The encrypted shell, SFTP, or tunnel channel opens.
+
+| Component | Role |
+| --- | --- |
+| SSH server (`sshd`) | Daemon listening on the remote host (split into `sshd`, `sshd-session`, and `sshd-auth` in OpenSSH 10.0+) |
+| SSH client (`ssh`) | Command-line client initiating connections and presenting keys |
+| Crypto suite | Key exchange (KEX), symmetric ciphers, and MACs protecting the channel |
 
 <Notice type="info">
-Modern OpenSSH (7.6+, released 2017) supports only SSH protocol version 2. Protocol 1 was removed entirely, there is no `Protocol` directive to configure. You're already using protocol 2.
+OpenSSH 7.6 and newer (released in 2017) support only SSH protocol version 2. OpenSSH removed protocol 1 completely, so no `Protocol 2` directive remains to configure.
 </Notice>
 
-If you manage Linux servers regularly, you'll want a solid grasp of [essential Linux commands](/linux-commands/) alongside SSH.
+If you administer Linux servers daily, pair SSH hardening with [essential Linux commands](/linux-commands/) for fast diagnostics.
 
 ## Basic SSH server security measures
 
-Do these on a new server before anything else.
+Complete these four steps on every new Linux server before deploying applications.
 
-### Disable Root Login
+### Disable root login
 
-Allowing direct root login via SSH gives attackers half the battle. They only need to crack one password or find one key to own the entire system.
-
-Edit `/etc/ssh/sshd_config` (or use a drop-in file, more on that later):
+Direct root login hands attackers a known username with full privileges. Create a normal sudo user first, verify `sudo -v` works, then block root SSH login inside `/etc/ssh/sshd_config.d/01-hardening.conf`:
 
 ```sh
-PermitRootLogin no
+echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/01-hardening.conf > /dev/null
 ```
 
-Test the config before restarting:
+Test syntax, then restart the right systemd unit for your distribution. On Ubuntu 24.04 LTS, the unit is `ssh` (running `systemctl restart sshd` fails with `Unit sshd.service could not be found` when `ssh.socket` is active and `ssh.service` is disabled, verified on 2026-12-11).
 
+<Tabs>
+<Tab name="Ubuntu/Debian">
+```sh
+sudo sshd -t
+sudo systemctl restart ssh
+```
+</Tab>
+<Tab name="RHEL/Fedora">
 ```sh
 sudo sshd -t
 sudo systemctl restart sshd
 ```
+</Tab>
+</Tabs>
 
-Verify it took effect:
+Confirm the effective value that `sshd` actually loaded:
 
 ```sh
 sudo sshd -T | grep permitrootlogin
 ```
 
-Expected output: `permitrootlogin no`
+Expected output: `permitrootlogin no`.
 
 <Notice type="warning" title="Keep an active session open">
-Before restarting sshd after any config change, always keep one SSH session open. Test the new config from a second terminal. If you lock yourself out, the open session is your lifeline. For remote servers, know where your provider's web console is (Hetzner, DigitalOcean, and [Vultr](https://go.bitdoze.com/vultr) all offer one).
+Always leave one working SSH terminal open whenever you edit `sshd_config` or firewall rules. Test the change from a second terminal window before closing the first. Know where your VPS provider's web console lives (Hetzner, DigitalOcean, and [Vultr](https://go.bitdoze.com/vultr) all provide browser console recovery).
 </Notice>
 
-### Use key-based authentication, not passwords
+### Use key-based authentication instead of passwords
 
-Key-based authentication is the single most important SSH security improvement you can make. A password falls to a brute-force loop; an Ed25519 key does not.
+Public-key authentication stops credential stuffing and dictionary attacks completely. An Ed25519 key pair resists brute-force loops that break passwords in minutes.
 
-Generate an Ed25519 key pair on your local machine:
+Generate an Ed25519 key on your workstation (`-a 100` increases passphrase key-derivation rounds):
 
 ```sh
-ssh-keygen -t ed25519 -a 100
+ssh-keygen -t ed25519 -a 100 -C "ops@example.com"
 ```
 
 <Notice type="info">
-Since OpenSSH 9.5 (Oct 2023), `ssh-keygen` generates Ed25519 keys by default. You can omit `-t ed25519` on modern systems. For legacy systems that don't support Ed25519, use `ssh-keygen -t rsa -b 4096`.
+Since OpenSSH 9.5 (October 2023), `ssh-keygen` creates Ed25519 keys by default, and OpenSSH 10.6 raised the default KDF rounds from 24 to 32. For hardware-backed production access, generate a FIDO2 key with `ssh-keygen -t ed25519-sk`. Use `ssh-keygen -t rsa -b 4096` only for legacy appliances that reject Ed25519.
 </Notice>
 
 Copy the public key to your server:
@@ -115,17 +139,17 @@ Copy the public key to your server:
 ssh-copy-id user@server_ip
 ```
 
-Test the login. You should connect without a password prompt:
+Test key login from a new terminal window. You should land in a shell without a server password prompt:
 
 ```sh
 ssh user@server_ip
 ```
 
-For more on generating and using SSH keys with specific services, see [this guide on linking GitHub with SSH keys](/link-github-with-ssh-maco-linux/).
+For setting up SSH keys with Git hosting as well, follow [linking GitHub with SSH keys on macOS and Linux](/link-github-with-ssh-maco-linux/).
 
-### Disable Password Authentication
+### Disable password authentication
 
-Once key-based auth is working, disable passwords entirely. Set these in your sshd_config or drop-in file:
+Only after key login works cleanly, turn off password and keyboard-interactive authentication in `/etc/ssh/sshd_config.d/01-hardening.conf`:
 
 ```sh
 PasswordAuthentication no
@@ -133,172 +157,100 @@ KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 ```
 
-Verify:
+Validate and restart (`ssh` on Ubuntu/Debian, `sshd` on RHEL/Fedora), then check the parsed result:
 
 ```sh
-sudo sshd -T | grep -i passwordauth
+sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication)'
 ```
 
-Expected output: `passwordauthentication no`
+Expected output: `passwordauthentication no`, `kbdinteractiveauthentication no`, and `pubkeyauthentication yes`.
 
-### Change the default SSH port (optional)
+### Change the default SSH port (optional, plus the Ubuntu 24.04 ssh.socket catch)
 
 <Notice type="warning">
-Changing the SSH port is optional. It reduces automated scan noise but doesn't stop targeted attacks. The measures above (key auth, no root login) matter far more. There are real operational costs: firewall rules, scripts, team muscle memory all need updating. I'd skip it for single-server setups and consider it only if you're seeing excessive log spam.
+Changing port 22 is optional. It cuts automated scan log noise, yet it does not stop a targeted scan with `nmap`. Key-only authentication and disabling root login do the real security work. Moving the port also adds friction to scripts, firewall rules, and teammate SSH configs, so I skip it on single-server setups unless log noise becomes annoying.
 </Notice>
 
-If you do change the port, update your firewall rules **before** restarting sshd:
+On RHEL, Fedora, Debian, and older Ubuntu releases running `ssh.service`, changing `Port 2222` in `/etc/ssh/sshd_config.d/01-hardening.conf`, opening the firewall port, and restarting `sshd` (or `ssh`) is enough.
 
-```sh
-# In /etc/ssh/sshd_config
-Port 2222
-```
+**Ubuntu 24.04 LTS behaves differently.** On Ubuntu 24.04 (`Ubuntu 24.04.3 LTS` verified on 2026-12-11), systemd enables `ssh.socket` and leaves `ssh.service` disabled. Systemd binds port 22 directly through `/usr/lib/systemd/system/ssh.socket`, which sets `ListenStream=0.0.0.0:22`, `ListenStream=[::]:22`, and `BindIPv6Only=ipv6-only`.
 
+Restarting `ssh.service` alone does not rebind `ssh.socket`. A bare `ListenStream=2222` override binds IPv6 only because of `BindIPv6Only=ipv6-only`, which locks out IPv4 clients.
+
+You have two clean options on Ubuntu 24.04:
+
+<Tabs>
+<Tab name="Option A: Override ssh.socket (IPv4 + IPv6)">
 ```sh
-# Update firewall first
+# 1. Open the new port in UFW first
 sudo ufw allow 2222/tcp
-sudo ufw deny 22/tcp   # optional: close the old port
-sudo sshd -t && sudo systemctl restart sshd
+
+# 2. Override ssh.socket (empty ListenStream= clears port 22)
+sudo systemctl edit ssh.socket
 ```
 
-Test from a new terminal before closing your current session:
+Paste both IPv4 and IPv6 addresses into the editor:
+
+```ini
+[Socket]
+ListenStream=
+ListenStream=0.0.0.0:2222
+ListenStream=[::]:2222
+```
+
+Reload systemd, restart the socket, and confirm both families listen on 2222:
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl restart ssh.socket
+ss -tlnp | grep 2222
+```
+</Tab>
+<Tab name="Option B: Switch to ssh.service">
+```sh
+# 1. Open the new port in UFW first
+sudo ufw allow 2222/tcp
+
+# 2. Set Port 2222 in /etc/ssh/sshd_config.d/01-hardening.conf
+echo "Port 2222" | sudo tee -a /etc/ssh/sshd_config.d/01-hardening.conf > /dev/null
+
+# 3. Disable socket activation and run ssh.service directly
+sudo sshd -t
+sudo systemctl disable --now ssh.socket
+sudo systemctl enable --now ssh.service
+ss -tlnp | grep 2222
+```
+</Tab>
+</Tabs>
+
+Test the new port from a second terminal before closing port 22 or your existing session:
 
 ```sh
 ssh -p 2222 user@server_ip
 ```
 
-## Advanced SSH hardening techniques
+Once verified, remove the old firewall rule (`sudo ufw delete allow 22/tcp`).
 
-The settings below tighten sshd against brute force, abandoned sessions and weak algorithms.
+## Why does 90-hardening.conf fail on Ubuntu cloud servers?
 
-### Limit user access with AllowUsers or AllowGroups
+OpenSSH reads `/etc/ssh/sshd_config.d/*.conf` in lexical order and keeps the first value it sees for almost every directive. When cloud-init drops `50-cloud-init.conf` with `PasswordAuthentication yes`, OpenSSH reads `90-hardening.conf` second and ignores its duplicate directives.
 
-Restrict which users can log in via SSH:
+![Comparison diagram showing why 50-cloud-init.conf overrides 90-hardening.conf while 01-hardening.conf wins under OpenSSH first-match-wins precedence](../../assets/images/24/07/secure-ssh-server-linux-dropin-precedence.webp)
 
+*Tested with `sshd -T` on OpenSSH 9.6p1 (2026-12-11): `01-hardening.conf` overrides `50-cloud-init.conf` because OpenSSH keeps the first value it parses.*
+
+This trap catches many Ubuntu and Debian cloud servers. A local test on `OpenSSH 9.6p1` (`2026-12-11`) with `50-cloud-init.conf` setting `PasswordAuthentication yes` and `90-hardening.conf` setting `no` still returned `passwordauthentication yes` in `sshd -T`. Renaming the drop-in to `01-hardening.conf` flipped `sshd -T` to `passwordauthentication no`.
+
+### Create a clean 01-hardening.conf drop-in
+
+Use `sudo tee` instead of `sudo cat >`, because shell output redirection (`>`) runs before `sudo` and fails with permission denied under a normal user account.
+
+Pick the tab that matches your installed OpenSSH version (check with `sshd -V`). Putting `mlkem768x25519-sha256` into `KexAlgorithms` on Ubuntu 24.04 (`OpenSSH 9.6p1`) fails `sshd -t` with `Unsupported KEX algorithm`, confirmed locally on `2026-12-11`.
+
+<Tabs>
+<Tab name="OpenSSH 9.9+ and 10.x (Debian 13, Fedora, Ubuntu 25.04+)">
 ```sh
-# Only these users can SSH in
-AllowUsers admin deploy
-
-# Or restrict by group
-AllowGroup sshusers
-```
-
-If `AllowUsers` is set, sshd denies every other user. You can use wildcards: `AllowUsers admin* deploy*`.
-
-Practical `Match` blocks let you apply rules per-user or per-address:
-
-```sh
-Match User git
-    ForceCommand internal-sftp
-    AllowTcpForwarding no
-
-Match Address 192.168.1.0/24
-    PasswordAuthentication yes
-```
-
-Verify:
-
-```sh
-sudo sshd -T | grep -i allowusers
-```
-
-### Implement two-factor authentication (2FA)
-
-2FA adds a TOTP code on top of key-based authentication. An attacker would need both your private key AND your phone.
-
-<Notice type="info">
-`ChallengeResponseAuthentication` is deprecated since OpenSSH 8.7 (2021). Use `KbdInteractiveAuthentication` instead. It's the same directive under a new name.
-</Notice>
-
-**1. Install Google Authenticator:**
-
-```sh
-sudo apt-get update
-sudo apt-get install libpam-google-authenticator
-```
-
-**2. Configure PAM.** Edit `/etc/pam.d/sshd` and add:
-
-```
-auth required pam_google_authenticator.so
-```
-
-**3. Update SSH config.** In `/etc/ssh/sshd_config` (or a drop-in like `sshd_config.d/90-2fa.conf`):
-
-```
-KbdInteractiveAuthentication yes
-UsePAM yes
-AuthenticationMethods publickey,keyboard-interactive
-```
-
-The `AuthenticationMethods publickey,keyboard-interactive` line requires **both** a key AND a 2FA code. Stronger than allowing either one alone.
-
-**4. Set up the authenticator** for each user:
-
-```sh
-google-authenticator
-```
-
-Follow the prompts to scan the QR code and save the emergency scratch codes.
-
-**5. Restart and test:**
-
-```sh
-sudo sshd -t && sudo systemctl restart sshd
-```
-
-Test from another terminal. You should be prompted for your key passphrase and then the TOTP code. If you hit issues, see [troubleshooting SSH authentication failures](/fix-ssh-too-many-authentication-failures/).
-
-### Configure idle timeout correctly
-
-Idle timeout disconnects inactive sessions, useful if someone walks away from a terminal.
-
-<Notice type="error" title="Breaking change in OpenSSH 8.2">
-The original version of this article recommended `ClientAliveCountMax 0`. Since OpenSSH 8.2 (Feb 2020), this **disables** connection killing entirely. It does NOT cause immediate termination. Use `ClientAliveCountMax 1` instead.
-</Notice>
-
-Correct configuration for a 5-minute timeout:
-
-```
-ClientAliveInterval 300
-ClientAliveCountMax 1
-```
-
-This sends a keepalive probe every 300 seconds. If the client doesn't respond to one probe, the connection is terminated (total ~5 minutes).
-
-| Desired Timeout | ClientAliveInterval | ClientAliveCountMax |
-| --------------- | ------------------- | ------------------- |
-| 5 minutes       | 300                 | 1                   |
-| 10 minutes      | 600                 | 1                   |
-| 15 minutes      | 900                 | 1                   |
-| 30 minutes      | 1800                | 1                   |
-
-### Enforce authentication limits
-
-Two directives that limit brute-force effectiveness per connection:
-
-```
-MaxAuthTries 3
-LoginGraceTime 30s
-```
-
-- `MaxAuthTries 3` (default: 6), limits auth attempts per connection
-- `LoginGraceTime 30s` (default: 120s), the window a client has to authenticate after connecting. OpenSSH 9.9+ adds random jitter (up to 4s) to this value.
-
-Both go in the drop-in config shown in the next section.
-
-## sshd_config hardening best practices
-
-One drop-in file holds every hardening directive shown here.
-
-### Use sshd_config.d/ for a clean configuration
-
-Modern distributions (Ubuntu 22.04+, Debian 12+, RHEL 9+) support `/etc/ssh/sshd_config.d/*.conf` for configuration snippets. This is the preferred way to harden without touching the main config file.
-
-Create a drop-in file with all your hardening settings:
-
-```sh
-sudo cat > /etc/ssh/sshd_config.d/90-hardening.conf << 'EOF'
+sudo tee /etc/ssh/sshd_config.d/01-hardening.conf > /dev/null << 'EOF'
 # Authentication
 PermitRootLogin no
 PasswordAuthentication no
@@ -316,29 +268,65 @@ AllowTcpForwarding no
 AllowAgentForwarding no
 X11Forwarding no
 
+# Logging
+LogLevel VERBOSE
+SyslogFacility AUTH
+
 # Minimum RSA key size
 RequiredRSASize 3072
 
-# Crypto hardening (verify with: ssh -Q kex/cipher/mac)
-KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512
+# Crypto hardening for OpenSSH 9.9+ / 10.x (verify with: ssh -Q kex)
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group18-sha512,diffie-hellman-group16-sha512
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes256-ctr
-MACs hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-128-etm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
 EOF
 ```
+</Tab>
+<Tab name="Ubuntu 24.04 LTS (OpenSSH 9.6p1)">
+```sh
+sudo tee /etc/ssh/sshd_config.d/01-hardening.conf > /dev/null << 'EOF'
+# Authentication
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+LoginGraceTime 30s
 
-Test and restart:
+# Idle timeout (5 min)
+ClientAliveInterval 300
+ClientAliveCountMax 1
+
+# Disable forwarding if not needed
+AllowTcpForwarding no
+AllowAgentForwarding no
+X11Forwarding no
+
+# Logging
+LogLevel VERBOSE
+SyslogFacility AUTH
+
+# Minimum RSA key size
+RequiredRSASize 3072
+
+# Crypto hardening for OpenSSH 9.6p1 (verify with: ssh -Q kex)
+KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group18-sha512,diffie-hellman-group16-sha512
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes256-ctr
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
+EOF
+```
+</Tab>
+</Tabs>
+
+Inspect any existing files inside `/etc/ssh/sshd_config.d/` so nothing sorts ahead of `01-hardening.conf`:
 
 ```sh
-sudo sshd -t && sudo systemctl restart sshd
+ls -la /etc/ssh/sshd_config.d/
 ```
-
-<Notice type="warning" title="Always test before restarting">
-Run `sudo sshd -t` before `sudo systemctl restart sshd`. This catches syntax errors that would prevent sshd from starting and lock you out. Keep one SSH session open while you test from another.
-</Notice>
 
 ### Restrict key exchange, ciphers, and MACs
 
-Explicit algorithm lists remove weak defaults. The list above is based on sshaudit.com recommendations. Before setting these, verify what your OpenSSH build supports:
+Explicit algorithm lists strip legacy CBC ciphers, SHA-1 MACs, and weak DH groups. Before pinning algorithms on any server, query what your exact OpenSSH binary supports:
 
 ```sh
 ssh -Q kex        # Key exchange algorithms
@@ -348,47 +336,171 @@ ssh -Q key        # Key types
 ssh -Q sig        # Signature algorithms
 ```
 
-If a client can't connect after you restrict algorithms, check both sides. The client needs to support at least one algorithm in your server's list. For SSH tunneling use cases, see [SSH port forwarding and tunneling](/ssh-tunneling-linux/) for context on what forwarding controls affect.
+If an older client fails to connect after pinning algorithms, check `ssh -Q kex` on the client side and confirm at least one shared entry exists. On OpenSSH 10.0 and newer, `sshd` already removes legacy finite-field Diffie-Hellman (`diffie-hellman-group*`) from its default KEX list.
 
 ### Set a minimum RSA key size (RequiredRSASize)
 
-`RequiredRSASize 3072` (available since OpenSSH 9.1) rejects RSA keys shorter than 3072 bits. This protects against weak keys from older clients or legacy automation scripts.
-
-If you use Ed25519 keys (recommended), this directive has no effect on them, but it rejects weak RSA keys from other sources.
+`RequiredRSASize 3072` (available since OpenSSH 9.1) forces `sshd` to reject RSA keys shorter than 3072 bits. OpenSSH 9.6p1 defaults to `requiredrsasize 1024`, so raising it blocks weak legacy RSA keys from older scripts while leaving Ed25519 keys unaffected.
 
 ### Disable unnecessary forwarding
 
-If your server doesn't need SSH tunneling, agent forwarding, or X11, disable them:
+If the server does not serve as a jump host or tunnel endpoint, turn off forwarding:
 
-```
+```text
 AllowTcpForwarding no
 AllowAgentForwarding no
 X11Forwarding no
 ```
 
-Or use the single option: `DisableForwarding yes`. This disables all forwarding features at once. Only do this if you don't need [SSH port forwarding and tunneling](/ssh-tunneling-linux/).
+You can also use the single directive `DisableForwarding yes`. OpenSSH 10.0 (April 2025) fixed a bug where `DisableForwarding yes` failed to disable X11 and agent forwarding on older releases, so explicit lines stay safer on Ubuntu 24.04 (`OpenSSH 9.6p1`). Leave `AllowTcpForwarding` enabled if you rely on [SSH port forwarding and tunneling](/ssh-tunneling-linux/).
 
 ### Test your config before restarting
 
-Two commands, in this order:
+Run two checks before restarting `sshd`:
 
 ```sh
-# Test syntax (catches errors before they lock you out)
+# 1. Catch syntax errors or unsupported algorithms
 sudo sshd -t
 
-# Dump effective config (shows values after all Match blocks and includes)
-sudo sshd -T | grep -E 'permitrootlogin|passwordauth|pubkeyauth|maxauthtries'
+# 2. Verify effective parsed values after all drop-ins and Match blocks
+sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication|maxauthtries|allowtcpforwarding|x11forwarding)'
 ```
 
-`sshd -T` shows the actual running configuration, not just what's in the file. That is how you confirm `Match` blocks and drop-in files applied.
+![Terminal capture running ssh-keygen for an Ed25519 key, sshd -t syntax validation, and sshd -T effective directive output in a test lab](../../assets/images/24/07/secure-ssh-server-linux-verify.webp)
+
+*Live terminal capture on OpenSSH 9.6p1 (Ubuntu 24.04.3 LTS, 2026-12-11) verifying Ed25519 key creation, `sshd -t` syntax validation, and effective `sshd -T` output against an isolated lab config.*
+
+`sshd -T` prints the real runtime configuration after evaluating `/etc/ssh/sshd_config.d/*.conf` and `Match` rules. Never trust file edits alone without checking `sshd -T`.
+
+## Advanced SSH hardening techniques
+
+Add these controls after `sshd -T` confirms your baseline drop-in works.
+
+### Limit user access with AllowUsers or AllowGroups
+
+Restrict SSH login to named accounts or a dedicated Linux group inside `01-hardening.conf`:
+
+```text
+# Allow only these users
+AllowUsers admin deploy
+
+# Or allow only members of a group (note the plural: AllowGroups)
+AllowGroups sshusers
+```
+
+The directive name is plural `AllowGroups`, not `AllowGroup` (`AllowGroup` fails `sshd -t` with `Bad configuration option`, verified locally on 2026-12-11). When you set `AllowUsers`, `sshd` rejects every unlisted account.
+
+Place `Match` blocks at the very bottom of your drop-in file, because every line after `Match` stays scoped to that block until the next `Match` or end of file:
+
+```text
+Match User sftpuser
+    ForceCommand internal-sftp
+    AllowTcpForwarding no
+
+Match Address 10.0.0.0/24
+    AllowTcpForwarding yes
+```
+
+Check the parsed user rule:
+
+```sh
+sudo sshd -T | grep -i allowusers
+```
+
+### Implement two-factor authentication (2FA)
+
+TOTP 2FA requires both your SSH private key and a rotating 6-digit code from an authenticator app. If a laptop key leaks, login still fails without the second factor.
+
+<Notice type="info">
+OpenSSH 8.7 (2021) deprecated `ChallengeResponseAuthentication`. Use `KbdInteractiveAuthentication` instead. Because OpenSSH uses first-match-wins, change `KbdInteractiveAuthentication` directly inside `01-hardening.conf` instead of adding a later file like `90-2fa.conf`.
+</Notice>
+
+**1. Install the PAM module (Ubuntu/Debian):**
+
+```sh
+sudo apt update
+sudo apt install libpam-google-authenticator
+```
+
+**2. Enable it in `/etc/pam.d/sshd`:**
+
+Add this line at the bottom of `/etc/pam.d/sshd`:
+
+```text
+auth required pam_google_authenticator.so
+```
+
+If you want only public-key + TOTP without PAM asking for the Linux account password, comment out `@include common-auth` in `/etc/pam.d/sshd`.
+
+**3. Require both key and TOTP in `/etc/ssh/sshd_config.d/01-hardening.conf`:**
+
+```text
+KbdInteractiveAuthentication yes
+UsePAM yes
+AuthenticationMethods publickey,keyboard-interactive
+```
+
+The comma in `publickey,keyboard-interactive` enforces **both** factors in sequence.
+
+**4. Enroll each SSH user:**
+
+```sh
+google-authenticator
+```
+
+Scan the QR code in your authenticator app and store the emergency scratch codes offline.
+
+**5. Validate and restart:**
+
+```sh
+sudo sshd -t && sudo systemctl restart ssh
+```
+
+Test from a new terminal window before closing your active session. If the client disconnects before prompting for TOTP, check [troubleshooting SSH too many authentication failures](/fix-ssh-too-many-authentication-failures/).
+
+### Configure idle timeout correctly
+
+Idle timeouts close abandoned terminals after a fixed quiet window.
+
+<Notice type="error" title="Breaking change since OpenSSH 8.2">
+Older guides recommend `ClientAliveCountMax 0`. Since OpenSSH 8.2 (February 2020), setting `ClientAliveCountMax 0` disables connection termination instead of closing idle sessions immediately. Always set `ClientAliveCountMax 1` or higher.
+</Notice>
+
+Set a 5-minute idle disconnect in `01-hardening.conf`:
+
+```text
+ClientAliveInterval 300
+ClientAliveCountMax 1
+```
+
+`sshd` sends one encrypted probe after 300 seconds of silence and closes the session if the client fails to reply.
+
+| Desired timeout | `ClientAliveInterval` | `ClientAliveCountMax` |
+| --- | --- | --- |
+| 5 minutes | 300 | 1 |
+| 10 minutes | 600 | 1 |
+| 15 minutes | 900 | 1 |
+| 30 minutes | 1800 | 1 |
+
+### Enforce authentication limits
+
+Tighten per-connection login windows so scanners waste fewer daemon slots:
+
+```text
+MaxAuthTries 3
+LoginGraceTime 30s
+```
+
+- `MaxAuthTries 3` (default `6`) cuts off failed attempts per TCP connection after three tries. On OpenSSH 10.6+, `PubkeyAuthOptions max-pk-ok:6` tracks public-key offer checks separately before counting against `MaxAuthTries`.
+- `LoginGraceTime 30s` (default `120s`) drops unauthenticated TCP sessions after 30 seconds. OpenSSH 9.9 and newer add up to 4 seconds of random jitter to this timer.
 
 ## Firewall configuration for SSH
 
-Firewall rules decide who can reach the SSH port before sshd sees a packet.
+Firewall rules drop unauthorized packets before they ever reach `sshd`.
 
 ### Using ufw (Ubuntu/Debian)
 
-ufw is the recommended firewall for Ubuntu and Debian:
+Allow SSH before enabling UFW so you do not cut off your active session:
 
 ```sh
 sudo ufw default deny incoming
@@ -398,13 +510,11 @@ sudo ufw enable
 sudo ufw status verbose
 ```
 
-If you changed your SSH port, replace `22` with your custom port number.
-
-If that host also runs Docker, the ufw rules in this section never see a published container port; the [BSI report walkthrough](/bsi-security-report-docker-ufw/) shows the DOCKER-USER rules that close them.
+On hosts running Docker, UFW rules do not filter published container ports. Follow the [BSI security report Docker and UFW walkthrough](/bsi-security-report-docker-ufw/) to close container ports through `DOCKER-USER`.
 
 ### Using firewalld (RHEL/Fedora)
 
-firewalld is the recommended firewall for RHEL, Fedora, and CentOS:
+Use `firewall-cmd` on RHEL, Rocky Linux, AlmaLinux, and Fedora:
 
 ```sh
 sudo firewall-cmd --permanent --add-service=ssh
@@ -414,64 +524,75 @@ sudo firewall-cmd --list-all
 
 ### Using iptables (advanced)
 
-iptables needs more rules for the same result:
+For direct netfilter control, combine stateful rules with connection rate limiting (which `ssh-audit` also recommends against DHEat denial-of-service floods):
 
 ```sh
 # Allow established connections
 iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 
-# Allow SSH (adjust port if necessary)
-iptables -A INPUT -p tcp --dport 22 -j ACCEPT
-
-# Rate-limit new connections (max 4 per minute)
+# Rate-limit new SSH connections (max 4 per 60 seconds per IP)
 iptables -A INPUT -p tcp --dport 22 -m state --state NEW -m recent --set
 iptables -A INPUT -p tcp --dport 22 -m state --state NEW -m recent --update --seconds 60 --hitcount 4 -j DROP
 
-# Drop everything else
+# Allow SSH
+iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+
+# Drop other unsolicited input
 iptables -A INPUT -j DROP
 ```
 
+### Restrict SSH to a private mesh VPN (strict production option)
+
+For production servers where you never want port 22 visible to the public internet, put SSH behind a WireGuard mesh VPN. Allow SSH only on the VPN interface, then remove the public port 22 rule:
+
+```sh
+sudo ufw allow in on tailscale0 to any port 22 proto tcp
+sudo ufw delete allow 22/tcp
+```
+
+See the [Tailscale setup guide](/tailscale-setup-guide/) for managed WireGuard + Tailscale SSH, or deploy a self-hosted control plane with the [Headscale setup guide](/headscale-self-hosted-tailscale-setup/).
+
 ### Docker and firewall bypass warning
 
-<Notice type="error" title="Docker bypasses your firewall">
-Docker manipulates iptables directly, potentially exposing container ports even if ufw or firewalld blocks them. If you run Docker on the same server as SSH, read the [dedicated guide on Docker bypassing firewall rules](/docker-bypasses-firewall/).
+<Notice type="error" title="Docker bypasses your host firewall">
+Docker writes directly to iptables NAT and FORWARD chains, so published container ports bypass UFW and firewalld default-deny rules. If Docker runs on the same host as SSH, read [how to fix Docker bypassing firewall rules](/docker-bypasses-firewall/).
 </Notice>
 
-After configuring your firewall, verify the SSH port is reachable: [check remote port connectivity](/check-remote-port-in-linux-nc/) using `nc` or `nmap`.
-
-For server-level intrusion prevention beyond firewalls, consider [CrowdSec](/crowdsec-secure-server/) as a complement to your firewall rules.
+After updating firewall rules, verify reachability from another machine by [checking remote port connectivity with nc](/check-remote-port-in-linux-nc/). For collaborative IP blocking across SSH and web ports, add [CrowdSec to your VPS](/crowdsec-secure-server/).
 
 ## How do you block SSH brute-force attempts?
 
-Two layers block SSH brute force. OpenSSH 9.8+ penalizes failing source IPs by default, and fail2ban bans them for longer, sends email alerts and covers other services too.
+On OpenSSH 9.8 and newer, built-in `PerSourcePenalties` throttles abusive source IPs automatically, while Fail2ban or CrowdSec adds longer firewall bans and multi-service coverage. Ubuntu 24.04 LTS (`OpenSSH 9.6p1`) lacks `PerSourcePenalties`, so pair key-only auth with Fail2ban or CrowdSec.
 
-### Built-in brute-force protection with PerSourcePenalties (OpenSSH 9.8+)
+- OpenSSH 9.8+ `PerSourcePenalties` runs with no extra package and caps refusal windows at `10m`.
+- Fail2ban and CrowdSec enforce longer firewall bans, send alerts, and cover services like Nginx and Postfix.
 
-OpenSSH 9.8 (July 2024) introduced `PerSourcePenalties`, a built-in penalty system that tracks and delays misbehaving source IPs. It's **on by default**.
+### Built-in protection with PerSourcePenalties (OpenSSH 9.8+)
 
-Default configuration:
+OpenSSH 9.8 (July 2024) added `PerSourcePenalties`, which runs by default without extra packages. The OpenBSD `sshd_config(5)` manual (checked on `2026-12-11`) lists these defaults:
 
-```
-PerSourcePenalties crash:90s authfail:30s noauth:10s
-PerSourcePenaltyExemptList 192.168.0.0/16
+```text
+PerSourcePenalties crash:90s authfail:5s invaliduser:5s noauth:1s refuseconnection:10s grace-exceeded:10s min:15s max:10m
 PerSourceNetBlockSize 32:128
+# Exempt trusted office NAT or bastion ranges:
+# PerSourcePenaltyExemptList 192.168.0.0/16
 ```
 
-How it works: IPs that trigger authentication failures get progressively longer delays before sshd responds. Crashes trigger a 90-second penalty, auth failures 30 seconds.
+Penalties accumulate per source IP (or `/32` IPv4 / `/128` IPv6 block) once a peer crosses the `15s` minimum threshold, up to a `10m` refusal window.
 
-<Notice type="info">
-`PerSourcePenalties` is on by default in OpenSSH 9.8+. If your server is behind a NAT gateway or reverse proxy, all clients may appear to come from the same IP. Tune `PerSourcePenaltyExemptList` to exempt your NAT range, or you'll penalize all clients when one misbehaves.
+<Notice type="warning" title="Version and NAT caveats for PerSourcePenalties">
+Ubuntu 24.04 LTS runs `OpenSSH 9.6p1`, which rejects `PerSourcePenalties` with `Bad configuration option` during `sshd -t` (verified on `2026-12-11`). Add these directives only on OpenSSH 9.8 or newer (Debian 13, Ubuntu 25.04+, Fedora, RHEL 10). If legitimate users share one NAT IP or jump host, add that CIDR to `PerSourcePenaltyExemptList` so one bad client does not block the whole team.
 </Notice>
 
-### Set up fail2ban for SSH
+### Set up Fail2ban for SSH
 
-fail2ban adds value beyond PerSourcePenalties: longer ban durations, email alerts, custom actions, and multi-service protection (not just SSH).
+Fail2ban adds longer firewall bans, email or webhook notifications, and jails for Nginx, Postfix, and other daemons. On Ubuntu 24.04 LTS, it is the primary brute-force blocker unless you run CrowdSec.
 
 <Tabs>
 <Tab name="Ubuntu/Debian">
 ```sh
-sudo apt-get update
-sudo apt-get install fail2ban
+sudo apt update
+sudo apt install fail2ban
 sudo systemctl enable fail2ban
 ```
 </Tab>
@@ -484,7 +605,7 @@ sudo systemctl enable fail2ban
 </Tab>
 </Tabs>
 
-Create `/etc/fail2ban/jail.local` (don't edit `jail.conf` directly, since package updates overwrite it):
+Create `/etc/fail2ban/jail.local` so package upgrades never overwrite your jail:
 
 ```ini
 [sshd]
@@ -496,269 +617,275 @@ bantime = 3600
 findtime = 600
 ```
 
-- `backend = systemd`: fail2ban reads journald instead of tailing `/var/log/auth.log`, which is more reliable on modern distros
-- `maxretry = 3`: three failed attempts trigger a ban
-- `bantime = 3600`: a ban lasts 1 hour
-- `findtime = 600`: the window for counting failures (10 minutes)
+- `backend = systemd` reads directly from `journald` instead of tailing `/var/log/auth.log` (important on Ubuntu 24.04 and Debian 12+, where default installs omit rsyslog).
+- `maxretry = 3` bans an IP after three failures inside `findtime = 600` (10 minutes) for `bantime = 3600` (1 hour).
 
-Start fail2ban:
+Restart and verify the active jail:
 
 ```sh
 sudo systemctl restart fail2ban
-```
-
-Verify it's running:
-
-```sh
 sudo fail2ban-client status sshd
 ```
 
 ## Monitor and log SSH access
 
+Hardening without log visibility hides compromised keys and misconfigured bots.
+
 ### Configure SSH logging
 
-Set verbose logging to capture key algorithm information and detailed auth events:
+Set verbose logging in `/etc/ssh/sshd_config.d/01-hardening.conf` so `sshd` logs the exact key fingerprint and algorithm used on every login:
 
-```
+```text
 LogLevel VERBOSE
 SyslogFacility AUTH
 ```
 
-View SSH logs with journalctl:
+Tail live SSH logs using the service unit name for your distro:
 
+<Tabs>
+<Tab name="Ubuntu/Debian">
 ```sh
-sudo journalctl -u sshd -f                    # Live tail
-sudo journalctl -u sshd --since "1 hour ago"  # Recent activity
-sudo sshd -T | grep -E 'loglevel|syslog'      # Check effective config
+sudo journalctl -u ssh -f
+sudo journalctl -u ssh --since "1 hour ago"
 ```
+</Tab>
+<Tab name="RHEL/Fedora">
+```sh
+sudo journalctl -u sshd -f
+sudo journalctl -u sshd --since "1 hour ago"
+```
+</Tab>
+</Tabs>
+
+On OpenSSH 9.8+, session log entries may appear under `sshd-session`, and OpenSSH 10.0+ logs pre-authentication events under `sshd-auth`. Filtering by systemd unit (`-u ssh` or `-u sshd`) captures all of them.
 
 ### Monitor SSH access attempts
 
-Practical commands for watching activity:
+Keep these quick audit commands handy when checking a server:
 
 ```sh
-sudo lastb                 # Failed login attempts
-who                        # Currently logged-in users
-sudo journalctl -u sshd | grep "Failed password" | tail -20   # Recent failed passwords
+sudo lastb                                                    # Recent failed login attempts
+who                                                           # Currently logged-in sessions
+sudo journalctl -u ssh | grep "Accepted publickey" | tail -20 # Recent key logins (use -u sshd on RHEL)
 ```
 
-For deeper monitoring, tools like OSSEC (host-based intrusion detection) or [server monitoring dashboards](/sever-monitoring/) give you alerting and trend analysis.
+For continuous metrics and downtime alerts across servers, combine host logs with [server and Docker monitoring tools](/sever-monitoring/) or a lightweight [Beszel and Uptime Kuma monitoring stack](/beszel-uptime-kuma/).
 
-## Keep OpenSSH updated and patched
+## How do you check and update OpenSSH on Linux?
 
-### Why CVE-2024-6387 (regreSSHion) matters
+Run `ssh -V` and `sshd -V` to print client and server versions, then update `openssh-server` with `apt` or `dnf`. On Ubuntu 24.04 LTS, distro maintainers backport security patches into the package, so check `dpkg -l openssh-server` rather than trusting the upstream version number alone.
 
-In July 2024, Qualys disclosed regreSSHion, a critical unauthenticated RCE in sshd affecting OpenSSH 8.5p1 through 9.7p1. A signal handler race condition allowed an attacker to execute arbitrary code as root without any credentials.
+```sh
+ssh -V                   # Client version
+sshd -V                  # Server version (OpenSSH 9.2+)
+dpkg -l openssh-server   # Exact Ubuntu/Debian patched package version
+```
 
-It was the most serious SSH vulnerability in years, and OpenSSH 9.8 fixed it.
+### Security patches from regreSSHion to OpenSSH 10.6p2
 
-Two more vulnerabilities were fixed in OpenSSH 9.9p2 (February 2025):
-- **CVE-2025-26465**: MITM impersonation when `VerifyHostKeyDNS` is enabled (off by default)
-- **CVE-2025-26466**: Memory/CPU DoS via SSH2_MSG_PING packets (mitigated by `PerSourcePenalties`)
+Keeping `openssh-server` patched closes active remote exploits:
 
-These are real-world reasons to keep OpenSSH updated. Not theoretical.
+- **OpenSSH 9.8 (July 2024)**: Fixed CVE-2024-6387 (regreSSHion unauthenticated RCE), split `sshd` into a small listener plus `sshd-session`, introduced `PerSourcePenalties`, and disabled DSA at compile time.
+- **OpenSSH 9.9p2 (February 2025)**: Fixed CVE-2025-26465 (MITM when `VerifyHostKeyDNS` is enabled) and CVE-2025-26466 (pre-auth memory/CPU DoS via `SSH2_MSG_PING`).
+- **OpenSSH 10.0 (April 2025)**: Removed DSA support completely and split pre-auth code into a separate `sshd-auth` binary. It also made post-quantum `mlkem768x25519-sha256` the default KEX and removed legacy finite-field DH from `sshd` defaults.
+- **OpenSSH 10.6 and 10.6p2 (October and November 2026, latest upstream on 2026-12-11)**: Added `WarnWeakCrypto` to `sshd_config` and enabled hybrid post-quantum `ssh-mldsa44-ed25519` signatures. These releases also disabled shared LZ77 compression dictionaries to block cross-channel plaintext leaks, and 10.6p2 patched a musl/no-PAM password bypass.
 
-### Post-quantum key exchange: what changed in OpenSSH 10.0
+### Post-quantum key exchange across OpenSSH 9.6 and 10.x
 
 <Notice type="info">
-Post-quantum key exchange is automatic in OpenSSH 10.0+. No configuration needed. If you explicitly set `KexAlgorithms`, include `mlkem768x25519-sha256` to retain post-quantum protection.
+Post-quantum hybrid key exchange runs automatically in OpenSSH 9.0 and newer. Only adjust `KexAlgorithms` if you pin algorithms manually. Put `mlkem768x25519-sha256` first on OpenSSH 9.9+/10.x, or `sntrup761x25519-sha512@openssh.com` first on Ubuntu 24.04 (`OpenSSH 9.6p1`).
 </Notice>
 
-OpenSSH 10.0 (April 2025) uses `mlkem768x25519-sha256`, a hybrid of ML-KEM (post-quantum) and X25519 (classical), as the default key exchange algorithm. This protects against "harvest now, decrypt later" attacks where adversaries record encrypted traffic to decrypt it once quantum computers are available.
+OpenSSH 10.0 made the NIST-standardized hybrid `mlkem768x25519-sha256` the default KEX to protect recorded sessions against "harvest now, decrypt later" attacks. Earlier builds like Ubuntu 24.04 (`OpenSSH 9.6p1`) default to the hybrid `sntrup761x25519-sha512@openssh.com` instead. To check what your live connections negotiate, run the two commands in [check your server for post-quantum TLS and SSH](/check-post-quantum-tls-ssh/).
 
-Earlier versions (9.0+) used `sntrup761x25519-sha512@openssh.com` as the default post-quantum KEX. Both provide quantum resistance. The 10.0 algorithm is the standardized version. To see what a live connection negotiates, and where the host key and your own key still stand, run the two tests in [check your server for post-quantum TLS and SSH](/check-post-quantum-tls-ssh/).
+### Update commands and unattended upgrades
 
-### How do you check and update your OpenSSH version?
-Run `ssh -V` for the client and `sshd -V` for the server (OpenSSH 9.2+), then update the `openssh-server` package and restart sshd.
-
-```sh
-ssh -V       # Client version
-sshd -V      # Server version (available since OpenSSH 9.2)
-```
-
-Update on Ubuntu/Debian:
-
+<Tabs>
+<Tab name="Ubuntu/Debian">
 ```sh
 sudo apt update
 sudo apt install openssh-server
+sudo sshd -t && sudo systemctl restart ssh
 ```
-
-Update on RHEL/Fedora:
-
+</Tab>
+<Tab name="RHEL/Fedora">
 ```sh
 sudo dnf update openssh-server
-```
-
-After updating, verify and restart:
-
-```sh
-ssh -V
 sudo sshd -t && sudo systemctl restart sshd
 ```
+</Tab>
+</Tabs>
 
-Set up automatic security updates to catch SSH patches without manual intervention:
+Enable automatic security patches on Ubuntu/Debian so emergency OpenSSH advisories do not wait for a manual login:
 
 ```sh
-# Ubuntu/Debian
 sudo apt install unattended-upgrades
 sudo dpkg-reconfigure unattended-upgrades
 ```
 
 ## SSH key management best practices
 
+Strong server configs fail fast if private keys sit unencrypted on shared machines or never rotate.
+
 ### Secure key generation
 
-Ed25519 is the recommended key type. It has been the default since OpenSSH 9.5 (Oct 2023), with small keys and no known weaknesses.
+Ed25519 is the standard choice for daily server administration, and FIDO2 hardware keys (`ed25519-sk`) add physical tap verification for high-privilege hosts:
 
 ```sh
-ssh-keygen -t ed25519 -a 100     # Primary (recommended)
-ssh-keygen -t rsa -b 4096        # Legacy fallback for older systems
+ssh-keygen -t ed25519 -a 100 -C "ops@example.com"     # Standard workstation key
+ssh-keygen -t ed25519-sk -C "yubikey@example.com"     # Hardware FIDO2 key (strict tier)
+ssh-keygen -t rsa -b 4096 -C "legacy@example.com"     # Legacy fallback only
 ```
 
-Key type comparison:
-
-| Key Type | Recommended Size | Status in OpenSSH 10.x |
-|----------|------------------|------------------------|
-| Ed25519  | 256 bits (fixed) | Default, recommended    |
-| RSA      | 4096 bits        | Supported, use sha2-512 |
-| ECDSA    | 256-521 bits     | Supported, avoid if possible |
-| DSA      | n/a              | **Removed in OpenSSH 10.0** |
+| Key type | Recommended size | Status in OpenSSH 10.6 (2026-12-11) |
+| --- | --- | --- |
+| Ed25519 | 256 bits (fixed) | Default and recommended |
+| Ed25519-SK (FIDO2) | Hardware-backed | Supported; best for strict production |
+| RSA | 4096 bits (min 3072) | Supported with `rsa-sha2-512` / `rsa-sha2-256` |
+| ECDSA | 256 to 521 bits | Supported; avoid for new keys |
+| DSA | n/a | **Removed completely in OpenSSH 10.0** |
 
 <Notice type="error" title="DSA keys removed in OpenSSH 10.0">
-OpenSSH 10.0 (April 2025) completely removed DSA support. DSA was disabled at compile time in 9.8 (July 2024). If you still have DSA keys, migrate to Ed25519 immediately.
+OpenSSH 10.0 (April 2025) deleted all DSA support after disabling it at compile time in OpenSSH 9.8. Replace any remaining `ssh-dss` keys with Ed25519.
 </Notice>
 
 ### Key storage and protection
 
-- Store private keys on your local machine only, never on the server
-- Set restrictive permissions: `chmod 700 ~/.ssh; chmod 600 ~/.ssh/id_ed25519`
-- Always use a passphrase when generating keys
-- Use `ssh-agent` for convenience:
+- Keep private keys on your workstation only, never copied onto remote servers.
+- Lock down local permissions: `chmod 700 ~/.ssh && chmod 600 ~/.ssh/id_ed25519`.
+- Protect every private key with a strong passphrase, then load it into `ssh-agent` per session:
 
 ```sh
-eval $(ssh-agent)
+eval "$(ssh-agent -s)"
 ssh-add ~/.ssh/id_ed25519
 ```
 
-For high-security environments, consider hardware security keys (YubiKey, etc.) that store the private key in tamper-resistant hardware.
+For production infrastructure, hardware keys (such as YubiKey or Nitrokey) keep the private key material off disk completely.
 
-### Regular key rotation
+### Regular key rotation and multi-server workflows
 
-Rotate SSH keys every 6-12 months, or immediately if a key may have been compromised:
+Rotate workstation keys every 6 to 12 months, or immediately after a lost device or team change:
 
-1. Generate a new key pair
-2. Add the new public key to `~/.ssh/authorized_keys` on the server
-3. Test the new key
-4. Remove the old public key from the server
-5. Delete the old private key from your local machine
+1. Generate a fresh key pair with `ssh-keygen`.
+2. Append the new public key to `~/.ssh/authorized_keys` on the server.
+3. Verify login with the new key from a separate terminal.
+4. Remove the old public key line from `~/.ssh/authorized_keys`.
+5. Delete the retired private key from your workstation.
 
-For teams managing many servers, SSH certificates offer centralized key management with automatic expiration. That replaces authorized_keys files copied to every server. See [SSH ProxyJump and jump host configuration](/ssh-proxyjump-jumphost/) for managing access to servers behind bastion hosts.
+For multi-host fleets, OpenSSH user certificates expire automatically and remove `authorized_keys` sprawl. When connecting through a bastion, configure [SSH ProxyJump and jump hosts](/ssh-proxyjump-jumphost/). If you manage many servers from a browser workspace, see [self-hosting Termix as an SSH manager](/termix-self-host/).
 
-## Test your SSH security
+## Test and audit your SSH configuration
+
+Never assume a hardening edit works until you test the live listener.
 
 ### Run ssh-audit
 
-ssh-audit is a Python tool that checks your SSH server's configuration and flags weak algorithms, insecure settings, and known issues.
+`ssh-audit` inspects your SSH banner, host keys, KEX, ciphers, and MACs, then flags weak algorithms in red and yellow:
 
 ```sh
 # Install
 sudo apt install ssh-audit     # or: pipx install ssh-audit
 
-# Run against your server
+# Audit local or remote server
 ssh-audit localhost
 ssh-audit your_server_ip
 ```
 
-The output shows color-coded findings: red for critical, yellow for warnings, green for good. Match the recommendations against the algorithm lists above. See [sshaudit.com](https://sshaudit.com) for detailed hardening guides that align with the `KexAlgorithms`/`Ciphers`/`MACs` settings recommended here.
+Match findings against the [ssh-audit.com hardening guides](https://www.ssh-audit.com/hardening_guides.html). On Ubuntu 24.04 LTS (`OpenSSH 9.6p1`), `ssh-audit` also recommends stripping Diffie-Hellman moduli smaller than 3071 bits (`awk '$5 >= 3071' /etc/ssh/moduli > /tmp/moduli.safe && sudo mv /tmp/moduli.safe /etc/ssh/moduli`) if you keep `diffie-hellman-group-exchange-sha256` enabled.
 
-### Verify your configuration
+### Verify effective settings with sshd -T and ssh -v
 
 ```sh
-# Dump effective config (shows actual values after all includes and Match blocks)
-sudo sshd -T | grep -E 'permitrootlogin|passwordauth|pubkeyauth|maxauthtries'
+# Dump effective config after all drop-ins and Match blocks
+sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication|maxauthtries|kexalgorithms)'
 
-# Verbose connection test (shows what algorithms are negotiated)
-ssh -v user@localhost
-
-# List supported algorithms
-ssh -Q kex
-ssh -Q cipher
-ssh -Q mac
+# Inspect exact negotiated algorithms during a real login
+ssh -v user@your_server_ip
 ```
 
-### Penetration testing (optional)
+### Check firewall exposure and weak-algorithm rejection
 
-For a deeper check:
+Confirm your server refuses weak legacy algorithms and exposes only the expected port:
 
 ```sh
-# Port scan
-nmap -sV -p22 your_server_ip
+# Check open SSH port and service banner
+nmap -sV -p 22 your_server_ip
 
-# Test weak algorithm negotiation
+# Attempt a legacy SHA-1 key exchange (must FAIL with "no matching key exchange method found")
 ssh -oKexAlgorithms=+diffie-hellman-group1-sha1 user@your_server_ip
-# This should FAIL — if it succeeds, your server still accepts weak algorithms
 ```
 
-Tools like Hydra can test brute-force resistance, but only run these against servers you own or have authorization to test. See [checking remote port connectivity](/check-remote-port-in-linux-nc/) for verifying your firewall rules.
+Run scans only against servers you own or have written authorization to test. You can also run a quick TCP port check from another box using [nc to test remote Linux ports](/check-remote-port-in-linux-nc/).
 
 ## Common SSH security mistakes and troubleshooting
 
 ### Locked out after a config change
 
-A wrong `AllowUsers` entry, a bad port or a firewall mistake will do it. Fix:
-
-- Use your VPS provider's web console (Hetzner, [Vultr](https://go.bitdoze.com/vultr), DigitalOcean all offer one)
-- Log in through the console, fix the config, restart sshd
-- Prevention: always keep one session open while testing new config
-
-<Accordion label="How do I recover if I'm locked out of SSH?" group="faq">
-Use your VPS provider's web console or IPMI access. Log in, fix `/etc/ssh/sshd_config` (or remove the offending drop-in from `sshd_config.d/`), and restart sshd with `sudo systemctl restart sshd`. If you can't access the console, most providers let you boot into a rescue mode to edit files on the disk.
-</Accordion>
+A typo in `AllowUsers`, a missing firewall rule, or an unedited `ssh.socket` unit causes most lockouts. Open your VPS provider's browser console (Hetzner, [Vultr](https://go.bitdoze.com/vultr), and DigitalOcean all include one), fix or remove `/etc/ssh/sshd_config.d/01-hardening.conf`, run `sudo sshd -t`, and restart `ssh` (or `sshd`).
 
 ### Key ignored because of wrong permissions
 
-`Permission denied (publickey)` is almost always a permissions issue on the server:
+`Permission denied (publickey)` on a fresh user account is usually loose permissions on `~/.ssh` or `authorized_keys`:
 
 ```sh
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys
 ```
 
-Also verify `PubkeyAuthentication yes` is set in sshd_config.
+Confirm the target user owns both paths (`chown -R user:user ~/.ssh`) and `sudo sshd -T | grep pubkeyauthentication` prints `pubkeyauthentication yes`.
 
 ### Connection refused after a port change
 
-Forgot to update firewall rules. Check:
+Check two things before blaming `sshd`:
 
-```sh
-sudo ufw status          # Ubuntu/Debian
-sudo firewall-cmd --list-all   # RHEL/Fedora
-sudo iptables -L -n      # Manual iptables
-```
+1. **Firewall rules**: run `sudo ufw status` (Ubuntu/Debian), `sudo firewall-cmd --list-all` (RHEL/Fedora), or `sudo iptables -L -n`.
+2. **Listening socket on Ubuntu 24.04**: run `ss -tlnp | grep ssh`. If it still shows `:22`, override `ssh.socket` with explicit IPv4 and IPv6 `ListenStream` lines or switch to `ssh.service` as shown earlier.
 
-### Algorithm mismatch errors
+### Algorithm mismatch or PerSourcePenalties syntax errors
 
-If a client can't connect after you restricted algorithms, check what the client supports:
+If `sudo sshd -t` rejects `mlkem768x25519-sha256` or `PerSourcePenalties`, you are running OpenSSH 9.6p1 (such as Ubuntu 24.04 LTS). Remove `PerSourcePenalties` (use Fail2ban or CrowdSec instead) and switch `KexAlgorithms` to start with `sntrup761x25519-sha512@openssh.com`, then verify supported algorithms with `ssh -Q kex`.
 
-```sh
-ssh -Q kex    # Run on the client
-```
+### Hardening checklist and next steps
 
-Add a compatible algorithm to the server's `KexAlgorithms` list, or update the client's OpenSSH.
+Combine all six controls rather than relying on one setting:
 
-## Apply the 90-hardening.conf drop-in, then test with ssh-audit and sshd -T
+1. **Key-only login**: Ed25519 (or FIDO2 `ed25519-sk`), `PermitRootLogin no`, `PasswordAuthentication no` in `01-hardening.conf`.
+2. **Verified drop-in precedence**: confirm with `sudo sshd -t` and `sudo sshd -T`.
+3. **Firewall and VPN boundaries**: UFW/firewalld (plus `DOCKER-USER` on Docker hosts) or Tailscale-only SSH.
+4. **Brute-force defense**: `PerSourcePenalties` on OpenSSH 9.8+ plus Fail2ban or [CrowdSec](/crowdsec-secure-server/).
+5. **Logging and patching**: `LogLevel VERBOSE`, `journalctl -u ssh`, and `unattended-upgrades`.
+6. **Periodic audits**: run `ssh-audit` after OS upgrades or config edits.
 
-No single setting makes a server secure. These six, combined, make yours a hard target:
-
-1. **Key-based auth only**: no passwords, no root login
-2. **Restrict access**: AllowUsers, firewall rules, MaxAuthTries
-3. **Harden the config**: drop-in file with restricted algorithms, idle timeouts, no forwarding
-4. **Brute-force protection**: PerSourcePenalties + fail2ban
-5. **Monitor and update**: LogLevel VERBOSE, journalctl, automatic security updates
-6. **Test regularly**: ssh-audit, sshd -T, verbose connection tests
-
-If you're running multiple servers, [CrowdSec for server-level intrusion prevention](/crowdsec-secure-server/) adds community-driven threat intelligence on top of everything above.
-
-For more on SSH workflows, see [SSH port forwarding and tunneling](/ssh-tunneling-linux/) and [securing your control panel](/secure-cloudpanel/).
+For related server setups, see [SSH port forwarding and tunneling](/ssh-tunneling-linux/), [hardening CloudPanel on a VPS](/secure-cloudpanel/), and [securing a VPS for AI coding agents](/vps-ai-coding-setup/).
 
 <Button text="Secure Your Server with CrowdSec" link="/crowdsec-secure-server/" variant="solid" color="blue" size="md" icon="arrow-right" />
+
+## FAQ
+
+<Accordion label="How do I recover if I am locked out of SSH?" group="faq">
+Open your VPS provider's browser KVM or serial console (Hetzner, DigitalOcean, and Vultr all provide one without needing SSH). Log in as root or your sudo user, fix or temporarily move `/etc/ssh/sshd_config.d/01-hardening.conf`, run `sudo sshd -t`, and restart `ssh` (Ubuntu/Debian) or `sshd` (RHEL/Fedora). If console login is unavailable, boot into your host's rescue image, mount the root partition, and edit the drop-in file on disk.
+</Accordion>
+
+<Accordion label="Why did changing Port in sshd_config not work on Ubuntu 24.04?" group="faq">
+Ubuntu 24.04 LTS enables systemd socket activation (`ssh.socket`) by default, so systemd holds port 22 instead of `sshd`. Override `ssh.socket` with `sudo systemctl edit ssh.socket`, add an empty `ListenStream=` line followed by both `ListenStream=0.0.0.0:2222` and `ListenStream=[::]:2222` (required because `BindIPv6Only=ipv6-only` is set), then run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`. Alternatively, disable `ssh.socket` and enable `ssh.service` so `sshd_config` owns the port directly.
+</Accordion>
+
+<Accordion label="Should I run systemctl restart ssh or sshd on Linux?" group="faq">
+Use `sudo systemctl restart ssh` on Ubuntu and Debian, and `sudo systemctl restart sshd` on RHEL, Rocky Linux, AlmaLinux, Fedora, and Arch Linux. Ubuntu 24.04 LTS disables `ssh.service` in favor of `ssh.socket`, so systemd omits the `sshd.service` alias symlink and `systemctl restart sshd` returns `Unit sshd.service could not be found`.
+</Accordion>
+
+<Accordion label="Is OpenSSH 9.6p1 on Ubuntu 24.04 vulnerable to regreSSHion (CVE-2024-6387)?" group="faq">
+Not on a patched package. Upstream fixed CVE-2024-6387 in OpenSSH 9.8, while Ubuntu 24.04 LTS keeps the `9.6p1` string and backports fixes into the distro package. Package `1:9.6p1-3ubuntu13.20` patches CVE-2024-6387, CVE-2025-26465, and CVE-2025-26466; confirm with `dpkg -l openssh-server` and enable `unattended-upgrades`.
+</Accordion>
+
+<Accordion label="Do I still need Fail2ban or CrowdSec if OpenSSH has PerSourcePenalties?" group="faq">
+Yes on Ubuntu 24.04 LTS, because OpenSSH 9.6p1 does not include `PerSourcePenalties` at all. Even on OpenSSH 9.8 and 10.x where `PerSourcePenalties` is active by default, its maximum refusal window defaults to 10 minutes and covers only SSH. Fail2ban and CrowdSec add multi-hour firewall bans, community blocklists, alerts, and protection for Nginx or web panels.
+</Accordion>
+
+<Accordion label="Why does sshd -t reject mlkem768x25519-sha256 on Ubuntu 24.04?" group="faq">
+The NIST-standardized `mlkem768x25519-sha256` key exchange arrived in OpenSSH 9.9 and became the default in OpenSSH 10.0. Ubuntu 24.04 ships OpenSSH 9.6p1, which supports `sntrup761x25519-sha512@openssh.com` for post-quantum hybrid KEX instead. Run `ssh -Q kex` on your server before writing a custom `KexAlgorithms` line.
+</Accordion>
+
+<Accordion label="Should I change the default SSH port 22 or hide SSH behind Tailscale?" group="faq">
+For solo or small-team servers, binding SSH to a private WireGuard mesh like Tailscale or Headscale beats changing port 22. Port 22 disappears from the public internet completely. Moving SSH to a high port like 2222 cuts automated scanner noise, yet port scanners still find it and every script or firewall rule needs updating.
+</Accordion>

@@ -470,3 +470,9 @@ Remaining queue after this run: **69 pending** (older posts, newest-first per HA
 | 2026-12-11 | nicegui-pages | paginas-nicegui | synced to refreshed EN; 630 lines; 14 ES links, 0 stayed EN (subagent) |
 | 2026-12-11 | add-new-drive-lvm | anadir-disco-lvm | synced to refreshed EN; 567 lines; 16 ES links, 0 stayed EN (subagent) |
 | 2026-12-11 | docker-run-python | docker-ejecutar-python | synced to refreshed EN; 516 lines; 20 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | deploy-pgvector-pgadmin-docker | desplegar-pgvector-pgadmin-docker | synced to refreshed EN; 482 lines; 24 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | install-upgrade-python-mac | instalar-actualizar-python-mac | synced to refreshed EN; 529 lines; 14 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | docker-commands | comandos-docker | synced to refreshed EN; 929 lines; 27 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | git-commands | comandos-git | synced to refreshed EN; 1676 lines; 16 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | linux-commands | comandos-linux | synced to refreshed EN; 1240 lines; 25 ES links, 0 stayed EN (subagent) |
+| 2026-12-11 | secure-ssh-server-linux | securizar-servidor-ssh-linux | synced to refreshed EN; 892 lines; 23 ES links, 3 stayed EN (subagent) |
