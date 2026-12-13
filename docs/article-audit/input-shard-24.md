@@ -1,0 +1,508 @@
+# Shard 24 input packet (rows 346-360)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 346. `oh-my-fish-install-themes-plugins`
+- Path: `src/content/posts/oh-my-fish-install-themes-plugins.mdx`
+- Title: Oh My Fish (OMF): Install Themes & Plugins (2026 Update)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: OMF v8 release date 2026-04-06 and Fish 4 support vs github.com/oh-my-fish/oh-my-fish/releases (tag v8, 2026-04-06); Fish 4.9.3 released 2026-09-08 vs github.com/fish-shell/fish-shell releases. Both match the article.
+  - Prior Wrong/outdated: none found. Year in title is justified: v8 shipped April 2026 and the Nov 2026 maintenance notice shows a real re-check.
+  - Prior Missing: no tested-on block near the top (Fish version, OS, date tested) for a hands-on install guide; FAQ has 4 items and is not the last H2 ("Related guides" follows it); standard is FAQ last with 6-8 items.
+  - Prior Fix: add tested-on line (Fish/OMF versions, OS, Nov 2026), expand FAQ to 6+ and move it last.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 46
+  - descLen: 152
+  - date: 2026-02-24
+  - lastmod: 2026-11-10
+  - ageDays: 31
+  - wordCount: 2043
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 1
+  - internalLinkCount: 17
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title ['My'], meta_title ['My'] (real violation may be broader)
+
+## 347. `self-hosted-apps-cloudflare-workers`
+- Path: `src/content/posts/self-hosted-apps-cloudflare-workers.mdx`
+- Title: 31 Self-Hosted Apps That Run Entirely on Cloudflare Workers
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: app count (exactly 64 `###` entries with star counts, category subtotals sum to 64); free-tier limits vs developers.cloudflare.com/workers/platform/pricing and cloudflare.com/plans/developer-platform (2026-12-11): 100k requests/day, D1 5 GB, KV 1 GB, R2 10 GB free all match the article.
+  - Prior Wrong/outdated: none load-bearing. GitHub star counts in every heading are undated and will drift daily; no "stars checked on" date is given.
+  - Prior Missing: no FAQ section at all (AGENTS.md requires FAQ as last H2, 6-8 specific answers); no dated check line for the star counts; entries flagged as needing Workers Paid (HQBase, OpenSEO, Company Brain) are disclosed, which is good.
+  - Prior Fix: add FAQ (6-8: free-tier limits per primitive, Paid triggers, data portability, security caveats for password manager on Workers), add "star counts checked <date>" line.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 50
+  - descLen: 137
+  - date: 2026-08-21
+  - lastmod: 2026-11-25
+  - ageDays: 16
+  - wordCount: 6524
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 8
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed'], missing imports ['YouTubeEmbed'], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck']
+
+## 348. `stop-wasting-time-free-ai-tools`
+- Path: `src/content/posts/stop-wasting-time-free-ai-tools.mdx`
+- Title: Stop Wasting Time: Free AI Tools You Didn't Know Existed
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: OpenCode Go $10/month vs opencode.ai/docs/console/go and opencode.ai/go (2026-12-11); TinyFish free limits 30 searches/min, 150 fetches/min, 1,000 fetches/day vs tinyfish.ai/pricing (matches FAQ exactly); Hex MIT license and local-first dictation vs github.com/anomalyco/hex. All match.
+  - Prior Wrong/outdated: none found. Note OpenCode removed its explicit "200 requests/day" free-cap line around 2026-10-22 per third-party trackers, but opencode.ai/go still advertises a 200 requests/day quota for the free/promo models, so "~200 calls/day" remains defensible; keep the tilde.
+  - Prior Missing: FAQ has 4 items and is not last ("What should you know about where to go next?" follows it); T3 Code MIT claim not independently verified in this audit (unverified in article; settle via the T3 Code repo LICENSE on GitHub).
+  - Prior Fix: expand FAQ to 6+, move FAQ last.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 55
+  - descLen: 155
+  - date: 2026-11-10
+  - lastmod: 2026-11-27
+  - ageDays: 14
+  - wordCount: 2415
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 4
+  - internalLinkCount: 16
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['You'], meta_title [] (real violation may be broader)
+
+## 349. `best-cameras-frigate-home-assistant`
+- Path: `src/content/posts/best-cameras-frigate-home-assistant.mdx`
+- Title: Best Cameras for Frigate & Home Assistant (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: RLC-810A $99.99 corroborated (Reolink store listings, Oct 2026 secondary sources); prices/ratings carry a dated "checked on November 4, 2026" notice, so the 2026 in the title is earned. RLC-510A $62.99, Duo 3 PoE $229.99 and Amcrest IP5M-T1179EW price not independently re-verified 2026-12-11.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ 5 items (needs 6-8); no inline screenshots/diagrams (0 inline images; only cover plus Amazon widgets and one YouTube embed) where the reader must recognize Frigate stream settings (main/sub, H.264 sub-stream) - a settings screenshot or stream-routing SVG would help; YAML config is present, which partially covers the gap.
+  - Prior Fix: add 1-2 FAQ items, add one Frigate camera-config screenshot/SVG diagram.
+- Mechanical pre-pass:
+  - titleLen: 48
+  - metaLen: 59
+  - descLen: 134
+  - date: 2026-11-11
+  - lastmod: 2026-11-11
+  - ageDays: 30
+  - wordCount: 1784
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 28 occurrences, unknown slugs [], disclosure wording detected True
+  - widgets: used ['Accordion', 'Button', 'Notice', 'YouTubeEmbed', 'AmazonProduct'], missing imports ['YouTubeEmbed'], legacy relative imports []
+
+## 350. `best-poe-doorbell-home-assistant`
+- Path: `src/content/posts/best-poe-doorbell-home-assistant.mdx`
+- Title: Best PoE Video Doorbell for Home Assistant (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Aqara G400 $99.99 and PoE-or-8-24V-transformer power vs aqara.com/us/product/doorbell-camera-g400-wired and The Verge ($100, RTSP, HomeKit Secure Video), 2026-12-11; Reolink doorbell pricing carries dated "checked on November 11, 2026" notice, so 2026 title is earned.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ 5 items; no inline images or video embed at all (0 inline imgs, no YouTube), so wiring/PoE-vs-transformer choice gets no visual; one banned-ish AI word ("actually") in prose.
+  - Prior Fix: expand FAQ to 6+, add one wiring diagram SVG (PoE run vs 2-wire transformer) and remove "actually".
+- Mechanical pre-pass:
+  - titleLen: 49
+  - metaLen: 49
+  - descLen: 143
+  - date: 2026-11-11
+  - lastmod: 2026-11-11
+  - ageDays: 30
+  - wordCount: 1604
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 3
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 19 occurrences, unknown slugs [], disclosure wording detected True
+
+## 351. `best-zigbee-sensors-home-assistant`
+- Path: `src/content/posts/best-zigbee-sensors-home-assistant.mdx`
+- Title: Best Zigbee Sensors for Home Assistant (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: SONOFF SNZB-03P exists and is supported in ZHA and Zigbee2MQTT vs zigbee2mqtt.io/devices/SNZB-03P and sonoff.tech (2026-12-11); prices carry dated "checked on November 4, 2026" notice, so 2026 title is earned. SNZB-02D/01P/05P, Aqara FP1E and the ~$131 starter-kit total not independently re-priced in this audit.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ 5 items; only 2 internal (non-affiliate) links, thin for a hub-style buyer's guide; no inline visuals (no coordinator-pairing screenshot, which is where readers actually fail).
+  - Prior Fix: expand FAQ to 6+, add ZHA pairing/Zigbee2MQTT screenshot, add 2-3 relevant internal links (coordinator guide already linked; add HA hardware/automations posts).
+- Mechanical pre-pass:
+  - titleLen: 45
+  - metaLen: 45
+  - descLen: 136
+  - date: 2026-11-11
+  - lastmod: 2026-11-11
+  - ageDays: 30
+  - wordCount: 1485
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 2
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs', 'title', 'desc', 'fewLinks']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 38 occurrences, unknown slugs [], disclosure wording detected True
+
+## 352. `ugreen-vs-synology`
+- Path: `src/content/posts/ugreen-vs-synology.mdx`
+- Title: UGREEN vs Synology (2026): Which NAS Should You Buy?
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Synology DS225+ has no M.2 NVMe slots, 2 GB DDR4 stock, 6 GB max vs synology.com/en-us/products/DS225+ (2026-12-11) - matches article; UGREEN DXP4800 Plus $656.99 corroborated by B&H listing. Prices carry "checked in October and November 2026" notice, so 2026 title is earned.
+  - Prior Wrong/outdated: DS925+ at $742.62 could not be corroborated 2026-12-11 (B&H lists $889.99); Amazon prices move, so treat as unverified rather than wrong, but it is the article's most load-bearing price gap vs UGREEN.
+  - Prior Missing: FAQ 5 items; no inline images (Amazon widgets only), no DSM-vs-UGOS UI screenshot where the software comparison is the deciding factor.
+  - Prior Fix: re-verify DS925+ checked price at next edit, expand FAQ to 6+, add one DSM/UGOS screenshot pair.
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 56
+  - descLen: 139
+  - date: 2026-11-11
+  - lastmod: 2026-11-11
+  - ageDays: 30
+  - wordCount: 2118
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 20 occurrences, unknown slugs [], disclosure wording detected True
+  - sentence-case lower-bound hits: title ['You'], meta_title [] (real violation may be broader)
+
+## 353. `create-a-sticky-block-in-gutenberg`
+- Path: `src/content/posts/create-a-sticky-block-in-gutenberg.mdx`
+- Title: How to Create a Sticky Block in Gutenberg (3 Easy Ways)
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: native Position > Sticky on Group blocks landed in WordPress 6.2, top-level Groups only, vs make.wordpress.org/core/2023/03/07/sticky-position-block-support and wordpress.org/plugins/sticky-block (2026-12-11) - matches article; Sticky Block plugin (slug `sticky-block`, Senff) exists.
+  - Prior Wrong/outdated: "tested up to WordPress 7.1.4 as of November 2026" is already drifted: WordPress 7.1.5 shipped 2026-11-18 and 7.2 shipped 2026-12-08 (wordpress.org/download/releases, checked 2026-12-11). The 7,000+ installs and 92/100 rating figures were not independently re-verified (settle on the wordpress.org plugin page).
+  - Prior Missing: FAQ only 3 items; 0 internal links in relative form (only absolute bitdoze.com Carrd URLs, which are tangential to a Gutenberg post); meta_title carries (2026) while the H1 title does not.
+  - Prior Fix: update tested-up-to version, expand FAQ to 6, replace tangential Carrd absolute links with relevant relative internal links (WordPress/Gutenberg posts).
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 54
+  - descLen: 156
+  - date: 2026-02-26
+  - lastmod: 2026-11-12
+  - ageDays: 29
+  - wordCount: 2104
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 4
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 9; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['YouTubeEmbed']
+  - SVG visual surfaces: markdown refs 0, imported assets 2, inline blocks 0, total 2
+
+## 354. `modern-web-guidance-legacy-scan`
+- Path: `src/content/posts/modern-web-guidance-legacy-scan.mdx`
+- Title: Modern Web Guidance Review: Browser-Vendor Skill Audit
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: project, `legacy-scan`/`search`/`retrieve` CLI and Chrome/Firefox/Edge/MDN stewardship vs github.com/GoogleChrome/modern-web-guidance and developer.chrome.com/docs/modern-web-guidance (2026-12-11); Node >=22 requirement consistent with the article's tested Node 24.17. Frontmatter testedOn block present (Linux, Node.js 24.17, Astro 7.4, modern-web-guidance 1.0) - good.
+  - Prior Wrong/outdated: none at publish; version drift now applies - npm `modern-web-guidance` latest is 1.0.4 (registry.npmjs.org, checked 2026-12-11), article tested 1.0.
+  - Prior Missing: no FAQ section at all; the four applied fixes cite repo file/line references rather than dated screenshots, so a re-scan result after fixes is only partially shown.
+  - Prior Fix: add FAQ (6-8: Node prerequisite, offline behavior, false positives on Astro/Vue SFCs, when to skip), bump testedOn to the 1.0.x actually re-run.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 53
+  - descLen: 139
+  - date: 2026-11-12
+  - lastmod: None
+  - ageDays: 29
+  - wordCount: 1713
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 3
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: True
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 355. `rex-use-cases`
+- Path: `src/content/posts/rex-use-cases.mdx`
+- Title: Rex Use Cases: Agents, Phone Sessions, and a Cloud Box
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: rex-cloud pricing table vs Vercel Sandbox pricing (5 CPU-hours and 420 GB-hours and 15 GB included; $0.128/vCPU-hour active CPU, $0.0212/GB-hour memory, $0.08/GB-month snapshot storage) via vercel.com/pricing and github.com/vercel-labs/rex-cloud (2026-12-11) - matches the article's table exactly.
+  - Prior Wrong/outdated: none found. OSC 7501 claim is sourced in-article to superlogical.com/rex/docs/build/program-status and the iPhone-over-Tailscale workflow is attributed to beta testers, so first-person claims are framed as reports, not invented testing.
+  - Prior Missing: no tested-on/version/date block (fast-moving beta product; guidance is version-sensitive); FAQ 5 items and not last (trailing H2 after FAQ).
+  - Prior Fix: add "Rex build/commit and date observed" line near top, expand FAQ to 6+ and move it last.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 31
+  - descLen: 157
+  - date: 2026-11-12
+  - lastmod: None
+  - ageDays: 29
+  - wordCount: 3469
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 9
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['Use'], meta_title ['Use'] (real violation may be broader)
+
+## 356. `superlogical-rex`
+- Path: `src/content/posts/superlogical-rex.mdx`
+- Title: Superlogical Rex: Ghostty Creator's Terminal Multiplexer
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: "Rex is and will always be free", no account, self-hostable servers vs superlogical.com/rex and superlogical.com/updates/public-testing-beginning (2026-12-11); rex-cloud is the separate MIT-licensed vercel-labs/rex-cloud launcher on Vercel Sandbox, not a Superlogical paid tier - consistent with the article.
+  - Prior Wrong/outdated: none found. Per-platform availability (Linux/FreeBSD servers for testers; macOS/iOS clients in testing; Linux/Windows clients internal) rests on Superlogical's own pages as cited in-article; not independently confirmed beyond those pages in this audit.
+  - Prior Missing: FAQ 4 items and not last (trailing "short version" H2 after FAQ); no tested-on block or Rex version/date, and the post is a beta-era snapshot that will date quickly.
+  - Prior Fix: expand FAQ to 6+, move FAQ last, add a dated "status as of <date>" line for platform availability.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 153
+  - date: 2026-10-08
+  - lastmod: 2026-11-12
+  - ageDays: 29
+  - wordCount: 2467
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 357. `deindexed-in-bing-and-duckduckgo-now-what`
+- Path: `src/content/posts/deindexed-in-bing-and-duckduckgo-now-what.mdx`
+- Title: Deindexed from Bing and DuckDuckGo: How to Get Back In
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: DuckDuckGo "largely sources" traditional links from Bing and also runs DuckDuckBot vs duckduckgo.com/duckduckgo-help-pages/results/sources (2026-12-11) - matches "fixing Bing mostly fixes DuckDuckGo"; IndexNow participants are Bing, Yandex, Seznam, Naver, Yep and Google does not participate vs indexnow.org/searchengines - matches FAQ. The ticket timeline (submitted July 25, answered August 9) is the author's own-site case study and cannot be externally verified.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ 4 items and not last ("Summary" H2 follows FAQ); no cost/next-step gaps otherwise - $0 process and 1-3 week expectation are stated plainly.
+  - Prior Fix: expand FAQ to 6+, move FAQ after the summary checklist (or fold summary into FAQ intro).
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 54
+  - descLen: 158
+  - date: 2026-02-26
+  - lastmod: 2026-11-13
+  - ageDays: 28
+  - wordCount: 2334
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 7
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Notice', 'ListCheck', 'YouTubeEmbed'], missing imports [], legacy relative imports ['Accordion', 'Notice', 'ListCheck', 'YouTubeEmbed']
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+  - sentence-case lower-bound hits: title ['In'], meta_title ['From', 'How'] (real violation may be broader)
+
+## 358. `digitalocean-vs-vultr-vs-hetzner`
+- Path: `src/content/posts/digitalocean-vs-vultr-vs-hetzner.mdx`
+- Title: DigitalOcean vs Vultr vs Hetzner: Which VPS Wins in 2026?
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: DigitalOcean Basic 2 vCPU/2 GB at $18/mo and per-second billing from 2026-01-01 with 60-second/$0.01 minimum vs digitalocean.com/pricing/droplets and the per-second billing announcement (2026-12-11) - article correct; Hetzner EU CX23 €5.99/mo incl. IPv4 (€5.49 excl.) vs hetzner.com/cloud/cost-optimized - article correct.
+  - Prior Wrong/outdated: Vultr "2 vCPU / 2 GB Regular $15/mo" (same-tier table, "what changed" list and FAQ) - no such SKU exists: Vultr Cloud Compute tiers are 1 vCPU/2 GB at $10/mo and 2 vCPU/4 GB at $20/mo (vc2-1c-2gb, vc2-2c-4gb; vultr.com/pricing via docs.vultr.com, checked 2026-12-11). The article's own next row lists 2/4 GB Regular at $20, so the $15 interpolation contradicts the real ladder. The paired "High Frequency $18/mo" for 2/2 is likewise unverified against any listed HF tier.
+  - Prior Missing: benchmark stack (Ubuntu 22.04, PHP 8.0, MariaDB 10.9, CloudPanel) belongs to an old run but no run date is stated near the test setup, so readers cannot tell how old the yabs/WordPress scores are; pricing tables themselves are correctly split into "price when tested" vs current 2026 pricing. FAQ is 6 items and last - compliant.
+  - Prior Fix: correct every Vultr 2/2 row/FAQ line to the real SKUs (1/2 $10 or 2/4 $20 Regular), add the benchmark run date to the test-setup section.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 59
+  - descLen: 148
+  - date: 2026-02-26
+  - lastmod: 2026-11-13
+  - ageDays: 28
+  - wordCount: 3774
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 9
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+
+## 359. `export-wordpress-post-urls-titles`
+- Path: `src/content/posts/export-wordpress-post-urls-titles.mdx`
+- Title: Export WordPress Post URLs and Titles: 5 Free Methods
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Export All URLs 6.0 features (snapshots, CSV/JSON, field selector) vs wordpress.org/plugins/export-all-urls (2026-12-11) - matches; the phpMyAdmin SQL `home + '/' + post_name` construction is correctly caveated in-article as Post-name-permalinks-only, with WP-CLI `url` field (permalink-aware via get_permalink) given as the exact alternative - technically sound.
+  - Prior Wrong/outdated: none found in the methods. The (2026) sits only in meta_title; the post is an evergreen how-to with lastmod 2026-11-13 and no dated tested-on/version block (WordPress/PHP versions for the screenshots undated).
+  - Prior Missing: FAQ only 3 items (needs 6-8); no tested-on line despite dated phpMyAdmin/plugin screenshots.
+  - Prior Fix: expand FAQ to 6+ (multisite prefixes, draft/attachment exclusion, very large sites, CSV quoting of titles with commas), add tested-on versions line.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 55
+  - descLen: 152
+  - date: 2026-02-26
+  - lastmod: 2026-11-13
+  - ageDays: 28
+  - wordCount: 2171
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 3
+  - inlineImages: 5
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 360. `hetzner-oracle-arm-performance`
+- Path: `src/content/posts/hetzner-oracle-arm-performance.mdx`
+- Title: Hetzner vs Oracle ARM VPS: Benchmarks After the 2026 Cuts
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Oracle Always Free Ampere A1 cut to 1,500 OCPU-hours + 9,000 GB-hours/month (2 OCPU/12 GB) vs docs.oracle.com Always Free Resources (2026-12-11) - matches FAQ; Hetzner price adjustment effective 2026-06-15 with CAX11 at €5.99 excl. IPv4 / €6.49 incl. vs docs.hetzner.com/general/infrastructure-and-availability/price-adjustment and hetzner.com/cloud/cost-optimized - matches the article's 2026 history table. The €3.29-11.99 lineup table is explicitly labeled "2025 EU price" with a 2025-screenshot caption, so it is historical context, not a stale current-price claim.
+  - Prior Wrong/outdated: none found. Benchmark commands are dated February 2026 in-article and the PAYG-vs-free A1 question is honestly marked unresolved/unverified.
+  - Prior Missing: FAQ 5 items and not last (verdict H2 follows FAQ); CAX41 "~€23.99" is the only 2025-row price not carried into a 2026 figure.
+  - Prior Fix: expand FAQ to 6+, move FAQ last, fill in CAX41's June 2026 price or drop the approximation.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 52
+  - descLen: 151
+  - date: 2026-02-26
+  - lastmod: 2026-11-13
+  - ageDays: 28
+  - wordCount: 3162
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 5
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 1 occurrences, unknown slugs [], disclosure wording detected True
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+  - sentence-case lower-bound hits: title ['After'], meta_title [] (real violation may be broader)

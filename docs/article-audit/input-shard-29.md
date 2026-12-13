@@ -1,0 +1,492 @@
+# Shard 29 input packet (rows 421-435)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 421. `qwen36-ai-coding-agents`
+- Path: `src/content/posts/qwen36-ai-coding-agents.mdx`
+- Title: Qwen 3.6 for AI Coding Agents: Setup, Pricing & Benchmarks
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: OpenRouter public models API 2026-12-11: qwen/qwen3.6-plus $0.325/$1.95 per 1M matches article; qwen3.6-flash $0.1875/$1.125 matches; Alibaba 78.8% SWE-bench Verified claim matches OpenRouter page.
+  - Prior Wrong/outdated: Qwen 3.6 27B listed $0.32/$3.20 vs live $0.249/$2.43; 3.6 35B-A3B listed $0.10/$0.90 vs live $0.12/$0.90; Qwen 3.7 Plus listed $0.32/$1.28 vs live $0.2208/$0.8808 (cut 2026-12-09); Qwen 3.8 27B listed $0.06/$1.96 vs live $0.04/$1.35; Qwen 3.8 Flash listed $0.15/$0.47 vs live $0.113/$0.382 (all OpenRouter API, 2026-12-11). Monthly cost table built on the stale numbers.
+  - Prior Missing: no tested-on block for a hands-on setup guide; 0 inline images (no agent-config screenshot or pricing-tier visual); pricing table carries an "accessed 2026-07-15" note in a post lastmod 2026-12-04.
+  - Prior Fix: re-pull all OpenRouter prices, rebuild cost table, add tested-on block and one pricing visual.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 57
+  - descLen: 154
+  - date: 2026-04-30
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 4057
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 7
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 422. `mirage-virtual-filesystem-ai-agents`
+- Path: `src/content/posts/mirage-virtual-filesystem-ai-agents.mdx`
+- Title: Mirage Tutorial: Virtual Filesystem for AI Agents (2026)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: git ls-remote tags strukto-ai/mirage 2026-12-11: v0.0.8 exists, superseded by v0.1.0 (2026-11-24) and v0.1.1 (2026-12-05); GitHub org page shows ~3.9k stars vs article 3,800 (close).
+  - Prior Wrong/outdated: guide pinned to v0.0.8 ("Expect 0.0.8", mirage-ai==0.0.8) two releases behind as of today; (2026) in title/meta_title on an evergreen tutorial lastmod 2026-11-22.
+  - Prior Missing: no FAQ H2 at all (mechanical noFAQ correct; 7 accordions are scattered, FAQ is not the last H2, "What's next" is); breaking-change risk understated for a 0.0.x/0.1.x pin.
+  - Prior Fix: re-verify against v0.1.1, add closing FAQ with 6-8 items, drop or justify title year.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 55
+  - descLen: 160
+  - date: 2026-05-12
+  - lastmod: 2026-11-22
+  - ageDays: 19
+  - wordCount: 3573
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 19
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 3, imported assets 0, inline blocks 0, total 3
+
+## 423. `assemblyai-review`
+- Path: `src/content/posts/assemblyai-review.mdx`
+- Title: AssemblyAI Review: I Tested Accuracy, Speed and Pricing
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: AssemblyAI pricing page and STT-3.7 launch post 2026-12-11: $0.21/hr for assemblyai-stt-3-7, +$0.02 speaker labels, $50 no-card credit (~238 hrs), realtime $0.30/hr all match article.
+  - Prior Wrong/outdated: none found in load-bearing prices. Meta_title carries 2026 but post was tested 2026-11-23 (testedOn present), so year is defensible. LeMUR deprecation 2026-03-31 and $50,000 self-hosted commitment not independently re-verified this pass.
+  - Prior Missing: FAQ is not the last H2 ("Related articles" follows it); description is 149ch per mechanical flag (borderline length only).
+  - Prior Fix: move Related articles above FAQ so FAQ closes the post.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 56
+  - descLen: 149
+  - date: 2026-11-23
+  - lastmod: None
+  - ageDays: 18
+  - wordCount: 3806
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: True
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 3, imported assets 0, inline blocks 0, total 3
+
+## 424. `assemblyai-vs-deepgram`
+- Path: `src/content/posts/assemblyai-vs-deepgram.mdx`
+- Title: AssemblyAI vs Deepgram: Accuracy, Latency and Pricing Compared
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Deepgram pricing page and docs 2026-12-11: $200 no-card credit confirmed; main pricing page lists Nova-3 monolingual streaming at $0.0048/min promotional (= $0.288/hr), multilingual $0.0058/min. AssemblyAI prices as in #423.
+  - Prior Wrong/outdated: article tables price Deepgram Nova-3 files at $0.26/hr ($0.0043/min) "list price" while its own note says promo is $0.0048/min down from $0.0077; the $0.26 figure traces to Deepgram's SageMaker table, not the main pricing page. $200 credit covers ~694 hrs at $0.288/hr, not ~775 hrs at $0.26/hr. Comparison direction (AssemblyAI cheaper on list) still holds.
+  - Prior Missing: FAQ not last H2 (Related articles after); title 62ch (over 60).
+  - Prior Fix: reconcile Deepgram rate to the main pricing page ($0.0048/min promo), recompute credit-hours math, move FAQ last.
+- Mechanical pre-pass:
+  - titleLen: 62
+  - metaLen: 58
+  - descLen: 155
+  - date: 2026-11-23
+  - lastmod: None
+  - ageDays: 18
+  - wordCount: 4116
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: True
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 3, imported assets 0, inline blocks 0, total 3
+
+## 425. `coolify-v5-self-hosted-paas-review`
+- Path: `src/content/posts/coolify-v5-self-hosted-paas-review.mdx`
+- Title: Coolify v5 Review: Self-Hosted PaaS Replaces Heroku & Vercel
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Coolify pricing/docs 2026-12-11: Cloud $5/mo base for 2 servers + $3/additional server matches article; 2026-12-11 service catalog shows 359 of 359 services vs article 354+; git ls-remote shows v4.8.0 released 2026-11-28 and v4.7.10 after the article's lastmod.
+  - Prior Wrong/outdated: title and meta_title sell a "Coolify v5 Review" while the body correctly says v5 is unreleased and latest stable at writing was v4.7.6 (2026-11-19); readers landing for v5 get a v4 review. Version coverage now behind (v4.8.0/, v4.7.7-4.7.10 shipped after lastmod 2026-11-23).
+  - Prior Missing: no tested-on block; 0 inline images in a dashboard-driven review (install/UI/diff visuals absent); FAQcount0 mechanical flag is a miscount (6 accordions under a closing ## FAQ are present).
+  - Prior Fix: retitle to the v4 line actually reviewed, cover v4.8 changes, add tested-on block and dashboard/install screenshots.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 59
+  - descLen: 153
+  - date: 2026-05-20
+  - lastmod: 2026-11-23
+  - ageDays: 18
+  - wordCount: 3879
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 23
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 426. `forgejo-woodpecker-ci-cicd`
+- Path: `src/content/posts/forgejo-woodpecker-ci-cicd.mdx`
+- Title: Forgejo and Woodpecker CI: Self-Host Your Git and CI/CD
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Forgejo official release schedule 2026-12-11: 15.0 LTS supported until 15 July 2027 matches article; 17.0 exists; Gitea v28.x confirmed (28.3.0 listed by third-party comparison citing releases).
+  - Prior Wrong/outdated: none found in pinned versions (Forgejo 15 LTS, Woodpecker v3, node:24-alpine, alpine:3.22 notice dated November 2026).
+  - Prior Missing: FAQ has 5 items (standard is 6-8); 0 inline images where the Forgejo OAuth-app creation and Woodpecker UI screens would help a first-time reader; no testedOn frontmatter (version-pin notice partly covers it).
+  - Prior Fix: add 1-3 FAQ items and OAuth/UI screenshots.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 57
+  - descLen: 153
+  - date: 2026-05-13
+  - lastmod: 2026-11-23
+  - ageDays: 18
+  - wordCount: 3169
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQcount', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['Your'], meta_title [] (real violation may be broader)
+
+## 427. `openai-whisper-alternatives`
+- Path: `src/content/posts/openai-whisper-alternatives.mdx`
+- Title: Best OpenAI Whisper Alternatives: APIs & Local Tested
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: OpenAI deprecations page 2026-12-11: whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe and gpt-4o-transcribe-diarize all shut down 2027-02-26; gpt-transcribe $0.0045/min, gpt-live-transcribe $0.017/min, gpt-realtime-translate $0.034/min match article tables. Fish Audio transcribe-2-pro $0.16/hr ($0.06 launch to 2026-12-31) confirmed on fish.audio.
+  - Prior Wrong/outdated: none found in load-bearing shutdown dates or prices.
+  - Prior Missing: FAQ accordions exist but there is no closing FAQ H2 ("Related articles" is last); 0 inline images (a cost/accuracy chart would carry the comparison); meta_title year 2026 is fine given testedOn 2026-12-02.
+  - Prior Fix: close with a proper FAQ H2 and add one comparison chart.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 59
+  - descLen: 155
+  - date: 2026-11-23
+  - lastmod: 2026-12-02
+  - ageDays: 9
+  - wordCount: 3715
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: True
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 428. `traceway-self-host-guide`
+- Path: `src/content/posts/traceway-self-host-guide.mdx`
+- Title: How to Self-Host Traceway as a Free Datadog Alternative
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: git ls-remote tags tracewayapp/traceway 2026-12-11: repo exists (HTTP 200) with backend/v2.1.x and cli/v2.1.x tags beyond the article's backend/v2.0.16; GitHub API was rate-limited this pass so the 1,786-star and MIT claims could not be re-counted live.
+  - Prior Wrong/outdated: "latest as of this writing: backend/v2.0.16" and ~1,786 stars (late Nov 2026) are superseded by the v2.1 tag lines; guide gives no date-stamp a reader can judge that against beyond lastmod.
+  - Prior Missing: no tested-on block; 0 inline images (dashboard, project-token screen, first-traces view never shown); FAQ is not last ("Wrapping up" follows it).
+  - Prior Fix: add tested-on block with exact image tags, dashboard screenshots, move FAQ last, refresh version/star claims with a check date.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 44
+  - descLen: 158
+  - date: 2026-05-13
+  - lastmod: 2026-11-23
+  - ageDays: 18
+  - wordCount: 3127
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 7
+  - inlineImages: 0
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQnotLast', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 429. `transcribe-youtube-video-srt-assemblyai`
+- Path: `src/content/posts/transcribe-youtube-video-srt-assemblyai.mdx`
+- Title: Transcribe a YouTube Video to Text and SRT with AssemblyAI
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: AssemblyAI $0.21/hr + $0.02 speaker labels + $0.02 summarization = $0.25/hr matches article cost table (assemblyai.com pricing, 2026-12-11); PyPI yt-dlp latest is 2026.12.6 vs article tested pin 2026.08.19 (honestly framed as "I ran release...").
+  - Prior Wrong/outdated: none load-bearing; yt-dlp pin is dated but presented as the tested version, not current.
+  - Prior Missing: FAQ not last H2 (Related articles follows); only 2 inline images for a terminal-output-heavy tutorial (no SRT timing or speaker-SRT output capture).
+  - Prior Fix: move FAQ last; optionally add one terminal-output screenshot.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 60
+  - descLen: 158
+  - date: 2026-11-23
+  - lastmod: None
+  - ageDays: 18
+  - wordCount: 1768
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: True
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 430. `fish-audio-api`
+- Path: `src/content/posts/fish-audio-api.mdx`
+- Title: Fish Audio API Tutorial: TTS, Voice Cloning & Streaming
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: fish.audio official TTS API and Transcribe 2 pages 2026-12-11: s3-pro-free free to call (no uptime guarantee), transcribe-2-pro $0.06/audio hr through 2026-12-31 then $0.16, s1 retires 2026-12-31 all match article.
+  - Prior Wrong/outdated: article states retired s1 is "then served and billed as s3-pro"; Fish's own developers dashboard currently says s1 requests will be served by S2.1 Pro instead. Official pages conflict, so the replacement claim is unverified either way today.
+  - Prior Missing: FAQ has 10 items (standard 6-8); drama-3 launch price ends 2026-12-14, three days after today, so that row ages immediately.
+  - Prior Fix: trim FAQ to 8, flag the s1 replacement as per TTS pricing page pending Fish clarification, date-stamp launch prices.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 49
+  - descLen: 153
+  - date: 2026-11-26
+  - lastmod: 2026-12-02
+  - ageDays: 9
+  - wordCount: 4178
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 10
+  - inlineImages: 5
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 431. `komodo-docker-install`
+- Path: `src/content/posts/komodo-docker-install.mdx`
+- Title: Komodo Docker Compose Install: Core, Periphery, MongoDB
+- Prior audit lead: verdict `ok`, priority `low`
+  - Prior Checked: git ls-remote moghtech/komodo 2026-12-11: v2.3.4 tag exists (release page datetime 2026-10-22) and matches the article's pinned COMPOSE_KOMODO_IMAGE_TAG="2.3.4"; v2.4.0 also exists, released today 2026-12-11T15:34Z, after the article's dated "current as of November 26, 2026" claim.
+  - Prior Wrong/outdated: none at time of writing; the "latest release" FAQ line goes stale with today's v2.4.0 but is explicitly date-scoped.
+  - Prior Missing: none notable (FAQ 8 items last, 7 inline screenshots, prerequisites/verify/backup/update sections present; no testedOn frontmatter but body pins version and shows real UI).
+  - Prior Fix: none required; bump pin at next natural edit.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 42
+  - descLen: 155
+  - date: 2026-11-26
+  - lastmod: None
+  - ageDays: 15
+  - wordCount: 2636
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 7
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: []
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 432. `crafty-controller-docker-install`
+- Path: `src/content/posts/crafty-controller-docker-install.mdx`
+- Title: Crafty Controller Docker Install: Minecraft Panel Guide
+- Prior audit lead: verdict `ok`, priority `low`
+  - Prior Checked: GitLab API crafty-controller/crafty-4 releases 2026-12-11: v4.11.1 released 2026-11-18T22:54Z is the newest release returned, matching the article's pinned image registry.gitlab.com/crafty-controller/crafty-4:4.11.1 and dated star/fork counts taken 2026-11-26.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: none notable (FAQ 8 items last, 8 inline images including creation wizard, prerequisites, port-planning and backup sections present).
+  - Prior Fix: none.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 55
+  - descLen: 156
+  - date: 2026-11-26
+  - lastmod: None
+  - ageDays: 15
+  - wordCount: 3114
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 8
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: []
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 433. `ghostty-themes`
+- Path: `src/content/posts/ghostty-themes.mdx`
+- Title: Ghostty Themes: Setup, Best Picks, Custom Files & Shaders
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Ghostty 1.4.0 release notes (ghostty.org, 2026-12-11): 100% complete Kitty graphics implementation and 2026-10-27 release corroborate the version frame used for theme/shader claims; exact built-in theme count could not be reproduced from the repo tree this pass (themes are not a plain counted directory in the sparse checkout), so 819 (637 dark + 182 light) is unverified in this audit beyond the article's stated ghostty +list-themes counting method.
+  - Prior Wrong/outdated: none confirmed wrong.
+  - Prior Missing: no tested-on/version block near the top for a hands-on config guide (version only appears deep in the FAQ); otherwise complete (FAQ 8 last, 9 images including config-resolution diagram).
+  - Prior Fix: add a "verified on Ghostty 1.4.0" tested-on line near the top; re-count themes at next edit.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 57
+  - descLen: 154
+  - date: 2026-11-26
+  - lastmod: None
+  - ageDays: 15
+  - wordCount: 2091
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 9
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: []
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 434. `ghostty-vs-kitty`
+- Path: `src/content/posts/ghostty-vs-kitty.mdx`
+- Title: Ghostty vs Kitty vs Wezterm vs Alacritty: Which in 2027?
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: git ls-remote tags 2026-12-11: ghostty v1.4.0 and kitty v0.51.1 tags exist, matching the comparison table; Ghostty 1.4.0 release notes confirm full Kitty graphics support. Alacritty 0.17.0 and WezTerm stable-tag claims not re-verified this pass.
+  - Prior Wrong/outdated: title and meta_title carry "2027" and a "Platform support in 2027" heading, but lastmod is 2026-11-30 and nothing was checked in 2027; violates the year-in-title-only-when-checked rule.
+  - Prior Missing: dated star chart (2026-11-26) will age silently; no tested-on block for the benchmark claims.
+  - Prior Fix: drop 2027 from title/meta/headings (or retitle without year); keep the dated-stars caveat prominent.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 158
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 2746
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 6
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 435. `best-open-source-tts`
+- Path: `src/content/posts/best-open-source-tts.mdx`
+- Title: Best Open-Source TTS Engines in 2027 for Self-Hosting
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: cross-source license checks 2026-12-11: Kokoro-82M Apache-2.0, Chatterbox MIT, Piper OHF fork GPL-3.0, Fish Speech community/research licensing for S2-Pro weights, Qwen3-TTS as the permissive cloning pick all corroborate the article table; VibeVoice-TTS removal (Sep 2025) with Realtime-0.5B MIT rerelease is stated consistently in body and FAQ.
+  - Prior Wrong/outdated: title and meta_title carry "2027" with lastmod 2026-12-02; nothing was checked in 2027, same year-rule breach as #434.
+  - Prior Missing: star chart is dated 2026-11-26 (acceptable, but will age); decision flowchart and comparison table already present, FAQ 8 last.
+  - Prior Fix: remove 2027 from title/meta; re-date star counts at next edit.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 55
+  - descLen: 153
+  - date: 2026-11-26
+  - lastmod: 2026-12-02
+  - ageDays: 9
+  - wordCount: 2738
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 4
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0

@@ -1,0 +1,524 @@
+# Shard 17 input packet (rows 241-255)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 241. `easypanel-modern-server-control-panel`
+- Path: `src/content/posts/easypanel-modern-server-control-panel.mdx`
+- Title: Easypanel Review: A Modern Hosting Panel for Your VPS (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: pricing table vs vendor https://easypanel.io/pricing.md on 2026-12-11 (Free $0/3 projects; Hobby $14.9 monthly / $10.9 annual; Growth $23.9/$16.9; Business $37.9/$29.9 per server) matches article exactly; "PostgreSQL 18 default in 2.34.0" and "Traefik 3.7.13, restart required" vs https://easypanel.io/changelog on 2026-12-11 match.
+  - Prior Wrong/outdated: none load-bearing found. Coolify/Dokku star counts and "750+ templates" are explicitly dated 2026-10-03 in-article; template total unverified in article (settle via easypanel.io/templates count).
+  - Prior Missing: FAQ is 4 accordions inside Troubleshooting, not a last H2 with 6-8 items; no tested-on block near top (install steps include verify steps, so minor only). 14 internal links, 2 inline images present.
+  - Prior Fix: promote FAQ to last H2 with 6-8 items; add tested-on line (panel version, OS, date).
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 57
+  - descLen: 157
+  - date: 2026-10-03
+  - lastmod: 2026-10-03
+  - ageDays: 69
+  - wordCount: 3314
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 14
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 0, imported assets 1, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title ['Your'], meta_title [] (real violation may be broader)
+
+## 242. `best-oh-my-zsh-plugins`
+- Path: `src/content/posts/best-oh-my-zsh-plugins.mdx`
+- Title: Best Oh My ZSH Plugins for 2026: No Git Clone Needed
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: central claim "Oh My Zsh merged PR #14088 on 2026-09-10 vendoring zsh-autosuggestions and zsh-syntax-highlighting" vs commit https://github.com/ohmyzsh/ohmyzsh/commit/a1115e6eb8383e41245c33382c0ae1151967b675 (2026-12-11) confirmed. Star/version callouts (eza v0.23.5 ~23k, fzf v0.74.x ~83k, starship v1.26.0) are labelled point-in-time October 2026 in-article.
+  - Prior Wrong/outdated: none found wrong as dated; dated counts will drift (settle by re-pulling GitHub pages at refresh).
+  - Prior Missing: no FAQ at all (0 items, ends with Conclusion); no tested-on block (has verify steps: `echo $ZSH`, `omz update` notes); only 1 inline image and reader must recognise ghost-text/highlighting output with no screenshot.
+  - Prior Fix: add FAQ as last H2 (6-8), tested-on line, one terminal screenshot of autosuggestion/highlighting.
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 55
+  - descLen: 155
+  - date: 2026-10-04
+  - lastmod: 2026-10-04
+  - ageDays: 68
+  - wordCount: 2672
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 1, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title ['My'], meta_title ['My'] (real violation may be broader)
+
+## 243. `deploy-astro-easypanel`
+- Path: `src/content/posts/deploy-astro-easypanel.mdx`
+- Title: How to Deploy Astro on Your VPS with EasyPanel (2026)
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Railpack Astro detection (`astro.config.js` exists, output not server) vs https://railpack.com/languages/node and https://railway.com/guides/astro (2026-12-11) confirmed; `serve` latest 14.2.8 via npm registry (2026-12-11) close to article "v14.2.x". Node requirement checked vs npm registry: `npm view astro version engines.node` on 2026-12-11 gives astro 7.5.1 with engines.node `>=22.23.4`.
+  - Prior Wrong/outdated: article pins `"engines": { "node": ">=22.12.0" }` and "Node.js v22.12.0+ required by Astro 7" -> current Astro 7.5.1 requires >=22.23.4 (npm registry, 2026-12-11); a reader pinning 22.12 and scaffolding latest Astro can fail the engines check / pick too-old Node in Railpack. `static-web-server v2.44.x` claim (Dockerfile option B) unverified in article beyond "at time of writing".
+  - Prior Missing: FAQ (4 items) is not last H2 (Conclusions follows); only 2 internal links despite sibling Easypanel review and nvm guide existing; no tested-on block (Astro/Easypanel versions, date).
+  - Prior Fix: raise Node pin to >=22.23.4 (or pin Astro version), add tested-on block, move FAQ last with 6-8 items, add internal links.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 52
+  - descLen: 154
+  - date: 2026-10-04
+  - lastmod: 2026-10-04
+  - ageDays: 68
+  - wordCount: 3200
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 3
+  - internalLinkCount: 18
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 18; unsupported Button href count: 0
+  - taxonomy: retired tags ['astro'], vague tags [], invalid categories []
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 1, screenshot TODOs 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title ['Your'], meta_title ['Your'] (real violation may be broader)
+
+## 244. `deploy-emdash-cloudflare-workers`
+- Path: `src/content/posts/deploy-emdash-cloudflare-workers.mdx`
+- Title: Deploy EmDash on Cloudflare Workers: D1, R2 & Free Tier
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: "EmDash 1.0 shipped late Sep 2026" vs Cloudflare blog (EmDash 1.0, 2026-09-28) and EmDash docs https://developers.cloudflare.com/workers/framework-guides/web-apps/emdash/ (2026-12-11); "Dynamic Workers / LOADER needs Workers Paid $5/mo, strip it for $0 CMS" confirmed by same docs; free/paid limits table in-article is sourced to Cloudflare pricing/limits pages dated Aug-Sep 2026.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ (6 items, count OK) is followed by a closing H2 summary, so not last H2; otherwise complete (pre-flight checklist, troubleshooting, costs, visuals: 6 inline images/diagram). No tested-on block, but first-party metrics screenshot and dated limit sources partially cover it.
+  - Prior Fix: move FAQ to last H2 position; add one-line tested-on (EmDash/Wrangler version, date).
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 55
+  - descLen: 151
+  - date: 2026-10-05
+  - lastmod: None
+  - ageDays: 67
+  - wordCount: 6247
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 6
+  - internalLinkCount: 14
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['cloudflare'], vague tags [], invalid categories []
+  - SVG visual surfaces: markdown refs 3, imported assets 0, inline blocks 0, total 3
+
+## 245. `emdash-send-email`
+- Path: `src/content/posts/emdash-send-email.mdx`
+- Title: Send Email from an EmDash Site: Cloudflare Email Sending & SMTP
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: "Workers Paid includes 3,000 outbound emails/month" vs https://developers.cloudflare.com/email-service/platform/pricing/ (2026-12-11) confirmed; "Brevo free = 300 sends/day" vs https://help.brevo.com/hc/en-us/articles/208580669 (2026-12-11) confirmed; send_email binding + `cloudflareEmail()` and `503 EMAIL_NOT_CONFIGURED` behaviour spot-checked against article's own flow: internally consistent, provider-repo claim (`masonjames/emdash-smtp`, needs EmDash 1.0.1+) unverified in article beyond link.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: 0 inline images; reader must find admin Extensions/Settings > Email screens with no screenshot. FAQ 6 items present but followed by closing H2. Title 63 chars (minor).
+  - Prior Fix: add 1-2 admin screenshots (plugin activation, Email settings), move FAQ last, shorten title.
+- Mechanical pre-pass:
+  - titleLen: 63
+  - metaLen: 50
+  - descLen: 157
+  - date: 2026-10-05
+  - lastmod: None
+  - ageDays: 67
+  - wordCount: 3119
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'stale', 'noInlineImgs', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['cloudflare'], vague tags [], invalid categories []
+  - widgets: used ['Accordion', 'Button', 'Notice', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports ['YouTubeEmbed'], legacy relative imports []
+
+## 246. `sed-change-case`
+- Path: `src/content/posts/sed-change-case.mdx`
+- Title: Sed Change Case: Lowercase, Uppercase & Title Case Examples
+- Prior audit lead: verdict `ok`, priority `low`
+  - Prior Checked: GNU sed `\L`/`\U`/`\u`/`\l`/`\E` and portable `y` command semantics spot-checked against GNU sed manual behaviour (2026-12-11); intro states "verified against GNU sed 4.9, notes for 4.10 and macOS/BSD", which is a dated tested statement near top. FAQ heading is last H2 with 7 items.
+  - Prior Wrong/outdated: meta_title adds "(2026)" while title has no year; harmless given in-article verification claim, flagged only as inconsistency.
+  - Prior Missing: none notable (8 internal links, 2 inline images, FAQ 7 items last).
+  - Prior Fix: none required; optionally drop year from meta_title for title/meta consistency.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 57
+  - descLen: 150
+  - date: 2026-10-05
+  - lastmod: 2026-10-05
+  - ageDays: 67
+  - wordCount: 2609
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 2, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 247. `sed-insert-append-text`
+- Path: `src/content/posts/sed-insert-append-text.mdx`
+- Title: Sed Insert and Append Text: Examples & macOS Gotchas
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: one-line `sed '1i text'` failing on BSD/macOS vs portable three-line form, `-i` suffix differences GNU/BSD, and version probe (`sed --version` absent on BSD) are standard documented GNU/BSD sed behaviour, spot-checked 2026-12-11; no load-bearing claim found wrong. No $/version numbers to go stale (sed 4.9/4.10 shown only as example output).
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: 0 internal links (sibling sed-change-case post exists and is not linked); FAQ accordions (11) sit after Conclusion + Quick reference with no ## FAQ heading, and 11 exceeds the 6-8 target; only 2 tags.
+  - Prior Fix: add ## FAQ heading as last H2 trimmed to 6-8 items, add internal links to sed-change-case and related sed posts.
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 56
+  - descLen: 155
+  - date: 2026-10-05
+  - lastmod: 2026-10-05
+  - ageDays: 67
+  - wordCount: 3670
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 13; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 2, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 248. `deploy-emdash-docker`
+- Path: `src/content/posts/deploy-emdash-docker.mdx`
+- Title: Deploy EmDash with Docker: Postgres, S3 Media & Real Benchmarks
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: stack claims (adapter baked at build, Postgres default, `@emdash-cms/sandbox-workerd` on Node) internally consistent and linked to EmDash GitHub (2026-12-11). Benchmark table (container ~194-200 req/s at c=20/50, p50 100-238ms; emdashhq.com 348.7 req/s, p50 42ms) has method disclosed (oha, warmup, homepage GET, 8-vCPU EPYC/16GB box stated) but no run date; numbers are first-party and unverified in article (settle by re-running the stated oha commands).
+  - Prior Wrong/outdated: none confirmed wrong. 3 em dashes flagged mechanically are all inside code comments (lines 62, 121, 150), which house rules allow; no prose dashes. Benchmarks presented without a date should not be quoted as current.
+  - Prior Missing: FAQ 6 items present but Closing H2 follows; title 63 chars / description 146 chars (minor); two `172.20.0.23` host-specific commands copy-pasted would confuse readers (no placeholder warning at the command).
+  - Prior Fix: date the benchmark run and box spec at the table, move FAQ last, replace raw container IP with placeholder note.
+- Mechanical pre-pass:
+  - titleLen: 63
+  - metaLen: 54
+  - descLen: 146
+  - date: 2026-10-06
+  - lastmod: None
+  - ageDays: 66
+  - wordCount: 2844
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 4
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'stale', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports ['YouTubeEmbed'], legacy relative imports []
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 249. `docker-env-vars`
+- Path: `src/content/posts/docker-env-vars.mdx`
+- Title: How to Use Docker Environment Variables: ARG vs ENV
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: "BuildKit default since Engine 23", "`version:` obsolete in Compose", exec-form CMD no-expansion, ARG-after-FROM scoping, secret mount syntax (`--mount=type=secret`, Compose `secrets:` + `_FILE`) spot-checked 2026-12-11; "checked against current Docker (October 2026): Compose is on v5.x" vs local `docker compose version` v5.0.2 and Docker Compose releases (v5.6.0 line, 2026-12-11) confirmed.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ 5 items (below 6-8) and a Conclusion H2 follows it; only 1 internal link; 0 inline images but an inline SVG precedence diagram is present (mechanical img count understates visuals). No tested-on block beyond the October 2026 line.
+  - Prior Fix: expand FAQ to 6-8 and move last, add tested-on (Docker/Compose versions, date), add a few internal links.
+- Mechanical pre-pass:
+  - titleLen: 51
+  - metaLen: 59
+  - descLen: 153
+  - date: 2026-10-06
+  - lastmod: 2026-10-06
+  - ageDays: 66
+  - wordCount: 3218
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 2
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQnotLast', 'FAQcount', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 11; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+  - sentence-case lower-bound hits: title ['Use'], meta_title [] (real violation may be broader)
+
+## 250. `dockge-install`
+- Path: `src/content/posts/dockge-install.mdx`
+- Title: Dockge Install - Docker Compose Manager for Self-Hosting
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: "1.5.0 is last stable, console off by default, bundled Compose 2.34.0" vs `git ls-remote --tags https://github.com/louislam/dockge` on 2026-12-11 (highest stable tag still 1.5.0) and Dockge 1.5.0 release notes (console disabled by default for security) confirmed; GHSA-7vx4-hf96-mqq6 timeline in-article matches release notes.
+  - Prior Wrong/outdated: none found wrong as dated ("facts as of October 2026" section). Star count "24,500+" will drift; nightly-only PUID/PGID flagging is correct and well labelled.
+  - Prior Missing: no FAQ H2 at all (troubleshooting accordions exist but are not an FAQ block, 0 faq items mechanically); otherwise complete (prereqs, quick/custom install, verify at :5001, backup, security table, update/rollback).
+  - Prior Fix: add FAQ as last H2 with 6-8 items (console missing, port 5001 in use, nightly vs stable, backup location); re-pull star count at refresh.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 153
+  - date: 2026-10-06
+  - lastmod: 2026-10-06
+  - ageDays: 66
+  - wordCount: 3568
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 5
+  - internalLinkCount: 25
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 0, imported assets 2, inline blocks 0, total 2
+
+## 251. `streamlit-vs-nicegui`
+- Path: `src/content/posts/streamlit-vs-nicegui.mdx`
+- Title: Streamlit vs. NiceGUI (2026): Best Python Web Framework
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: in-article dated check "Streamlit 1.65.0 (released 2026-10-02) and NiceGUI 3.17.1 (2026-09-18), checked 2026-10-07" verified for those versions via PyPI JSON on 2026-12-11 (both require Python >=3.10 at those versions). Current registry state on 2026-12-11: Streamlit 1.68.0 and NiceGUI 4.2.0 (PyPI), NiceGUI 4.0.0 shipped 2026-11-04 dropping Python 3.10 (`<4,>=3.11`, PyPI) and removing 3.x-deprecated APIs (GitHub release notes).
+  - Prior Wrong/outdated: unqualified present-tense advice "Both frameworks require Python >= 3.10" and version table are superseded for a reader installing latest today (NiceGUI 4.x and Streamlit latest require >=3.11 per PyPI, 2026-12-11); star counts dated 2026-10-07 will drift. Article partially hedges via "Pin your versions" notice.
+  - Prior Missing: mechanically 0 internal links (two absolute bitdoze.com URLs present but uncounted; several sibling posts could be linked contextually); FAQ 5 items not last (Quick start H2 follows); 0 inline images but an inline SVG execution-model diagram is present.
+  - Prior Fix: bump version/Python claims to current majors (or hard-pin examples to checked versions), add internal links, move/expand FAQ to last H2 6-8.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 57
+  - descLen: 156
+  - date: 2026-10-07
+  - lastmod: 2026-10-07
+  - ageDays: 65
+  - wordCount: 3516
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 19; unsupported Button href count: 0
+  - taxonomy: retired tags ['python'], vague tags [], invalid categories []
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+
+## 252. `zoxide`
+- Path: `src/content/posts/zoxide.mdx`
+- Title: Zoxide Tutorial: Smarter Terminal Navigation (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: "covers v0.10.0 (released 2026-07-04)" and "commands run against 0.10.0 binary on 2026-10-07" vs `git ls-remote --tags https://github.com/ajeetdsouza/zoxide` (v0.10.0 exists) on 2026-12-11; breaking `zoxide import` subcommand syntax (no `--from`) consistent with 0.10.0 notes as written. fzf v0.74.4 date claim in-article is dated.
+  - Prior Wrong/outdated: zoxide v0.11.0 released 2026-12-03 (GitHub releases page, checked 2026-12-11; adds release attestations, Nushell fix) postdates the article; core commands in the tutorial are unaffected as far as release notes show, but "covers v0.10.0" is now one minor behind.
+  - Prior Missing: FAQ 4 items (below 6-8) with Conclusion H2 after; tested-on statement exists mid-article (line 187) rather than near top.
+  - Prior Fix: add "0.11.0 (2026-12-03) adds attestations only; tutorial unchanged" note or re-verify on 0.11.0, expand/move FAQ last.
+- Mechanical pre-pass:
+  - titleLen: 51
+  - metaLen: 57
+  - descLen: 155
+  - date: 2026-10-07
+  - lastmod: 2026-10-07
+  - ageDays: 65
+  - wordCount: 2841
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 2; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 1, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 253. `bun-update-packages`
+- Path: `src/content/posts/bun-update-packages.mdx`
+- Title: Bun Update Packages: How to Update to the Latest Version
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: "Bun is at 1.4.x, bun.sh moved to bun.com" vs `git ls-remote --tags https://github.com/oven-sh/bun` on 2026-12-11 (latest tag bun-v1.4.5) confirmed; `bun audit fix`, `bun dedupe`, `bun prune` as 1.4 features vs https://bun.com/blog/bun-v1.4 (2026-12-11) confirmed; text `bun.lock` replacing `bun.lockb` since 1.2 consistent with release history.
+  - Prior Wrong/outdated: none found. meta_title carries "(2026)" while title does not; inconsistent but article is genuinely version-dated (1.4.x).
+  - Prior Missing: FAQ 5 items (below 6-8) with Conclusions H2 after; 0 inline images (terminal guide, acceptable; one `bun outdated` output screenshot would help but code blocks carry it); no tested-on block at top beyond version targets in prerequisites.
+  - Prior Fix: expand FAQ to 6-8 and move last; add tested-on line (Bun 1.4.x, OS, date).
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 158
+  - date: 2026-10-08
+  - lastmod: 2026-10-08
+  - ageDays: 64
+  - wordCount: 2484
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'stale', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['node'], vague tags [], invalid categories []
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+
+## 254. `nicegui-get-started`
+- Path: `src/content/posts/nicegui-get-started.mdx`
+- Title: NiceGUI Tutorial: Build a Python GUI App in 5 Minutes
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: "NiceGUI 3.18.0 (released 2026-10-07), Python 3.10+, snippets run on 3.18.0" verified for that version via PyPI JSON on 2026-12-11 (3.18.0 requires `>=3.10,<4`). Current state 2026-12-11: NiceGUI 4.2.0 latest, 4.0.0 (2026-11-04) requires Python >=3.11 and removes APIs deprecated in 3.x (PyPI metadata + GitHub release notes).
+  - Prior Wrong/outdated: tutorial tells readers to `pip install nicegui` (unpinned, gets 4.2.x today) while prerequisites say "Python 3.10 or newer" and "Updated for 3.x"; a Python 3.10 reader installing latest fails the resolver, and 3.x snippets are untested on the 4.x line the install now delivers.
+  - Prior Missing: FAQ is 3 accordions buried in the "What Changed" section (no last-H2 FAQ, below 6-8); 0 inline images and no screenshot of the finished app at :8080 despite it being a GUI tutorial; no front tested-on block (version stated mid-intro instead).
+  - Prior Fix: pin install to checked version or re-verify snippets on 4.x and update Python floor to 3.11, add app screenshot, add last-H2 FAQ 6-8.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 55
+  - descLen: 159
+  - date: 2026-10-08
+  - lastmod: 2026-10-08
+  - ageDays: 64
+  - wordCount: 2361
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 10
+  - selfLinks: 1
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'stale', 'noInlineImgs', 'selfLink']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['python'], vague tags [], invalid categories []
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+
+## 255. `clean-docker-overlay2-dir`
+- Path: `src/content/posts/clean-docker-overlay2-dir.mdx`
+- Title: Docker Overlay2 Cleanup: Reclaim Disk Space Safely (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: "Docker Engine 29.0 made containerd image store default on fresh installs, userns-remap excluded" vs https://docs.docker.com/engine/release-notes/29 (2026-12-11) confirmed; "`docker volume prune` removes anonymous only since Engine 23/API 1.42" and json-file log default unlimited (`max-size -1`, logs under /var/lib/docker/containers not overlay2) are documented Docker behaviour spot-checked 2026-12-11; buildx `--max-used-space` as current capacity flag vs https://docs.docker.com/reference/cli/docker/buildx/prune confirmed, article correctly hedges "run --help on your host".
+  - Prior Wrong/outdated: none found. (Note: `docker builder prune` docs still list legacy `--keep-storage`; article's buildx-specific guidance and hedge are the correct framing.)
+  - Prior Missing: FAQ 5 items (below 6-8) with Summary H2 after; only 1 internal link; year "(2026)" in title of an evergreen cleanup guide, justified only by the buildx v0.38 "as of 2026-10" check cited in-article.
+  - Prior Fix: expand/move FAQ last (6-8), add internal links (dockge/docker-env-vars siblings), keep year only if re-checked at refresh.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 57
+  - descLen: 159
+  - date: 2026-10-09
+  - lastmod: 2026-10-09
+  - ageDays: 63
+  - wordCount: 3304
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 11; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 2, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2

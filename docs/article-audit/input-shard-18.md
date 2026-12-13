@@ -1,0 +1,521 @@
+# Shard 18 input packet (rows 256-270)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 256. `flowiseai-install`
+- Path: `src/content/posts/flowiseai-install.mdx`
+- Title: How to Install FlowiseAI with Docker Compose (2026)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: EOL timeline (final release flowise@3.1.4 Jul 29 2026, repo archived Aug 13 2026) verified via GitHub releases page search result and `git ls-remote --tags FlowiseAI/Flowise` (latest tag 3.1.4), 2026-12-11. Pin `flowiseai/flowise:3.1.4` and Postgres sidecar consistent with article. n8n/Langflow star claims (200k+/150k+) consistent with live comparison data (n8n 211,873, Langflow 156,890, opensourcedex.com), 2026-12-11.
+  - Prior Wrong/outdated: none found. Year (2026) in title justified: post re-checked Oct 2026 with dated EOL sources.
+  - Prior Missing: No FAQ H2 as last section (6 troubleshooting accordions exist, article ends with Conclusion/Alternatives); no tested-on block near top (tool/version/OS/date) despite being a hands-on install guide.
+  - Prior Fix: Add tested block (Flowise 3.1.4, Docker/Compose versions, date tested) and move/expand accordions into a final FAQ H2 with 6-8 items.
+- Mechanical pre-pass:
+  - titleLen: 51
+  - metaLen: 51
+  - descLen: 152
+  - date: 2026-10-09
+  - lastmod: 2026-10-09
+  - ageDays: 63
+  - wordCount: 3750
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 5
+  - internalLinkCount: 16
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 0, imported assets 2, inline blocks 0, total 2
+
+## 257. `langflow-docker-install`
+- Path: `src/content/posts/langflow-docker-install.mdx`
+- Title: How to Install Langflow with Docker Compose (2026 Guide)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Version 1.12.5 (2026-10-06) and star counts (Langflow 155,451, Flowise 55,495 as of 2026-10-10) are dated in-article; live tags checked 2026-12-11 show latest stable v1.14.0 (released 2026-12-08, marked breaking at vibecodingturkey.com/releases/langflow) via `git ls-remote --tags langflow-ai/langflow`. CVE list (CVE-2026-33017, CVE-2026-33873, CVE-2026-55255, CVE-2026-105740, etc.) not spot-verified against NVD in this pass: unverified in article, settle via nvd.nist.gov lookups.
+  - Prior Wrong/outdated: Pin `langflowai/langflow:1.12.5` superseded: 1.14.0 shipped 2026-12-08 as breaking release; article still frames 1.13.x as "in development" and upgrade section uses 1.12.5 -> 1.12.6 example. Dated claim was accurate Oct 2026, now stale.
+  - Prior Missing: No FAQ H2 last (8 troubleshooting accordions, ends "Wrapping up"); no tested-on block. Only 3 internal links for a hub install guide.
+  - Prior Fix: Bump pin with breaking-change notes for 1.14.0 (or justify staying on 1.12.5 with CVE exposure dates), verify each CVE ID against NVD, add tested block + final FAQ, add inbound/outbound links (Flowise article already links here).
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 153
+  - date: 2026-10-10
+  - lastmod: 2026-10-10
+  - ageDays: 62
+  - wordCount: 3495
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 18
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 18; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+
+## 258. `langfuse-docker-install`
+- Path: `src/content/posts/langfuse-docker-install.mdx`
+- Title: Langfuse Docker Install: Self-Hosted LangSmith Alternative
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: ClickHouse minimum for v4 (25.12) verified at langfuse.com/handbook/product-engineering/infrastructure/clickhouse, 2026-12-11. Pricing table re-checked live 2026-12-11: langfuse.com/pricing still Hobby free/50k units, Core $29/mo, Pro $199/mo; langchain.com/pricing Developer $0, up to 5k base traces/mo. Matches article's 2026-10-10 table. Latest tags via `git ls-remote` are v4.97.0 (article cited pinned 4.56.0 as current on 2026-10-10).
+  - Prior Wrong/outdated: "current 2026-10-10" pin 4.56.0 dated-stale (now v4.97.0); compose defaults to floating `:4` for langfuse/langfuse-worker, acceptable but pin example outdated. No wrong load-bearing claim found.
+  - Prior Missing: No FAQ H2 at all (6 troubleshooting accordions, ends Conclusion); no tested-on block. Otherwise complete: sizing, secrets, verify endpoints, backup, upgrade path.
+  - Prior Fix: Add tested block (Langfuse v4 pin, service versions, date) and final FAQ H2 (6-8), refresh example pin to current v4.9x.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 0
+  - descLen: 155
+  - date: 2026-10-10
+  - lastmod: 2026-10-10
+  - ageDays: 62
+  - wordCount: 4144
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 4
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 2, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 259. `multiple-postgres-databases-docker`
+- Path: `src/content/posts/multiple-postgres-databases-docker.mdx`
+- Title: Multiple Postgres Databases in One Docker Compose Service
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Postgres 18 volume change verified live 2026-12-11 at hub.docker.com/_/postgres: "The defined VOLUME was changed in 18 and above to /var/lib/postgresql." Article's mount table (`/var/lib/postgresql/18/docker` PGDATA on 18+, old path on 17-) and init-script-only-once behavior correct.
+  - Prior Wrong/outdated: none found. Meta title carries (2026) while main title does not; post checked Oct 2026, acceptable.
+  - Prior Missing: FAQ exists but only 5 items and is not last (`## Next steps` follows); 1 em/en dash in prose; no inline images (topic is command-line driven, a small init-script flow SVG would help but not required); no tested-on block (postgres:18.6-alpine named in compose, no OS/Docker versions/date).
+  - Prior Fix: Move FAQ to last H2 and expand to 6-8, remove the dash, add tested-on line.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 54
+  - descLen: 158
+  - date: 2026-10-11
+  - lastmod: 2026-10-11
+  - ageDays: 61
+  - wordCount: 3215
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 1
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'stale', 'noInlineImgs', 'dashes']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+
+## 260. `ollama-docker-install`
+- Path: `src/content/posts/ollama-docker-install.mdx`
+- Title: Ollama Docker Compose: Setup Guide with Open WebUI (2026)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Pins dated Oct 2026 (`ollama/ollama:0.40.3`, Open WebUI v0.12.0). Live tags 2026-12-11: Ollama latest stable v0.40.22, Open WebUI v0.14.0 (`git ls-remote --tags`). Compose defaults to `:latest`/`main` with pin comments, internally consistent.
+  - Prior Wrong/outdated: Suggested prod pins (0.40.3 / v0.12.0) now two minor lines behind; Open WebUI `:main` recommended in compose body contradicts its own pin-for-prod comment. No false claim found for Oct 2026.
+  - Prior Missing: No FAQ H2 last (8 troubleshooting accordions, ends Conclusions); no tested-on block despite CPU/NVIDIA/AMD variants being version-sensitive (driver/toolkit compat not dated). Has quickAnswer frontmatter, good verify steps and backup-before-update.
+  - Prior Fix: Add tested block per GPU variant, refresh pin suggestions to current stables, add final FAQ H2.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 57
+  - descLen: 153
+  - date: 2026-10-11
+  - lastmod: 2026-10-11
+  - ageDays: 61
+  - wordCount: 3300
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 18
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'stale']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 1, screenshot TODOs 0
+  - /go/ links: 2 occurrences, unknown slugs [], disclosure wording detected True
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 261. `litellm-docker-install`
+- Path: `src/content/posts/litellm-docker-install.mdx`
+- Title: LiteLLM Docker Compose Install: 2026 Self-Host Guide
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: `v1.105.0` verified as real stable via docs.litellm.ai/release_notes/v1.105.0 (and 1.105.1/1.105.2 patch notes), article's "published 2026-10-11" framing consistent, checked 2026-12-11. Live tags now reach v1.113.2 stable. Salt-key/master-key requirements and Postgres-for-virtual-keys guidance match current LiteLLM docs pattern. Model examples `openai/gpt-5.6-terra`, `anthropic/claude-sonnet-5` not independently verified in this pass (GPT-6 family existence corroborated by Freebuff lander and OpenRouter coverage, 2026-12-11).
+  - Prior Wrong/outdated: Pin v1.105.0 presented as "current stable" is dated-stale (now v1.113.2); dated Oct 2026 check, not a falsehood at publish.
+  - Prior Missing: No FAQ H2 last (9 troubleshooting accordions, ends Conclusions); no tested-on block. Has strong pin/cosign, verify, backup/rollback, troubleshooting sections.
+  - Prior Fix: Add tested block (LiteLLM pin, Postgres version, date), refresh pin to current stable, add final FAQ H2 (6-8 from existing accordions).
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 58
+  - descLen: 159
+  - date: 2026-10-12
+  - lastmod: 2026-10-12
+  - ageDays: 60
+  - wordCount: 3522
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 15
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 1, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title [], meta_title ['With'] (real violation may be broader)
+
+## 262. `tmux-basics`
+- Path: `src/content/posts/tmux-basics.mdx`
+- Title: Install tmux on MacOS and Basics Commands for Beginners
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: tmux 3.8 existence and features (floating panes, fuzzy switcher, built-in themes) verified via linuxiac.com tmux 3.8 coverage (Oct 8, 2026) and `git ls-remote --tags tmux/tmux` (3.8, 3.8a), 2026-12-11. Homebrew install path current.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ has 5 items and is not last (Conclusion follows); only 1 internal link (missed inbound/outbound opportunities to Ghostty/Zellij/SSH guides beyond the two external bitdoze.com URLs in prose); no tested-on block (macOS version, tmux 3.8 stated in description only); 2 inline images present, adequate.
+  - Prior Fix: Expand FAQ to 6-8 and move last (or fold Conclusion), add tested-on line (macOS version + `tmux -V` output), add 2-4 relevant internal links.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 51
+  - descLen: 155
+  - date: 2026-10-12
+  - lastmod: 2026-10-12
+  - ageDays: 60
+  - wordCount: 3547
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 2
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 11; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 1, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 263. `docker-containers-business`
+- Path: `src/content/posts/docker-containers-business.mdx`
+- Title: Docker Containers for Business: 20+ Best Self-Hosted Apps
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Flowise EOL status cross-checked: GitHub shows Flowise repo archived Aug 13, 2026, final release 3.1.4 Jul 29, 2026 (see flowiseai-install audit, #256); this article updated 2026-10-13 claims "Versions and licenses verified against GitHub releases and LICENSE files on 2026-10-13" yet lists Flowise AI as a current pick.
+  - Prior Wrong/outdated: "Flowise AI" section (and catalog table row) recommends installing an end-of-life product with no security patches since Aug 31, 2026, presents "v3.x line is current", and links to the install tutorial as a live recommendation. Directly contradicts the site's own Flowise guide. Also: 2 em/en dashes in prose.
+  - Prior Missing: No FAQ H2 (0 FAQ items counted; 5 troubleshooting accordions only); ends with Conclusion.
+  - Prior Fix: Remove or quarantine Flowise AI entry with EOL warning and migrate-to pointer (n8n/Langflow), re-check other picks' release recency (Dockge warning already present is the right pattern), fix dashes, add final FAQ.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 57
+  - descLen: 154
+  - date: 2026-10-13
+  - lastmod: 2026-10-13
+  - ageDays: 59
+  - wordCount: 6323
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 23
+  - selfLinks: 0
+  - dashCount: 2
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'dashes']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 2, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 264. `ghostty-terminal`
+- Path: `src/content/posts/ghostty-terminal.mdx`
+- Title: Ghostty Terminal: The Complete Mac Setup Guide (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Ghostty 1.4.0 release date (October 27, 2026) verified at ghostty.org/docs/install/release-notes/1-4-0 via search, 2026-12-11; `git ls-remote --tags ghostty-org/ghostty` shows v1.4.0 as latest release tag. CVE-2026-26982 and OSC 7501 claims are dated in-article (Mar/Oct 2026) and internally consistent; not independently NVD-checked in this pass.
+  - Prior Wrong/outdated: Title/meta say "(2027)" but lastmod is 2026-12-07 and content is checked as of December 2026: year-in-title policy violation (year must be the year actually checked). No factual errors found in spot-checks.
+  - Prior Missing: No tested-on block (macOS version/Ghostty 1.4.0 build not stated near top as a tested line, though status block exists). FAQ 8 items last: compliant. Visuals present (2 diagrams).
+  - Prior Fix: Change title year to 2026 (or hold 2027 until a Jan 2027 re-check), add tested-on line.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 53
+  - descLen: 158
+  - date: 2026-10-13
+  - lastmod: 2026-12-07
+  - ageDays: 4
+  - wordCount: 4169
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 2
+  - internalLinkCount: 19
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpg, cover exists True, missing inline refs 0, local inline refs 2, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 265. `docker-containers-home-server`
+- Path: `src/content/posts/docker-containers-home-server.mdx`
+- Title: Best 125+ Docker Containers for Home Server in 2026
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Watchtower archived Dec 17, 2025 verified at github.com/containrrr/watchtower, 2026-12-11. Plex Lifetime Pass increase verified at plex.tv/blog/new-lifetime-plex-pass-pricing: $749.99 USD from July 1, 2026. Mechanical flag `brokenLinks:/self-hosted/` is a false positive: `src/pages/self-hosted.astro` exists, route is valid.
+  - Prior Wrong/outdated: Recommends Jellyseerr as current default without noting the Feb 2026 merger: Jellyseerr + Overseerr teams merged into Seerr, Jellyseerr repo transferred/renamed to Seerr, Overseerr archived (docs.seerr.dev Feb 10, 2026; electronicenzo.com guide). Title says 2027 but version data checked October 2026 (in-article note) with lastmod 2026-12-07: premature year.
+  - Prior Missing: FAQ 8 items last: compliant. Only 1 inline image for a 125+ catalog (acceptable, link-rich); version-data note is dated Oct 2026 while title claims 2027.
+  - Prior Fix: Retitle to 2026 until re-checked in 2027, update Jellyseerr entry to Seerr merger, optionally add the $749.99 figure or keep "check plex.tv" wording (current wording is safe).
+- Mechanical pre-pass:
+  - titleLen: 51
+  - metaLen: 51
+  - descLen: 158
+  - date: 2026-10-14
+  - lastmod: 2026-12-07
+  - ageDays: 4
+  - wordCount: 3857
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 1
+  - internalLinkCount: 61
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 24; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 1, screenshot TODOs 0
+  - /go/ links: 3 occurrences, unknown slugs [], disclosure wording detected True
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 266. `nixpacks-vs-railpack`
+- Path: `src/content/posts/nixpacks-vs-railpack.mdx`
+- Title: Railpack vs Nixpacks (2026): Which One Should You Use Now?
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Nixpacks maintenance-mode banner verified verbatim at nixpacks.com/docs, 2026-12-11; latest Nixpacks tag v1.41.0 via `git ls-remote` (matches article). Railpack article claim v0.41.0 on 2026-10-13 was current then; live tags now v0.46.1, 2026-12-11.
+  - Prior Wrong/outdated: none load-bearing; Railpack version/star counts dated Oct 2026 and now stale (expected for a dated check, but "current state" wording should be refreshed).
+  - Prior Missing: FAQ has 5 items and is not last (Final Verdict follows); no tested-on block (comparison is docs-based, acceptable, but build-size/cache claims are presented without a dated test environment).
+  - Prior Fix: Expand FAQ to 6-8 and place last or merge Final Verdict above it, refresh Railpack version line.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 60
+  - descLen: 153
+  - date: 2025-03-12
+  - lastmod: 2026-10-14
+  - ageDays: 58
+  - wordCount: 3278
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 2
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 11; unsupported Button href count: 0
+  - images: cover format jpg, cover exists True, missing inline refs 0, local inline refs 2, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title ['You', 'Use'], meta_title ['Is'] (real violation may be broader)
+
+## 267. `build-astro-blog-free`
+- Path: `src/content/posts/build-astro-blog-free.mdx`
+- Title: How to Build a Free Astro Blog with Cloudflare in 30 Minutes
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Cloudflare Pages free limits verified at developers.cloudflare.com/pages/platform/limits (500 builds/month, 1 concurrent), 2026-12-11: matches article. Astro 7.3.8 (Oct 8, 2026) verified at gitclear.com release listing; live tags now astro@7.5.1 (`git ls-remote --tags withastro/astro`), 2026-12-11. Article itself flags video/screenshots predate Astro 7 and the Workers & Pages rename.
+  - Prior Wrong/outdated: "current release is 7.3.8" dated-stale (now 7.5.1); no false claim at publish date. Inline image is an external Giphy GIF, not a UI screenshot: reader gets no dated Cloudflare dashboard visual despite UI-rename caveat.
+  - Prior Missing: Quick FAQ only 5 items and not last ("You did it!" follows); no tested-on block (Node 22.12 floor stated, but no OS/tested date line near top beyond version timeline).
+  - Prior Fix: Update Astro version line, add tested-on block, replace/augment GIF with a dated Cloudflare Pages screenshot, expand FAQ to 6-8 last.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 56
+  - descLen: 152
+  - date: 2025-04-07
+  - lastmod: 2026-10-15
+  - ageDays: 57
+  - wordCount: 4243
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 20
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['astro', 'cloudflare'], vague tags [], invalid categories []
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+
+## 268. `best-open-source-llms-claude-alternative`
+- Path: `src/content/posts/best-open-source-llms-claude-alternative.mdx`
+- Title: Best Open Source LLMs to Replace Claude Opus 5.5 (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Claude Opus 5.5 pricing $4/$20 per million tokens corroborated by launch coverage (emergentwire.com analysis, Oct 27, 2026), 2026-12-11. GLM-5.3 and MiMo-V2.6-Pro existence/open-weights status corroborated (modelcompare.ai comparison page, HN discussion Sep 2026). In-article pricing verification dates are explicit (DeepSeek docs checked Oct 16, 2026; OpenRouter GLM anomaly flagged as unverified).
+  - Prior Wrong/outdated: none confirmed. Caveat: several price rows rely on Oct 16, 2026 checks inside a post lastmod 2026-12-04; GLM-5.4 (Dec 2) inclusion is recent but its AA/Arena scores were not independently spot-checked here.
+  - Prior Missing: FAQ 7 items last: compliant. One inline chart (alt dated October 2026) in a 10,224-word pricing/benchmark post; no newer chart after Dec updates. No tested-on block (not hands-on, acceptable).
+  - Prior Fix: Re-date/refresh the October pricing verification notes or add a Dec 2026 re-check line; update chart alt/data after next model-tier change. Title year 2026 justified by Dec 4, 2026 check.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 58
+  - descLen: 152
+  - date: 2025-07-30
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 8864
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 7
+  - inlineImages: 1
+  - internalLinkCount: 19
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 3 occurrences, unknown slugs [], disclosure wording detected True
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 269. `freebuff-free-ai-coding-agent`
+- Path: `src/content/posts/freebuff-free-ai-coding-agent.mdx`
+- Title: Freebuff Review 2026: 30h/Day Free AI Coding Agent Tested (CLI & Desktop)
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Live lander fetched 2026-12-11 (freebuff.com/lander): "30 hours every day"; model hours listed as Unlimited Solar Mini 4.5 and Solar Pro 4, 30hrs DeepSeek V4.1 Flash Efficient, 15hrs MiMo v2.6 Flash Fast, 10hrs DeepSeek V4.1 Flash 10/17, 10hrs Muse Spark 1.3; GPT-6 Luna and GPT-6.1 Terra included with a paid plan.
+  - Prior Wrong/outdated: Article model table and free-tier section state GLM 5.3 Flash, DeepSeek V4.1 Flash, and MiMo Fast are "unmetered at full access" and Muse Spark 1.3 is "Paid plans" only; live lander shows DeepSeek V4.1 Flash variants metered (30h/10h), MiMo v2.6 Flash Fast metered (15h), Muse Spark 1.3 in the free-hours list (10h), and Solar Mini upgraded to 4.5 (article: Solar Mini 4). Paid-plan prices ($8/$25/$60 tiers) not found on lander: unverified in article. 19 em/en dashes in prose; title 73 chars over length.
+  - Prior Missing: No inline images (review with zero screenshots of CLI/Desktop/test output); FAQ only 5 items and not last (Wrapping up follows); only 2 internal links; first-person test narrative presented without dated tested-on block (Freebuff version/OS/date).
+  - Prior Fix: Rewrite model/free-tier tables from current lander, verify or remove paid-plan prices, replace dashes, shorten title, add screenshots + tested block, expand FAQ to 6-8 last.
+- Mechanical pre-pass:
+  - titleLen: 73
+  - metaLen: 57
+  - descLen: 159
+  - date: 2026-07-01
+  - lastmod: 2026-10-16
+  - ageDays: 56
+  - wordCount: 2106
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 4
+  - selfLinks: 0
+  - dashCount: 19
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'noInlineImgs', 'dashes', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 2; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed'], missing imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed'], legacy relative imports []
+
+## 270. `google-adk-openrouter-models`
+- Path: `src/content/posts/google-adk-openrouter-models.mdx`
+- Title: Google ADK OpenRouter: Use Any Model in Your AI Agent
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: LiteLLM supply-chain incident verified at docs.litellm.ai/blog/security-update-march-2026: v1.82.7 pushed Mar 24, 2026 10:39 UTC, v1.82.8 soon after, live ~40 minutes before PyPI quarantine. `litellm>=1.84` pin advice sound. Live ADK tags now v2.16.1 (`git ls-remote --tags google/adk-python`); article's v2.12.0 (2026-10-13) was accurate at publish.
+  - Prior Wrong/outdated: "462 models in the API as of October 2026" stale: OpenRouter docs (Dec 2, 2026) say "400+ models" and homepage markets "700+ models"; exact API count needs a fresh `/api/v1/models` count, headline number should be re-pulled or removed. Example model IDs (e.g. `openai/gpt-5.6-luna`) not verified against live catalog in this pass.
+  - Prior Missing: 0 internal links (worst in shard; series siblings and LiteLLM install guide should link in/out); no FAQ H2 (5 troubleshooting accordions, ends Conclusion); no tested-on block (ADK/LiteLLM/Python versions + date near top).
+  - Prior Fix: Re-pull OpenRouter model count, add tested block, final FAQ H2, and 3-5 internal links.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 56
+  - descLen: 156
+  - date: 2025-04-10
+  - lastmod: 2026-10-16
+  - ageDays: 56
+  - wordCount: 2701
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 12; unsupported Button href count: 0
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 1, screenshot TODOs 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title ['Your'], meta_title [] (real violation may be broader)

@@ -1,0 +1,502 @@
+# Shard 27 input packet (rows 391-405)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 391. `best-nas-homelab-docker-proxmox`
+- Path: `src/content/posts/best-nas-homelab-docker-proxmox.mdx`
+- Title: Best NAS for Docker & Proxmox Homelabs 2026
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Synology DS925+ specs (Ryzen V1500B, 4GB DDR4 ECC, 32GB max, 2x2.5GbE) against Synology product manual/spec PDF, 2026-12-11: matches. UGREEN DXP4800 Plus specs (Pentium Gold 8505 5C, 8GB DDR5 to 64GB, 10GbE+2.5GbE) against UGREEN/Newegg listings, 2026-12-11: matches. Prices in table are dated "checked Nov 18", acceptable at 23 days.
+  - Prior Wrong/outdated: none found in specs spot-checked. Prices/star counts (e.g. DXP2800 $379.98, 4.6 stars 1,170) are as of 2026-11-18 and will drift; dated in article, so not misleading yet.
+  - Prior Missing: no testedOn block near top despite a "Power draw and noise: measured numbers" section (no device/date/method stated); description 159ch overlong; title 43ch/meta 62ch short. 2 em dashes, both in imageAlt line 8 only (prose clean).
+  - Prior Fix: add tested/checked block, trim description, replace em dashes in imageAlt.
+- Mechanical pre-pass:
+  - titleLen: 43
+  - metaLen: 62
+  - descLen: 159
+  - date: 2026-09-21
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 3368
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 7
+  - inlineImages: 5
+  - internalLinkCount: 17
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'title', 'meta']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 28 occurrences, unknown slugs [], disclosure wording detected True
+
+## 392. `deploy-astro-bunny-net`
+- Path: `src/content/posts/deploy-astro-bunny-net.mdx`
+- Title: How to Deploy Astro to Bunny.net: Step-by-Step Guide
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Bunny.net pricing page, 2026-12-11: EU/NA $0.01/GB, Volume Network first 500TB $0.005/GB, $1/mo minimum, 14-day free trial: all match the article table. Astro latest on npm registry, 2026-12-11: 7.5.1, so "targets Astro v7.x" is current.
+  - Prior Wrong/outdated: none found. Year appears only in meta_title "(2026)"; post rechecked 2026-11-18, so defensible.
+  - Prior Missing: no testedOn/quickAnswer block for a hands-on guide (Astro version, OS, date tested unstated near top); FAQ (7 items, "Frequently asked questions") is not the last H2, a "What should you know about wrapping up?" section follows it.
+  - Prior Fix: add testedOn block; move FAQ last.
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 56
+  - descLen: 155
+  - date: 2026-04-16
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 4214
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['astro'], vague tags [], invalid categories []
+
+## 393. `gifts-for-programmers`
+- Path: `src/content/posts/gifts-for-programmers.mdx`
+- Title: 19 Cool & Unexpected Gifts for Programmers & Tech Geeks (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: pricing/stock claims are dated "audited live US pricing ... November 14, 2026" in-article; no price re-verified live on 2026-12-11 in this audit (Amazon listings rotate), so Nov 14 prices are unverified today and should be re-spot-checked before relying on them.
+  - Prior Wrong/outdated: none proven wrong; prices are 27 days old and dated as Nov 2026.
+  - Prior Missing: FAQ (6 items) is not last, "Bottom Line" follows it; title 62ch and description 141ch overlong. No testedOn (acceptable for a gift roundup, but the "verified" audit date should stay prominent).
+  - Prior Fix: move FAQ last, trim title/description, re-spot-check a sample of prices.
+- Mechanical pre-pass:
+  - titleLen: 62
+  - metaLen: 58
+  - descLen: 141
+  - date: 2026-11-14
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 3943
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 5
+  - internalLinkCount: 21
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 112 occurrences, unknown slugs [], disclosure wording detected True
+  - sentence-case lower-bound hits: title [], meta_title ['Under'] (real violation may be broader)
+
+## 394. `migrate-synology-to-ugreen-nas`
+- Path: `src/content/posts/migrate-synology-to-ugreen-nas.mdx`
+- Title: How to Migrate from Synology to UGREEN NAS (Without Losing Data)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: claims spot-checked, none load-bearing found wrong. SHR-vs-UGOS incompatibility and rsync exclude flags (@eaDir, #recycle, #snapshot) are consistent with DSM/UGOS behaviour; testedOn lists "Synology DSM 7.2" and "UGREEN UGOS Pro" with no UGOS version number.
+  - Prior Wrong/outdated: none found. Hard-drive price claim (~$38-44/TB) is undated in that sentence and unverified in article.
+  - Prior Missing: FAQ has only 4 items and is not last ("bottom line" H2 follows); title 64ch truncates; only 1 inline image for a migration guide (no UGOS share/rsync screen to recognize); testedOn lacks UGOS Pro version.
+  - Prior Fix: expand FAQ to 6-8 and move last, add UGOS version to testedOn, trim title.
+- Mechanical pre-pass:
+  - titleLen: 64
+  - metaLen: 59
+  - descLen: 154
+  - date: 2026-11-18
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 2651
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 1
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: True
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 3 occurrences, unknown slugs [], disclosure wording detected True
+  - sentence-case lower-bound hits: title ['Without'], meta_title [] (real violation may be broader)
+
+## 395. `nas-build-under-500`
+- Path: `src/content/posts/nas-build-under-500.mdx`
+- Title: NAS Build Under $500 in 2026: The Parts List That Actually Works
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Unraid pricing page, 2026-12-11: Starter $49 one-time/6 devices, matching article's "starts at $49 for 6 attached devices". Parts table is dated "checked Nov 18, 2026" (~$478.49 diskless).
+  - Prior Wrong/outdated: none proven wrong, but idle/load power figures (12-15W spin-down, 32W+ with drives) are presented as real-world measurements with no testedOn block, test date, or meter/method anywhere in the article: unverified in article.
+  - Prior Missing: no testedOn despite measured power/noise/throughput claims; FAQ only 4 items and not last (bottom-line H2 after); title 64ch; only 1 inline image for a build guide.
+  - Prior Fix: add testedOn with measurement method/date or label figures unverified, expand/move FAQ, trim title.
+- Mechanical pre-pass:
+  - titleLen: 64
+  - metaLen: 60
+  - descLen: 153
+  - date: 2026-11-18
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 1823
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 1
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 9 occurrences, unknown slugs [], disclosure wording detected True
+  - sentence-case lower-bound hits: title ['Under'], meta_title ['Under'] (real violation may be broader)
+
+## 396. `sell-digital-products-payhip`
+- Path: `src/content/posts/sell-digital-products-payhip.mdx`
+- Title: Sell Digital Products Online With Payhip (Step-by-Step)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Payhip pricing page and help article 102, via web search 2026-12-11: Free Forever $0 + 5% fee, Plus $29/mo + 2%, Pro $99/mo + 0%: matches article table and FAQ. Break-even math ($970 Free-to-Plus, $3,500 Plus-to-Pro) arithmetically correct from those fees.
+  - Prior Wrong/outdated: none found for plan fees. Unverified in article: "$5/month video hosting, 16 hours, powered by Cloudflare Stream" and "3 download attempts / 5GB per-file limit" defaults (no source/date given); settlement source would be Payhip help docs on video hosting and download limits.
+  - Prior Missing: FAQ is last with 8 items (good); no testedOn block for a step-by-step hands-on guide, and "Tips from my own experience" carries no date/version. Year only in meta_title area, post updated 2026-11-18.
+  - Prior Fix: add testedOn/dated store setup note; source or date the video-hosting and download-limit claims.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 54
+  - descLen: 152
+  - date: 2026-04-14
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 4297
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 6
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['With'], meta_title ['With'] (real violation may be broader)
+
+## 397. `tech-gifts-homelab-owners`
+- Path: `src/content/posts/tech-gifts-homelab-owners.mdx`
+- Title: Tech Gifts for Homelab Owners (2026): 14 Practical Picks
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: prices dated "live Amazon pricing checked on November 18, 2026" in-article; not re-verified live 2026-12-11 (Amazon rotation), so treat the 14 prices as dated Nov 18, unverified today.
+  - Prior Wrong/outdated: none proven wrong.
+  - Prior Missing: FAQ only 3 items and not last ("Bottom line" follows); description 141ch; only 1 inline image across 14 product picks (no product shots to recognize in hand).
+  - Prior Fix: expand FAQ to 6-8 and move last, trim description, re-spot-check prices.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 141
+  - date: 2026-11-18
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 2250
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 3
+  - inlineImages: 1
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 36 occurrences, unknown slugs [], disclosure wording detected True
+
+## 398. `headscale-self-hosted-tailscale-setup`
+- Path: `src/content/posts/headscale-self-hosted-tailscale-setup.mdx`
+- Title: Headscale Setup Guide: Self-Host Your Tailscale Control Server
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: `git ls-remote --tags` juanfont/headscale, 2026-12-11: latest v0.29.8. Article says "Headscale v0.27+" and testedOn "Headscale 0.27", so the pinned tested version is two minor series behind current. Tailscale Personal limits asserted (6 users, 50 tagged) verified correct against tailscale.com/pricing 2026-12-11.
+  - Prior Wrong/outdated: testedOn version stale (0.27 vs current 0.29.8); config keys shown (database/noise/dns) are post-0.25 style and the article's "v0.27+" floor is not wrong, but the tested claim should be refreshed. Compose uses image tags that should be checked against 0.29 config changes before republication.
+  - Prior Missing: FAQ only 4 items (mechanical "faq=0" is a group-name artifact; accordions use group="headscale-faq"), though FAQ is last H2. Title 62ch, description 149ch overlong.
+  - Prior Fix: retest on current Headscale, update testedOn, expand FAQ to 6-8, trim title/description.
+- Mechanical pre-pass:
+  - titleLen: 62
+  - metaLen: 52
+  - descLen: 149
+  - date: 2026-05-20
+  - lastmod: 2026-11-19
+  - ageDays: 22
+  - wordCount: 1495
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: True
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['FAQcount', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['Your'], meta_title [] (real violation may be broader)
+
+## 399. `ivanky-fusiondock-ultra-review`
+- Path: `src/content/posts/ivanky-fusiondock-ultra-review.mdx`
+- Title: iVANKY FusionDock Ultra Review: 26-Port Thunderbolt 5 Dock
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: iVANKY official FusionDock Ultra store page, 2026-12-11: $749.99 list / $649.99 sale, extra $50 off = $599.99 at checkout, 24-month warranty, 14-day money-back, macOS 15.1 or later: all match article. Black Friday price framing ($599.99, list $749.99, everyday $649.99) still matches that page on 2026-12-11.
+  - Prior Wrong/outdated: none proven wrong. "macOS 26.3 or later for Studio Display XDR 120Hz" unverified against Apple/iVANKY docs in article.
+  - Prior Missing: zero inline images in a hardware review that depends on port layout, two-cable connection, and fan/vent recognition (cover image and YouTube embed only, no product/port photos); FAQ heading is the opaque "What should you know about frequently Asked Questions?" with 9 items (over the 6-8 range); no testedOn block despite two-week hands-on claims (noise 44-46dBA at 1cm, dual-monitor tests).
+  - Prior Fix: add inline product/port-layout photos and testedOn block, rename FAQ heading to "FAQ" and trim to 8 items.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 53
+  - descLen: 155
+  - date: 2026-04-28
+  - lastmod: 2026-11-19
+  - ageDays: 22
+  - wordCount: 3503
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 3 occurrences, unknown slugs [], disclosure wording detected True
+
+## 400. `netbird-self-hosted-setup`
+- Path: `src/content/posts/netbird-self-hosted-setup.mdx`
+- Title: NetBird Self-Hosted Setup: Open-Source Mesh VPN on Docker
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: `git ls-remote --tags` netbirdio/netbird, 2026-12-11: latest v0.85.0; article testedOn says "NetBird 0.76+", so tested version is stale. NetBird pricing page 2026-12-11 confirms cloud free tier (5 users/100 machines) used elsewhere in the shard, consistent with this guide's embedded-IdP/unified-server description.
+  - Prior Wrong/outdated: testedOn 0.76+ is behind current 0.85.0 (not a false floor, but the tested claim is stale). "install went from an afternoon project to about 15 minutes" is first-person and untested elsewhere.
+  - Prior Missing: FAQ only 4 items (group="netbird-faq", FAQ is last H2); quickstart script behavior (embedded IdP, Traefik TLS) not re-run in this audit.
+  - Prior Fix: retest/update testedOn to current release, expand FAQ to 6-8.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 53
+  - descLen: 154
+  - date: 2026-11-19
+  - lastmod: None
+  - ageDays: 22
+  - wordCount: 1437
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: True
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 401. `netbird-vs-headscale-vs-tailscale`
+- Path: `src/content/posts/netbird-vs-headscale-vs-tailscale.mdx`
+- Title: NetBird vs Headscale vs Tailscale: Which Should You Use?
+- Prior audit lead: verdict `ok`, priority `low`
+  - Prior Checked: Tailscale pricing page, 2026-12-11: Personal $0, up to 6 users, unlimited user devices, 50 tagged resources; Standard $8/user/mo: matches article cost table and FAQ ("checked on 2026-12-11" in article). NetBird pricing page, 2026-12-11: Free €0, up to 5 users, 100 machines: matches. Lastmod is 2026-12-11 (today), FAQ 7 items and last, 4 inline images, no mechanical flags.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: none notable. No testedOn, acceptable for a comparison (not an install guide).
+  - Prior Fix: none.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 49
+  - descLen: 151
+  - date: 2026-05-20
+  - lastmod: 2026-12-11
+  - ageDays: 0
+  - wordCount: 2123
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 7
+  - inlineImages: 4
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: []
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['You', 'Use'], meta_title [] (real violation may be broader)
+
+## 402. `tailscale-setup-guide`
+- Path: `src/content/posts/tailscale-setup-guide.mdx`
+- Title: Tailscale Setup Guide: MagicDNS, Subnets & Exit Nodes
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Tailscale pricing page, 2026-12-11: Personal $0 up to 6 users, Standard $8/user/mo: matches the article's "$8/user/month on Standard" and free-plan FAQ. testedOn present (Ubuntu 24.04, macOS 15, Docker 27.3) but no Tailscale client version.
+  - Prior Wrong/outdated: none proven wrong. "Node keys expire every 180 days by default" is a load-bearing default that is stateable but was not re-verified against current Tailscale docs in this audit; source would be tailscale.com/kb key-expiry docs.
+  - Prior Missing: FAQ only 4 items (group="tailscale-faq"), though FAQ is last H2; add client version to testedOn.
+  - Prior Fix: expand FAQ to 6-8, add Tailscale version to testedOn, re-verify 180-day key-expiry default.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 57
+  - descLen: 157
+  - date: 2026-11-19
+  - lastmod: None
+  - ageDays: 22
+  - wordCount: 1495
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: True
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 403. `vps-ai-coding-setup`
+- Path: `src/content/posts/vps-ai-coding-setup.mdx`
+- Title: VPS Setup for AI Coding Agents: Secure & Ready to Code
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: opencode V2 installer URL https://opencode.ai/v2/install returns HTTP 200 on 2026-12-11, and `git ls-remote --tags` anomalyco/opencode shows current v2.5.1 releases, so the V2 framing is current. "OpenCode Go $10/month" and "300+ providers via models.dev" not verified against vendor pages in this audit.
+  - Prior Wrong/outdated: none proven wrong on versions. Unverified in article: OpenCode Go price and provider count (no dated source).
+  - Prior Missing: no FAQ section at all (article ends with a "How long does the setup take?" H2); no testedOn block for a hands-on hardening guide (no OS/agent versions near top); zero inline images (no terminal/CrowdSec/opencode screens to recognize); meta_title carries "(2026)" while title does not.
+  - Prior Fix: add testedOn, FAQ (6-8) as last H2, and 2-3 real terminal screenshots; source the OpenCode Go price.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 54
+  - descLen: 159
+  - date: 2026-04-20
+  - lastmod: 2026-11-19
+  - ageDays: 22
+  - wordCount: 2657
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 18
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+
+## 404. `best-docker-desktop-alternatives`
+- Path: `src/content/posts/best-docker-desktop-alternatives.mdx`
+- Title: Best Docker Desktop Alternatives 2026: OrbStack, Colima, Kiri
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: OrbStack pricing page, 2026-12-11: Pro/Business $8 per user per month ($96 billed annually), free for personal use: matches article. runkiri.com, 2026-12-11: current Kiri release is 0.3.2 (site banner "New Kiri 0.3.2", Windows 0.3.0/0.3.1 update bug notice); the 22ms `docker run` claim still appears on the site.
+  - Prior Wrong/outdated: article presents "Kiri (0.2.2 beta)" as current; live version on 2026-12-11 is 0.3.2, and its benchmarks (22ms vs 152ms Colima etc.) are attributed to the 0.2.2-era 2CPU/8GB test, now superseded.
+  - Prior Missing: FAQ only 4 items (FAQ is last H2); title/meta 61ch each, description 147ch overlong; no testedOn.
+  - Prior Fix: update Kiri to 0.3.2 with current benchmarks or label 0.2.2 figures as dated, expand FAQ to 6-8, trim title/meta/description.
+- Mechanical pre-pass:
+  - titleLen: 61
+  - metaLen: 61
+  - descLen: 147
+  - date: 2026-11-20
+  - lastmod: None
+  - ageDays: 21
+  - wordCount: 1416
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'title', 'meta', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 405. `black-friday-home-server-deals`
+- Path: `src/content/posts/black-friday-home-server-deals.mdx`
+- Title: Black Friday Home Server & Homelab Deals 2026
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: article's own update line says prices rechecked "every three hours through Cyber Monday", most recent check "November 28 at 06:15 UTC", 92 products. Today is 2026-12-11: Black Friday/Cyber Monday 2026 are over, so the "Verified price (Nov 28)" tables and Deal badges no longer describe current Amazon prices/listings.
+  - Prior Wrong/outdated: presented deal prices (e.g. Beelink Mini S13 $349, GMKtec K15 $664.99 Black Friday Deal, MINISFORUM MS-01 $1,295) are expired-event prices shown as a live deals page on 2026-12-11. Individual current prices not re-verified; the defect is expiry, not any single number.
+  - Prior Missing: FAQ only 5 items; zero inline images (acceptable for deal tables, but no product thumbnails to disambiguate merged listings the article itself warns about).
+  - Prior Fix: retire/archive the page or convert to a dated post-event roundup with fully rechecked prices; do not leave Nov 28 deal prices live as current.
+- Mechanical pre-pass:
+  - titleLen: 45
+  - metaLen: 58
+  - descLen: 152
+  - date: 2026-09-21
+  - lastmod: 2026-11-28
+  - ageDays: 13
+  - wordCount: 5827
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 27
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 97 occurrences, unknown slugs [], disclosure wording detected True

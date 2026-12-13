@@ -1,0 +1,490 @@
+# Shard 28 input packet (rows 406-420)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 406. `block-ads-malware-dns-protection`
+- Path: `src/content/posts/block-ads-malware-dns-protection.mdx`
+- Title: How to block ads, malware, and ISP tracking with encrypted DNS
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: NextDNS Pro EUR 1.99/mo and 300,000-query free tier against nextdns.io/pricing (2026-12-11, matches article); Control D Some Control $3/mo ($30/yr) and Full Control $6/mo ($60/yr) against controld.com/pricing and official blog (2026-12-11, matches); AdGuard Home v1.0.0 tag exists on GitHub (git ls-remote, 2026-12-11).
+  - Prior Wrong/outdated: AdGuard Home presented as v1.0.0 current; upstream now at v1.0.2 (v1.1.0 betas also tagged), git ls-remote github.com/AdguardTeam/AdGuardHome 2026-12-11. "84 maintained blocklists" and 11.2 MiB idle RAM unverified in article (no dated source or testedOn block).
+  - Prior Missing: testedOn block near top (hands-on setup guide, none present); 0 inline images in 3,420 words (reader never sees NextDNS profile or AdGuard dashboard); FAQ has 5 items under "Frequently asked questions" (below 6-8 standard).
+  - Prior Fix: Add testedOn block and one dashboard screenshot, expand FAQ to 6-8 and end on it, update AdGuard version reference, shorten title/description.
+- Mechanical pre-pass:
+  - titleLen: 62
+  - metaLen: 52
+  - descLen: 148
+  - date: 2026-01-12
+  - lastmod: 2026-11-20
+  - ageDays: 21
+  - wordCount: 2893
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'noInlineImgs', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 407. `forgejo-vs-gitea-self-hosted`
+- Path: `src/content/posts/forgejo-vs-gitea-self-hosted.mdx`
+- Title: Forgejo vs Gitea (2026): Differences & Actions Runner Guide
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Forgejo v17.0.2 and v15.0.x tags and Gitea v28.3.0 tag exist (git ls-remote codeberg.org/forgejo/forgejo and github.com/go-gitea/gitea, 2026-12-11); GPL-3.0 vs MIT license split and testedOn (Docker 29.2, Forgejo 17.0.2) present in frontmatter, year title justified by 2026-11-20 test date.
+  - Prior Wrong/outdated: Table lists Gitea v28.3.0 as current line; upstream now at v28.4.0 (2026-12-11). Forgejo tested 17.0.2, now v17.0.3 tagged (acceptable as dated testedOn). LTS end date "v15.0.x through July 2027" and 2026 selfh.st survey claim unverified in article.
+  - Prior Missing: FAQ is last but only 4 items (standard 6-8).
+  - Prior Fix: Bump Gitea version in table, expand FAQ to 6-8, date-stamp the survey claim.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 56
+  - descLen: 153
+  - date: 2026-11-20
+  - lastmod: None
+  - ageDays: 21
+  - wordCount: 1203
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: True
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 408. `github-copilot-alternatives-2026`
+- Path: `src/content/posts/github-copilot-alternatives-2026.mdx`
+- Title: GitHub Copilot Alternatives: 5 Cheaper Picks for 2026
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Copilot plans and credit allotments (Pro $10/1,500 credits, Pro+ $39/7,000, Max $100/20,000, 1 credit = $0.01) against docs.github.com usage-based billing (2026-12-11, exact match with article table); OpenCode Go $10/mo, Go Plus $40/mo against opencode.ai/go (2026-12-11).
+  - Prior Wrong/outdated: OpenCode cited as v2.3.2 (Nov 18, 2026); upstream tags now reach v2.5.1 (git ls-remote anomalyco/opencode, 2026-12-11). Aider v0.86.2 dated Feb 12, 2026 presented without a checkable source; unverified in article.
+  - Prior Missing: 0 inline images in 4,115 words (no screenshot of Copilot credit dashboard or budget screen); no testedOn block.
+  - Prior Fix: Refresh OpenCode version line, verify or drop the Aider version, add one pricing-dashboard screenshot.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 58
+  - descLen: 154
+  - date: 2026-04-30
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 3824
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 15
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 409. `nextdns-review`
+- Path: `src/content/posts/nextdns-review.mdx`
+- Title: NextDNS review (2026): cloud DNS protection after two years
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: NextDNS pricing EUR 1.99/mo, EUR 19.90/yr, 300,000-query free tier against nextdns.io/pricing (2026-12-11, matches); Control D $3/$6 tiers as above; no load-bearing pricing claim found wrong.
+  - Prior Wrong/outdated: CLI "v1.50.2 in November 2026" and iOS 3.x changelog claims unverified in article (no link to release notes); AdGuard Home comparison still anchored to v1.0.0 while upstream is at v1.0.2 (2026-12-11).
+  - Prior Missing: No testedOn block despite "after two years" hands-on framing; FAQ (5 items) sits before "Final verdict", so FAQ is not the last H2; only 1 inline image.
+  - Prior Fix: Add testedOn block with test date, move/expand FAQ to last with 6-8 items, link CLI release notes or drop version pin.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 56
+  - descLen: 154
+  - date: 2026-01-21
+  - lastmod: 2026-11-20
+  - ageDays: 21
+  - wordCount: 2674
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 410. `p7y-mastra-factory-self-hosted-agent-sandboxes`
+- Path: `src/content/posts/p7y-mastra-factory-self-hosted-agent-sandboxes.mdx`
+- Title: Self-Hosted AI Agent Sandboxes: p9m (p7y) & Mastra Factory
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Purgatorium p9m exists under csakaszamok/p9m with Sysbox/Kata runtimes, sleep-on-idle and sandbox CPU/memory caps documented at csakaszamok.github.io/p9m (2026-12-11, matches article defaults SANDBOX_MEMORY=4g etc.); p7y rename consistent with docs.
+  - Prior Wrong/outdated: "238 agent PRs vs 630 human-merged PRs" Mastra Factory figure unverified in article (no dated source); Mastra Factory template repo status not independently confirmed 2026-12-11.
+  - Prior Missing: No testedOn block; FAQ is last but only 4 items.
+  - Prior Fix: Date-stamp or source the PR counts, expand FAQ to 6-8.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 58
+  - descLen: 155
+  - date: 2026-11-20
+  - lastmod: None
+  - ageDays: 21
+  - wordCount: 1301
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 411. `peakcut-self-hosted-ai-video-clipper`
+- Path: `src/content/posts/peakcut-self-hosted-ai-video-clipper.mdx`
+- Title: PeakCut on Docker: Self-Hosted AI Video Clipper (BYOK)
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: PeakCut repo haziqahmedqasmi/PeakCut live, sherpa-onnx/Parakeet local transcription and Docker+Caddy deploy confirmed on GitHub (2026-12-11); stars now 2,306 (article "1,400+ in first week" is a dated historical claim, still true).
+  - Prior Wrong/outdated: Comparison table says hardware needed is "Any modern laptop or 2-4 vCPU VPS"; upstream DEPLOY.md (fetched 2026-12-11) says plan on 8+ CPU cores, 16 GB RAM and 200+ GB disk for shared use, transcription roughly 10x real time on 4 cores. The article understates server sizing several-fold and will mislead small-VPS buyers.
+  - Prior Missing: No testedOn block or version; FAQ only 4 items; no minimum-spec example workload.
+  - Prior Fix: Correct the sizing row and small-VPS section to upstream figures (8+ cores/16 GB/200 GB for shared, 4-core transcription speed), expand FAQ to 6-8.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 53
+  - descLen: 150
+  - date: 2026-11-20
+  - lastmod: None
+  - ageDays: 21
+  - wordCount: 1321
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 412. `pihole-vs-adguard-home-docker`
+- Path: `src/content/posts/pihole-vs-adguard-home-docker.mdx`
+- Title: Pi-hole v6 vs AdGuard Home on Docker (+ Unbound Setup)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: testedOn block present (Docker 29.2, Pi-hole v6.6/FTL v6.9, AdGuard Home v1.0.0, Unbound 1.22.0), year in meta title justified by 2026-11-20 test; AdGuard Home v1.0.0 tag confirmed on GitHub (2026-12-11).
+  - Prior Wrong/outdated: AdGuard Home now at v1.0.2 upstream (2026-12-11); tested v1.0.0 is fine as a dated claim but body text presents it as the current release. Measured RAM figures (11.2 MiB idle) are the author's own numbers with no dated raw output linked.
+  - Prior Missing: FAQ is last but only 4 items; description 149 chars.
+  - Prior Fix: Expand FAQ to 6-8, note v1.0.2 exists, trim description.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 53
+  - descLen: 149
+  - date: 2026-11-20
+  - lastmod: None
+  - ageDays: 21
+  - wordCount: 1417
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: True
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 413. `postgresql-19-whats-new`
+- Path: `src/content/posts/postgresql-19-whats-new.mdx`
+- Title: PostgreSQL 19: REPACK, Plan Advice, JIT Off & Upgrade Guide
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: PostgreSQL 19.0 released Nov 19, 2026 with REPACK (CONCURRENTLY), pg_plan_advice/pg_stash_advice and JIT off by default against postgresql.org/docs/release/19.0 and the official 19.0 release announcement (2026-12-11, matches article); testedOn block present (Docker 29.2, postgres:19-alpine).
+  - Prior Wrong/outdated: none found on load-bearing claims (REPACK identity-index and 2x disk caveats consistent with release notes).
+  - Prior Missing: FAQ is last but only 4 items (standard 6-8); description 145 chars.
+  - Prior Fix: Expand FAQ to 6-8, trim description.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 54
+  - descLen: 145
+  - date: 2026-11-20
+  - lastmod: None
+  - ageDays: 21
+  - wordCount: 2272
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: True
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQcount', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 414. `best-herdr-clients`
+- Path: `src/content/posts/best-herdr-clients.mdx`
+- Title: Best Herdr clients (2026): official apps, web UIs & mobile
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Herdr TUI latest tag v0.9.5 (Oct 14, 2026) and 55,206 stars via git ls-remote and GitHub API herdrdev/herdr (2026-12-11, article "52K+ stars" still true); Moshi Pro web pricing $7.99/mo and $69.99/yr corroborated by current web-pricing reporting (2026-12-11).
+  - Prior Wrong/outdated: Moshi yearly price differs by channel (App Store lists $89.99/yr); article states $69.99/yr without noting store variance. herdr-core v0.1.21 / Desktop v0.1.16 not re-verified tag-by-tag 2026-12-11.
+  - Prior Missing: FAQ (4 items) is followed by a Verdict H2, so FAQ is not last; no testedOn block (acceptable for a listicle, but setup claims would benefit).
+  - Prior Fix: Move FAQ last and expand to 6-8, footnote Moshi store pricing variance.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 52
+  - descLen: 155
+  - date: 2026-10-08
+  - lastmod: 2026-11-21
+  - ageDays: 20
+  - wordCount: 1522
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 15
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 415. `best-herdr-plugins`
+- Path: `src/content/posts/best-herdr-plugins.mdx`
+- Title: Best Herdr TUI plugins (2026): 10 vetted picks & install guide
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Herdr v0.9.5 is still the latest stable TUI tag (git ls-remote herdrdev/herdr, 2026-12-11), and `herdr plugin update` arriving in v0.9.4/v0.9.5 is consistent with the release line; 15 inline images present.
+  - Prior Wrong/outdated: Individual plugin repos/star counts not re-checked 2026-12-11 (dated Nov 21, 2026 in article); treat star counts as stale by now.
+  - Prior Missing: FAQ (4 items) followed by "Minimal recommended stack", so FAQ is not last; title 62 chars.
+  - Prior Fix: Move FAQ last, expand to 6-8, trim title, re-date plugin star counts at next pass.
+- Mechanical pre-pass:
+  - titleLen: 62
+  - metaLen: 57
+  - descLen: 151
+  - date: 2026-10-08
+  - lastmod: 2026-11-21
+  - ageDays: 20
+  - wordCount: 997
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 15
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'title', 'short']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 416. `control-ai-agents-from-phone-moshi-herdr`
+- Path: `src/content/posts/control-ai-agents-from-phone-moshi-herdr.mdx`
+- Title: Control AI agents from your phone: Herdr Mobile & Moshi
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Herdr TUI v0.9.5 latest tag and Moshi + moshi-hook pairing model corroborated (2026-12-11); Moshi Pro $7.99/mo matches web pricing, $69.99/yr is the web yearly price (App Store lists $89.99/yr, see #414).
+  - Prior Wrong/outdated: Yearly Moshi price stated without channel qualifier; no error on versions.
+  - Prior Missing: FAQ (4 items) followed by "Next steps", so FAQ is not last and below 6-8 count.
+  - Prior Fix: Move FAQ last, expand to 6-8, qualify Moshi yearly pricing by channel.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 56
+  - descLen: 153
+  - date: 2026-09-28
+  - lastmod: 2026-11-21
+  - ageDays: 20
+  - wordCount: 1092
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 5
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title [], meta_title ['From', 'Your'] (real violation may be broader)
+
+## 417. `herdr-agent-multiplexer`
+- Path: `src/content/posts/herdr-agent-multiplexer.mdx`
+- Title: Herdr review (2026): open-source runtime for AI coding agents
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Herdr TUI v0.9.5 (Oct 14, 2026) latest tag, 55,206 stars (article "52K+" true) via git ls-remote and GitHub API (2026-12-11); Desktop v0.1.16 / herdr-core v0.1.21 pairing consistent across Herdr changelogs.
+  - Prior Wrong/outdated: "$6M seed led by Bessemer Venture Partners, relicensed to Apache-2.0" funding claim unverified in article (no source link); settlement source would be Herdr's own announcement. No other load-bearing claim found wrong.
+  - Prior Missing: No testedOn block for a hands-on review with a "How I use Herdr day to day" section; FAQ (5 items) followed by Verdict, not last; title 61 chars.
+  - Prior Fix: Add testedOn block, move/expand FAQ to last with 6-8, source or drop the funding claim.
+- Mechanical pre-pass:
+  - titleLen: 61
+  - metaLen: 60
+  - descLen: 158
+  - date: 2026-07-10
+  - lastmod: 2026-11-21
+  - ageDays: 20
+  - wordCount: 1829
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 4
+  - internalLinkCount: 17
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 2
+  - flags: ['yearInTitle', 'noFAQ', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 418. `herdr-app-layouts-mods`
+- Path: `src/content/posts/herdr-app-layouts-mods.mdx`
+- Title: Herdr Desktop App layouts and mods: 312+ workspace gallery
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Herdr Desktop v0.1.16 and herdr-core v0.1.21 dates (Nov 12-14, 2026) consistent internally and with Herdr changelog reporting (2026-12-11); 26 inline images, strong gallery coverage.
+  - Prior Wrong/outdated: Headline counts "312+ layouts, 576+ mods" and community star counts (skillshare 2,994, Shepherdr 1,113) are dated Nov 21, 2026 in body but presented undated in title/description; live gallery page (herdr.dev/gallery, fetched 2026-12-11) is JS-rendered so counts could not be re-verified quickly, mark unverified as current figures.
+  - Prior Missing: FAQ (4 items) followed by Verdict, not last.
+  - Prior Fix: Date-stamp the counts/stars in title and description, move FAQ last and expand to 6-8.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 53
+  - descLen: 150
+  - date: 2026-11-08
+  - lastmod: 2026-11-21
+  - ageDays: 20
+  - wordCount: 1550
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 26
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 419. `hermes-kanban-setup-guide`
+- Path: `src/content/posts/hermes-kanban-setup-guide.mdx`
+- Title: Hermes Kanban Setup Guide: Multi-Agent Task Boards (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Hermes Agent v0.23.4 released Nov 23, 2026 against github.com/NousResearch/hermes-agent releases (2026-12-11, matches article); canary v0.23.5 already exists (Nov 29, 2026) so "current" framing is days stale. Prerequisites, verify step and CLI surface present; FAQ is last.
+  - Prior Wrong/outdated: none load-bearing found; version references (v2026.5.7 "Tenacity", GHSA fix in v0.23.2+) not individually re-verified 2026-12-11.
+  - Prior Missing: FAQ has 12 items (standard is 6-8, trim/merge); no testedOn frontmatter despite setup-guide form.
+  - Prior Fix: Trim/merge FAQ to 8, add testedOn block, note v0.23.5 canary in version note.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 57
+  - descLen: 156
+  - date: 2026-05-04
+  - lastmod: 2026-11-27
+  - ageDays: 14
+  - wordCount: 3924
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 2
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 420. `opencode-setup-guide`
+- Path: `src/content/posts/opencode-setup-guide.mdx`
+- Title: OpenCode Setup Guide: Open-Source Claude Code Alternative
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: OpenCode Go $10/mo, Go Plus $40/mo and per-model allowances for GLM-5.4 ($15 Go) and MiniMax M4 ($15 Go) against opencode.ai/go (fetched 2026-12-11, matches); FAQ is last with 8 items; install script path current.
+  - Prior Wrong/outdated: "31 models" on OpenCode Go; live Go page says "30 models" (2026-12-11), count has drifted. Release cited as v2.3.2 (Nov 2026); upstream tags now at v2.5.1 (git ls-remote anomalyco/opencode, 2026-12-11). Stars "228K+" now 232,479 (still true as a floor).
+  - Prior Missing: 0 inline images in 4,551 words (no terminal or Go-limits screenshot); no testedOn block.
+  - Prior Fix: Update model count and version line, add testedOn block and one terminal screenshot.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 54
+  - descLen: 156
+  - date: 2026-04-30
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 3709
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 0
+  - internalLinkCount: 26
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0

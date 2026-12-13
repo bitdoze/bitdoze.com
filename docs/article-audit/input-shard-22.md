@@ -1,0 +1,502 @@
+# Shard 22 input packet (rows 316-330)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 316. `fish-shell-macos-setup`
+- Path: `src/content/posts/fish-shell-macos-setup.mdx`
+- Title: Fish Shell on macOS - Complete Setup Guide (2026 Update)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Fish latest tag is 4.9.3 (github.com/fish-shell/fish-shell tags via git ls-remote, 2026-12-11); article's "4.9.x, Homebrew formula checked October 2026" and "4.6.0 through 4.9.3, March to September 2026" section are consistent with that. Homebrew install / /etc/shells / default-shell steps spot-checked, no command found wrong.
+  - Prior Wrong/outdated: none found. Year 2026 in title and meta is legitimate (re-checked Oct 2026, lastmod 2026-10-31).
+  - Prior Missing: No FAQ section at all (0 items, standard requires FAQ as last H2 with 6-8 items); no formal tested-on block (tool/version/OS/date) near top, only an inline "checked October 2026" phrase; no inline screenshots (acceptable for terminal prose, one Ghostty/fish_config shot would help).
+  - Prior Fix: Add tested-on block (Fish 4.9.3, macOS version, date) and a 6-8 item FAQ as last H2; keep 2026 year.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 57
+  - descLen: 160
+  - date: 2026-02-24
+  - lastmod: 2026-10-31
+  - ageDays: 41
+  - wordCount: 1737
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 22
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 317. `picoclaw-setup-guide`
+- Path: `src/content/posts/picoclaw-setup-guide.mdx`
+- Title: PicoClaw Setup Guide: Go Binary AI Assistant on $10 Hardware
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: PicoClaw v0.3.1 is still the latest release tag (github.com/sipeed/picoclaw releases/tags, 2026-12-11; v0.3.1 dated Jun 30, 2026), matching the guide's pinned version. GLM-5.3 (shipped Aug 2026 per z.ai blog) and MiniMax M4 (shipped Dec 3, 2026, github.com/MiniMax-AI/MiniMax-M4) verified live 2026-12-11; article itself correctly notes GLM-5.4 (Coding Plan Nov 23, Model API Dec 2, 2026) and keeps GLM-5.3 for open weights, and notes M4 weights pending. Retired MiniMax-M2.5 / glm-4.7 migration notice is in place.
+  - Prior Wrong/outdated: none load-bearing found.
+  - Prior Missing: FAQ has 10 items (standard is 6-8, trim or merge two); no formal tested-on block despite hands-on scope; otherwise complete (prereqs, verify, troubleshooting, systemd hardening, 2 SVG diagrams).
+  - Prior Fix: Trim FAQ to 8 items; add tested-on block (PicoClaw v0.3.1, Go version, OS/date tested).
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 59
+  - descLen: 154
+  - date: 2026-02-19
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 5579
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 10
+  - inlineImages: 2
+  - internalLinkCount: 17
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 318. `fish-shell-starship-prompt`
+- Path: `src/content/posts/fish-shell-starship-prompt.mdx`
+- Title: How to Set Up Starship Prompt with Fish Shell (2026)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Starship tags via git ls-remote (2026-12-11): v1.27.0 exists, but v1.28.0 is now the latest tag. Fish 4.9.3 latest confirmed as above. Install methods (brew/apt/cargo), `starship init fish`, preset and starship.toml sections spot-checked against starship.rs docs, no wrong command found.
+  - Prior Wrong/outdated: Article pins "Updated for Starship v1.27.0, October 2026" and tells readers to upgrade to v1.27.0 or later ("you should see v1.27.0 or later"); latest is v1.28.0 (github.com/starship/starship tags, 2026-12-11). Minor staleness, advice still safe.
+  - Prior Missing: No FAQ; no inline images (a prompt screenshot would directly help a prompt-setup guide); no tested-on block.
+  - Prior Fix: Bump version note to v1.28.0, add tested-on block and 6-8 item FAQ as last H2, add one prompt screenshot.
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 50
+  - descLen: 156
+  - date: 2026-02-24
+  - lastmod: 2026-11-01
+  - ageDays: 40
+  - wordCount: 2042
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 17
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 319. `fish-shell-vs-zsh`
+- Path: `src/content/posts/fish-shell-vs-zsh.mdx`
+- Title: Fish Shell vs Zsh in 2026: Which Should You Choose?
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Fish 4.9.3 (Sep 2026) is latest fish-shell tag; Zsh 5.9.2 is latest zsh tag (github.com/zsh-users/zsh, both via git ls-remote 2026-12-11). Article's stated versions (Fish 4.9.3, Zsh 5.9.2 July 2026) match live tags. POSIX-incompatibility and plugin-ecosystem claims are accurate; 2 inline SVGs present.
+  - Prior Wrong/outdated: none found. Year 2026 in title is legitimate (re-checked Nov 2026, lastmod 2026-11-01).
+  - Prior Missing: No FAQ section; performance section gives hyperfine/memory commands but no dated measured numbers tied to a machine (acceptable as "run it yourself", but a tested-on line would strengthen it).
+  - Prior Fix: Add 6-8 item FAQ as last H2; add tested-on block (Fish 4.9.3 / Zsh 5.9.2, OS, date).
+- Mechanical pre-pass:
+  - titleLen: 51
+  - metaLen: 51
+  - descLen: 154
+  - date: 2026-02-24
+  - lastmod: 2026-11-01
+  - ageDays: 40
+  - wordCount: 2658
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 20
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title ['You'], meta_title ['You'] (real violation may be broader)
+
+## 320. `best-fish-shell-plugins`
+- Path: `src/content/posts/best-fish-shell-plugins.mdx`
+- Title: Best Fish Shell Plugins for Fish 4 (Fisher, Oh My Fish)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Fisher latest tag 4.4.8, Tide latest v6.2.1, nvm.fish and fzf.fish references checked against GitHub repos (git ls-remote, 2026-12-11). Fish 4.x baseline framing (Rust rewrite Feb 2025) correct. fdfind/batcat symlink workaround and Fisher install commands spot-checked, no wrong command found.
+  - Prior Wrong/outdated: none load-bearing found in spot-checks; individual plugin star/activity claims are unverified in article (no dated check stated).
+  - Prior Missing: No FAQ; no inline images; no tested-on block (Fish version/OS/date).
+  - Prior Fix: Add tested-on block, 6-8 item FAQ as last H2; date-stamp any star counts or drop them.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 55
+  - descLen: 156
+  - date: 2026-02-24
+  - lastmod: 2026-11-04
+  - ageDays: 37
+  - wordCount: 1900
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 17
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['My'], meta_title ['My'] (real violation may be broader)
+
+## 321. `best-open-source-grok-bot-alternatives`
+- Path: `src/content/posts/best-open-source-grok-bot-alternatives.mdx`
+- Title: Best Open Source Grok Bot Alternatives (2026)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Grok Bot launched Aug 11, 2026 and Cursor plan inclusion verified (x.ai news, cursor.com/pricing, checked 2026-12-11): Cursor Pro $20, Pro+ $60, Ultra $200, Teams Standard $40/user match the article table. However xAI added The X Subscription on Oct 12, 2026 (grok.com/news/x-subscription): Premium $30/month is the cheapest plan including Grok Bot there, Super $100, Ultra $200, Plus $8 without Bot; Cursor Teams Premium ($120/user) is also missing from the table.
+  - Prior Wrong/outdated: Cost section incomplete as of its Nov 27 rewrite: omits X Subscription tiers and Teams Premium (sources above). Star counts in the comparison table (e.g. Hermes 266.5k, OpenClaw 392.8k, OpenHuman 42.2k) are unverified in article and volatile; treat as unverified, dated source needed.
+  - Prior Missing: FAQ is not the last H2 ("Final thoughts" follows it); title is 45ch per mechanical flags (short); no tested-on/date-checked note for the 10 projects.
+  - Prior Fix: Add X Subscription + Teams Premium to cost table, move FAQ last, lengthen/dated-check the title and star counts or remove star counts.
+- Mechanical pre-pass:
+  - titleLen: 45
+  - metaLen: 54
+  - descLen: 158
+  - date: 2026-10-23
+  - lastmod: 2026-11-27
+  - ageDays: 14
+  - wordCount: 5492
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 6
+  - inlineImages: 10
+  - internalLinkCount: 21
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 2
+  - flags: ['yearInTitle', 'FAQnotLast', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title [], meta_title ['You'] (real violation may be broader)
+
+## 322. `best-terminal-multiplexers`
+- Path: `src/content/posts/best-terminal-multiplexers.mdx`
+- Title: Best Terminal Multiplexers (2026): tmux, Zellij & Rex
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Zellij v0.46.1 is latest tag and Herdr v0.9.5 is latest tag (git ls-remote, 2026-12-11), matching article. tmux latest is now 3.8a (released Dec 9, 2026, github.com/tmux/tmux/releases), so "tmux 3.8 stable" is one patch release behind. FAQ (6 items) is last H2; 7 inline images present.
+  - Prior Wrong/outdated: Title says "(2027)" and description says "in 2027" but article was checked Dec 2026 (stars labelled "Dec 2026", lastmod 2026-12-07); year-ahead violates the year-in-title-only-when-checked-that-year rule. tmux 3.8 superseded by 3.8a on 2026-12-09 (minor).
+  - Prior Missing: none notable besides above.
+  - Prior Fix: Change 2027 to 2026 in title/meta/description (or re-check in 2027); bump tmux to 3.8a.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 52
+  - descLen: 154
+  - date: 2026-10-29
+  - lastmod: 2026-12-07
+  - ageDays: 4
+  - wordCount: 6235
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 7
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 3
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports ['YouTubeEmbed'], legacy relative imports []
+
+## 323. `fish-shell-history-persistence`
+- Path: `src/content/posts/fish-shell-history-persistence.mdx`
+- Title: Fish Shell History: Search, Delete & Sync (2026 Guide)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Fish 4.9.3 latest tag verified (git ls-remote, 2026-12-11); article's fish 4.9.3 (2026-09-08) dating is consistent. History file location, `history search/merge/clear`, private mode (`fish -P`, `fish_private_mode`), and `fish_should_add_to_history` claims spot-checked against fish docs behavior, no wrong command found.
+  - Prior Wrong/outdated: Atuin version "v18.24.5 and is actively maintained" is stale: latest Atuin tag is v18.27.0 (github.com/atuinsh/atuin via git ls-remote, 2026-12-11). Non-load-bearing.
+  - Prior Missing: FAQ (6 items, good) is not last, "Related guides" follows it; no inline images (low need for terminal guide); no tested-on block.
+  - Prior Fix: Move FAQ to last H2, update Atuin version mention, add tested-on line.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 56
+  - descLen: 157
+  - date: 2026-02-24
+  - lastmod: 2026-11-04
+  - ageDays: 37
+  - wordCount: 2894
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 324. `nanoclaw-deploy-guide`
+- Path: `src/content/posts/nanoclaw-deploy-guide.mdx`
+- Title: NanoClaw v2 Deploy Guide: Claude Agent in Docker on Your VPS
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Upstream repo is now nanocoai/nanoclaw; latest stable is NanoClaw 2026.11.0 and v1-to-v2 architecture (per-session Docker containers, central DB + per-session DB, channels as skills) confirmed at github.com/nanocoai/nanoclaw (releases and docs/v1-to-v2-changes.md, 2026-12-11). Article's container-isolation, OneCLI vault, WhatsApp-default-channel and Docker-only-runtime claims match that. FAQ is a single Accordion block at the end containing 6+ bold Q&As (mechanical "FAQcount1" understates it).
+  - Prior Wrong/outdated: Version naming is generic "v2" while upstream now versions by date (2026.11.0 stable, 2026.10.1-rc in flight); not wrong, but readers cannot tell which release the guide was checked against. No tested-on block states the checked release/date.
+  - Prior Missing: No inline visuals (a message-lifecycle/container diagram like PicoClaw's topology SVG would help); no tested-on block.
+  - Prior Fix: State checked upstream release (2026.11.x) and date near top; convert FAQ accordion to standard 6-8 item FAQ H2 or keep but label clearly; add one architecture SVG.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 59
+  - descLen: 152
+  - date: 2026-02-22
+  - lastmod: 2026-11-04
+  - ageDays: 37
+  - wordCount: 4426
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 1
+  - inlineImages: 0
+  - internalLinkCount: 22
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQcount', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - sentence-case lower-bound hits: title ['Your'], meta_title [] (real violation may be broader)
+
+## 325. `nullclaw-deploy-guide`
+- Path: `src/content/posts/nullclaw-deploy-guide.mdx`
+- Title: NullClaw Deploy Guide: Self-Host the Smallest AI Assistant
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Latest stable tag is v2026.5.29 (github.com/nullclaw/nullclaw via git ls-remote, 2026-12-11), matching article's pinned tag. Zig 0.16.0 requirement matches upstream docs (github.com/nullclaw/nullclaw/docs/en/installation.md: "use Zig 0.16.0", 2026-12-11), even though Zig latest is now 0.17.1 (ziglang.org/download); article correctly pins 0.16.0, its tarball URL zig-linux-x86_64-0.16.0.tar.xz is valid.
+  - Prior Wrong/outdated: none proven wrong, but headline numbers (~8,200 stars, 5,300+ tests, 50+ providers, 19 channels, "978 KB / 1 MB binary", "boots in under 2 ms") are unverified in article with no dated check; article itself flags the 678 KB figure as hand-built vs ~4 MB official binaries.
+  - Prior Missing: No FAQ H2 (answers exist as one mid-article Accordion before the comparison section, not last); no inline images; no tested-on block (NullClaw tag/Zig/OS/date).
+  - Prior Fix: Promote FAQ to last H2 with 6-8 items, add tested-on block, date-stamp or drop unverified counts, add one gateway/channel SVG.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 56
+  - descLen: 158
+  - date: 2026-02-22
+  - lastmod: 2026-11-04
+  - ageDays: 37
+  - wordCount: 3558
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 17
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 2; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+
+## 326. `nvm-fish-shell`
+- Path: `src/content/posts/nvm-fish-shell.mdx`
+- Title: How to Use NVM with Fish Shell: nvm.fish Setup Guide (2026)
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: nvm.fish releases page (github.com/jorgebucaran/nvm.fish/releases, read 2026-12-11): 3.0.0 released Nov 30 and 3.1.0 released Dec 3, 2026 are the latest; 3.0.0 fixed `.nvmrc` files with spaces or Windows line endings, added `nvm deactivate`, and changed status output/exit codes. Node 26 "Lithium" as current LTS verified (nodejs.org/about/previous-releases and Dec 9, 2026 security releases, v26.15.0 Latest LTS, checked 2026-12-11), so the Node version advice itself is fine.
+  - Prior Wrong/outdated: Article (lastmod 2026-11-04) states "latest tagged release is 2.2.17 (2025-02-07)", "low-maintenance", and pins `fisher install jorgebucaran/nvm.fish@2.2.17`; line ~225 claims `.nvmrc` parsing is strict and "`22 # my project` will fail" and files with spaces fail. All superseded: 3.0.0/3.1.0 (Nov 30 / Dec 3, 2026) fix exactly the spaces/CRLF `.nvmrc` cases and tmux/VS Code subshell switching. Comparison table versions for nvm.fish (2.2.17) likewise stale.
+  - Prior Missing: No FAQ; no inline images; no tested-on block.
+  - Prior Fix: Update to nvm.fish 3.1.0 (install pin, version table, .nvmrc parsing section, exit-code/stderr behavior), add FAQ + tested-on block.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 57
+  - descLen: 158
+  - date: 2026-02-24
+  - lastmod: 2026-11-04
+  - ageDays: 37
+  - wordCount: 2171
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['node'], vague tags [], invalid categories []
+  - sentence-case lower-bound hits: title ['Use'], meta_title [] (real violation may be broader)
+
+## 327. `best-free-dictation-apps`
+- Path: `src/content/posts/best-free-dictation-apps.mdx`
+- Title: 10 Best Free Dictation Apps for Mac, Windows & Linux (2026)
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Wispr Flow Pro $15/month and Superwhisper Pro $84.99/year verified at official pricing (docs.wisprflow.ai, superwhisper.com, 2026-12-11), matching article intro. Handy verified free/MIT/offline (github.com/cjpais/Handy, 2026-12-11). VoiceInk vendor page read directly (voice-ink.com, 2026-12-11): title "Offline Speech-to-Text for Windows & macOS", pricing Free 15 live dictations/day, Pro $89/year, Lifetime $179 once, platforms Windows 10/11 and macOS.
+  - Prior Wrong/outdated: Article lists VoiceInk as "Mac only" / "macOS 14.4+ on Apple silicon" and "Prebuilt binaries cost $29-69 one-time"; vendor now ships Windows + macOS with Pro $89/year or $179 lifetime (voice-ink.com, 2026-12-11). Also title says "10 Best" while description says "9 best free dictation apps"; description is 141ch.
+  - Prior Missing: No FAQ H2 (mechanical count 1); last H2 "What should you know about final verdict?" reads like editing leakage, rename to "Final verdict"; no tested-on note (app versions/OS tested).
+  - Prior Fix: Correct VoiceInk platform/pricing/limits from vendor page, reconcile 9 vs 10 count, add FAQ as last H2, rename closing heading.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 52
+  - descLen: 141
+  - date: 2026-11-05
+  - lastmod: 2026-11-05
+  - ageDays: 36
+  - wordCount: 2739
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 9
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 328. `best-nas-for-plex`
+- Path: `src/content/posts/best-nas-for-plex.mdx`
+- Title: Best NAS for Plex & Jellyfin (2026): Quick Sync Picks
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: UGREEN DXP4800 Plus specs confirmed (Pentium Gold 8505, 4 bays, 2x M.2, 10GbE+2.5GbE) but official US price is $619.99 sale / $729.99 list diskless (ai.ugreen.com product page, 2026-12-11), not the article's $656.99/$657 (Amazon-dated Nov 5, now stale). DS225+ transcoding claim checked against Plex forum thread 931571 (forums.plex.tv, read 2026-12-11): Plex staff (ChuckPa, 2025-09-22) state Synology removed HW transcoding from 2025 x25+ products, "DSM 7 for the x25+ products does NOT support HW GPU access", Docker included, only an unofficial kernel module workaround exists.
+  - Prior Wrong/outdated: Article repeatedly recommends the Synology DS225+ as "the cheapest Synology that still transcodes", "~1 (QSV) 4K transcode", "Plex hardware transcoding still works" (intro, table, section 3, Docker /dev/dri instructions). On stock DSM that is false for x25+ models; the J4125's UHD 600 exists in silicon but DSM does not expose it. DXP4800 Plus $657 price is stale vs official $619.99/$729.99. DS925+ "no iGPU" claim is correct.
+  - Prior Missing: No inline images; description 135ch (short).
+  - Prior Fix: Move DS225+ to the "can't transcode (stock)" section with the unofficial-module caveat, fix intro/table/FAQ/conclusion lines that call it a transcoder, re-date all prices against official/vendor pages.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 55
+  - descLen: 135
+  - date: 2026-11-05
+  - lastmod: 2026-11-05
+  - ageDays: 36
+  - wordCount: 3713
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 7
+  - inlineImages: 0
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noInlineImgs', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 27 occurrences, unknown slugs [], disclosure wording detected True
+  - widgets: used ['Accordion', 'Button', 'Notice', 'YouTubeEmbed', 'Tabs', 'Tab', 'AmazonProduct'], missing imports ['YouTubeEmbed'], legacy relative imports []
+
+## 329. `fish-shell-abbreviations-vs-aliases`
+- Path: `src/content/posts/fish-shell-abbreviations-vs-aliases.mdx`
+- Title: Fish Shell Abbreviations vs Aliases - What's the Difference?
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Fish 4.9.3 latest tag verified (git ls-remote, 2026-12-11) supporting the fish 4.9 framing (abbr descriptions, `--command`, `--set-cursor`, regex abbrs). Core mechanism claims (abbr expands before execution, alias compiles to a `--wraps` function, abbrs do not expand in scripts) spot-checked against fish docs, no wrong claim found.
+  - Prior Wrong/outdated: none found. Title carries no year (good); meta_title carries "2026 Update", acceptable at lastmod 2026-11-05.
+  - Prior Missing: No FAQ H2 at all (5 answers exist as mid-article accordions; mechanical count comes from those); article ends with "My abbreviation setup" instead of FAQ; no inline images; no tested-on block.
+  - Prior Fix: Add 6-8 item FAQ as last H2, add tested-on line (Fish 4.9.3, OS, date); visuals optional.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 48
+  - descLen: 151
+  - date: 2026-02-24
+  - lastmod: 2026-11-05
+  - ageDays: 36
+  - wordCount: 2250
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 1, total 1
+
+## 330. `fish-shell-autocomplete-suggestions`
+- Path: `src/content/posts/fish-shell-autocomplete-suggestions.mdx`
+- Title: Fish Shell Autocomplete & Suggestions Guide (2026 Update)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Fish 4.9.3 latest tag verified (git ls-remote, 2026-12-11). Autosuggestion ranking/accept keys, `complete --exclusive`/`-x` semantics, `fish_update_completions`, and custom completion file locations spot-checked against fish docs, no wrong command found. Year 2026 legitimate (lastmod 2026-11-05).
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ is last H2 (good) but has only 5 items (standard 6-8); no inline images; no tested-on block.
+  - Prior Fix: Add 1-2 FAQ items to reach 6-8; add tested-on line (Fish 4.9.3, OS, date).  Counts: ok 0, minor 5, refresh 7, wrong-facts 3, retire-candidate 0 (total 15).
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 58
+  - descLen: 153
+  - date: 2026-02-24
+  - lastmod: 2026-11-05
+  - ageDays: 36
+  - wordCount: 2532
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0

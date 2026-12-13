@@ -1,0 +1,499 @@
+# Shard 30 input packet (rows 436-450)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 436. `pterodactyl-vs-pelican`
+- Path: `src/content/posts/pterodactyl-vs-pelican.mdx`
+- Title: Pterodactyl vs Pelican Panel: Which Game Panel in 2027?
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Pelican v1.0.0-rc.4 (Nov 19, 2026) and Pterodactyl v1.15.2/v2.0.0-beta.3 against pelican.dev and pterodactyl.io, 2026-12-11
+  - Prior Wrong/outdated: "Latest panel release Pelican v1.0.0-rc.4" and "remains a release candidate rather than final 1.0.0" -> Pelican 1.0.0 shipped 9 December 2026 (pelican.dev homepage "Latest release 1.0.0, 9 December 2026", checked 2026-12-11); Pterodactyl panel v1.15.3 (30 Nov 2026), Wings v1.13.6 (1 Dec 2026) and panel v2.0.0 (9 Dec 2026) also supersede the release table (pterodactyl.io updates list, 2026-12-11). 2027 in title/meta although checked 26 Nov 2026.
+  - Prior Missing: updated production-ready verdict for stable 1.0.0; current release/star/issue numbers
+  - Prior Fix: rewrite release table and "Is Pelican production ready?" for 1.0.0 stable, drop 2027 from title/meta or re-check in 2027
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 44
+  - descLen: 151
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 2481
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 6
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 437. `pterodactyl-docker-install`
+- Path: `src/content/posts/pterodactyl-docker-install.mdx`
+- Title: Pterodactyl Panel Docker Install: Panel, Wings, First Server
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: tested panel v1.15.2 / Wings v1.13.5 against pterodactyl.io updates and docs.pterodactyl.io, 2026-12-11; FAQ 8 last, 9 images, prereqs/verify/EULA failure mode present
+  - Prior Wrong/outdated: guide pins ghcr.io/pterodactyl/panel:v1.15.2 -> v1.15.3 released 30 Nov 2026 was "recommended for all installs" and Wings v1.13.6 followed 1 Dec 2026 (pterodactyl.io, 2026-12-11); pinned version still works but is no longer the current security line
+  - Prior Missing: tested block lacks OS and test date (versions only, no testedOn frontmatter)
+  - Prior Fix: note 1.15.3/1.13.6 supersede the tested pins and add OS/date to the tested statement
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 49
+  - descLen: 157
+  - date: 2026-11-26
+  - lastmod: None
+  - ageDays: 15
+  - wordCount: 2994
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 9
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: []
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 438. `best-speech-to-speech-models`
+- Path: `src/content/posts/best-speech-to-speech-models.mdx`
+- Title: Best Speech-to-Speech Models in 2027: Paid and Open Source
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: GPT-Live-1 $0.05/min active (developers.openai.com model page, 2026-12-11); Gemini 3.8 Live $3/$12 per M audio tokens = $0.005/$0.018 per min (Google AI Studio pricing snippet, 2026-12-11); Telos-Live-1 Full-Duplex-Bench 4.5 vs 8.5 and 2.0 vs 28.0 rows match teloslab.com announcement and Telos X post, 2026-12-11
+  - Prior Wrong/outdated: none load-bearing found; remaining vendor prices (Qwen, Grok Voice 3.0, ElevenLabs, Amazon Nova) unverified in this audit beyond the three above, each dated 28/30 Nov 2026 in the article and labelled vendor numbers (author states "I did not run any of them")
+  - Prior Missing: 2027 in title/meta although docs read 28-30 Nov 2026; no hands-on test (disclosed in text)
+  - Prior Fix: remove 2027 from title/meta until re-checked in 2027; keep Nov 2026 price dates
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 58
+  - descLen: 156
+  - date: 2026-11-28
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 5956
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 6
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 439. `ladybird-browser-alpha-review`
+- Path: `src/content/posts/ladybird-browser-alpha-review.mdx`
+- Title: Ladybird Browser Alpha: Hands-On, Memory Use and Verdict
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: first alpha 23 Nov 2026 for macOS/Linux (ladybird.org newsletter 30 Nov 2026 and Simon Willison 23 Nov 2026, checked 2026-12-11); Apple-silicon-only, no Windows/Intel Mac in alpha confirmed against lda reports 2026-12-11; FAQ 7 last, 5 images
+  - Prior Wrong/outdated: none found
+  - Prior Missing: tested block gives M1 Pro MacBook, 4 tabs and Activity Monitor timing but no macOS version, alpha build number, or explicit test date
+  - Prior Fix: add alpha build/version, macOS version and date to the "How I tested" notice
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 53
+  - descLen: 150
+  - date: 2026-11-24
+  - lastmod: None
+  - ageDays: 17
+  - wordCount: 2468
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 7
+  - inlineImages: 5
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: []
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['Use'], meta_title [] (real violation may be broader)
+
+## 440. `orca-vs-t3-code`
+- Path: `src/content/posts/orca-vs-t3-code.mdx`
+- Title: Orca vs T3 Code: Which Agent Workspace Should You Run?
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: tested versions Orca 1.4.272 / T3 Code 0.1.11 dated 24-25 Nov 2026 in text; T3 Code releases page checked 2026-12-11 (v0.1.14 released 5 Dec 2026, nightly 0.1.16 on 11 Dec 2026); ComputingForgeGeeks December 2026 install of stable 0.1.13 reports the telemetry opt-out stopping both telemetry hosts
+  - Prior Wrong/outdated: "latest stable is 0.1.11" and FAQ "fix is in nightlies only... Stable 0.1.11 still reads ~/.codex/auth.json and ~/.claude.json" -> stable line moved to 0.1.14 by 5 Dec 2026 (github.com/pingdotgg/t3code/releases/tag/v0.1.14) and December stable builds ship the telemetry fixes, so the nightly-only warning no longer describes what a new install downloads
+  - Prior Missing: 8 FAQ accordions exist but there is no ## FAQ heading; last H2 is "Which one should you run?", breaking the FAQ-last rule
+  - Prior Fix: update T3 Code version and telemetry-fix status to the current stable, and put the accordions under a final ## FAQ heading
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 56
+  - descLen: 157
+  - date: 2026-11-25
+  - lastmod: None
+  - ageDays: 16
+  - wordCount: 5539
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 20
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['You'], meta_title [] (real violation may be broader)
+
+## 441. `best-gpu-for-local-llm`
+- Path: `src/content/posts/best-gpu-for-local-llm.mdx`
+- Title: Best GPU for Local LLMs (2027): VRAM per Dollar and 3 Builds
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Arc Pro B60 24GB on 192-bit bus and Radeon AI PRO R9700 32GB on 256-bit bus (ASRock/AMD pages via search, 2026-12-11); R9700 MSRP $1,299 as stated; Amazon prices dated 26 Nov 2026 in article
+  - Prior Wrong/outdated: Quick picks lists R9700 at $2,359.99 / $73.75 per GB (ASUS Turbo listing) while the ranked table and body use $1,899.99 / $59.37 (PowerColor listing), so the $/GB ranking disagrees with itself; 2027 in title although prices checked 26 Nov 2026
+  - Prior Missing: 2027 re-check; no hands-on benchmark on this machine (llama.cpp discussion figures are linked and attributed)
+  - Prior Fix: use one R9700 listing consistently in both tables (or label both), drop 2027 until re-checked
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 52
+  - descLen: 151
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 2926
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 3
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 30 occurrences, unknown slugs [], disclosure wording detected True
+
+## 442. `best-home-server-rack`
+- Path: `src/content/posts/best-home-server-rack.mdx`
+- Title: Best Home Server Rack (2027): 12U Wall, Open Frame and Cabinets
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: StarTech 4POSTRACK12U adjustable 22-40 inch depth, 1200 lb capacity (startech.com product page, 2026-12-11); prices dated 26 Nov 2026 in article
+  - Prior Wrong/outdated: none load-bearing found; Tecmojo/StarTech Amazon prices unverified in this audit beyond the dated in-article check
+  - Prior Missing: 2027 in title although checked 26 Nov 2026; title 63 chars
+  - Prior Fix: drop 2027 (or re-check in 2027) and trim the title to 60 chars or fewer
+- Mechanical pre-pass:
+  - titleLen: 63
+  - metaLen: 58
+  - descLen: 155
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 2964
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 3
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 31 occurrences, unknown slugs [], disclosure wording detected True
+
+## 443. `best-poe-switch-for-cameras`
+- Path: `src/content/posts/best-poe-switch-for-cameras.mdx`
+- Title: Best PoE Switch for IP Cameras (2027): Switches and Injectors
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: TL-SG1218MP 16 PoE+ ports, 250 W budget (TP-Link datasheet tp-link.com, 2026-12-11); Reolink RLA-PS1 8 PoE+ ports, 120 W (reolink.com, 2026-12-11); 802.3af/at/bt per-port watts in the table match the standards
+  - Prior Wrong/outdated: none load-bearing found
+  - Prior Missing: 2027 in title although checked 26 Nov 2026; title 61 chars
+  - Prior Fix: drop 2027 (or re-check in 2027) and trim the title to 60 chars or fewer
+- Mechanical pre-pass:
+  - titleLen: 61
+  - metaLen: 46
+  - descLen: 158
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 3230
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 3
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 25 occurrences, unknown slugs [], disclosure wording detected True
+
+## 444. `best-smart-glasses`
+- Path: `src/content/posts/best-smart-glasses.mdx`
+- Title: Best Smart Glasses 2027: Ray-Ban Meta Gen 3 vs Gen 2 and Oakley
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Ray-Ban Meta Gen 3 launched 23 Sep 2026 at $449, 9 hour battery, same 12 MP/3K camera as Gen 2 (9to5Google 23-24 Sep 2026 and meta.com, checked 2026-12-11); prices dated 26 Nov 2026 in article
+  - Prior Wrong/outdated: none load-bearing found
+  - Prior Missing: 2027 in title/meta although checked 26 Nov 2026; title 63 chars; only 3 internal links
+  - Prior Fix: drop 2027 (or re-check in 2027), trim title, add internal links from related posts
+- Mechanical pre-pass:
+  - titleLen: 63
+  - metaLen: 52
+  - descLen: 151
+  - date: 2026-11-26
+  - lastmod: 2026-11-26
+  - ageDays: 15
+  - wordCount: 3349
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 3
+  - internalLinkCount: 3
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 40 occurrences, unknown slugs [], disclosure wording detected True
+
+## 445. `best-ssd-for-nas`
+- Path: `src/content/posts/best-ssd-for-nas.mdx`
+- Title: Best SSD for NAS (2027): Boot and Cache Drives Worth Buying
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Samsung 990 1TB MZ-V9V1T0B/AM is the budget model with 400 TBW and 3-year warranty, distinct from the 990 Pro 1TB at 600 TBW (B&H spec page and Samsung datasheet via search, 2026-12-11), matching the article; WD Red SN700 2500 TBW/5yr per WD brief cited in article; 870 EVO 2TB 1200 TBW per Samsung
+  - Prior Wrong/outdated: none load-bearing found; prices dated 26 Nov 2026
+  - Prior Missing: 2027 in title (2026 in description) although checked 26 Nov 2026
+  - Prior Fix: drop 2027 from title/meta until re-checked in 2027
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 49
+  - descLen: 158
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 3269
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 3
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 23 occurrences, unknown slugs [], disclosure wording detected True
+
+## 446. `best-thunderbolt-5-cables`
+- Path: `src/content/posts/best-thunderbolt-5-cables.mdx`
+- Title: Best Thunderbolt 5 Cables 2027: Apple, Anker, Cable Matters, OWC
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: OWC 2.0 m active Thunderbolt 5 cable exists (MacRumors 5 Jan 2026 launch at $80; article Amazon price $94.99 dated 26 Nov 2026); passive 0.8 m / active 2 m rule as stated in article, with disclosure that nobody on the site measured throughput
+  - Prior Wrong/outdated: none load-bearing found
+  - Prior Missing: 2027 in title although checked 26 Nov 2026; title 64 chars, longest in shard
+  - Prior Fix: drop 2027 (or re-check in 2027) and trim the title to 60 chars or fewer
+- Mechanical pre-pass:
+  - titleLen: 64
+  - metaLen: 53
+  - descLen: 150
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 3812
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 4
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 33 occurrences, unknown slugs [], disclosure wording detected True
+
+## 447. `geeekpi-vs-tecmojo-10-inch-rack`
+- Path: `src/content/posts/geeekpi-vs-tecmojo-10-inch-rack.mdx`
+- Title: DeskPi RackMate (GeeekPi) vs Tecmojo: Best 10-Inch Rack (2027)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: DeskPi RackMate T1 is 8U with 200 mm usable depth (DeskPi wiki and printableracks.com, 2026-12-11), matching the article; prices dated 26 Nov 2026, article itself notes every GeeekPi listing carried a Black Friday Deal badge that day
+  - Prior Wrong/outdated: none load-bearing found, but the 26 Nov 2026 prices were Black Friday prices and will not hold on 2026-12-11
+  - Prior Missing: 2027 in title although checked 26 Nov 2026; title 62 chars
+  - Prior Fix: re-check prices post-Black-Friday, drop 2027 (or re-check in 2027), trim title
+- Mechanical pre-pass:
+  - titleLen: 62
+  - metaLen: 50
+  - descLen: 155
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 3502
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 7
+  - inlineImages: 3
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 40 occurrences, unknown slugs [], disclosure wording detected True
+
+## 448. `unifi-travel-router-review`
+- Path: `src/content/posts/unifi-travel-router-review.mdx`
+- Title: UniFi Travel Router Review (2027): UTR vs GL.iNet Beryl AX
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: UTR is dual-radio Wi-Fi 5 with Teleport binding to a UniFi gateway (Ubiquiti tech specs and store, 2026-12-11); Beryl 7 (GL-MT3600BE) is dual-band Wi-Fi 7 with two 2.5G ports (GL.iNet store, 2026-12-11) but priced $129.99 at GL.iNet official store and on Amazon, verified $129.99 on 17 Nov 2026 (Dealectric), launch $139.99 on 3 Feb 2026 (GL.iNet blog)
+  - Prior Wrong/outdated: Beryl 7 at $90.99 on 26 Nov 2026 and "within $7 of the UTR / about $7 more than the Beryl AX / for about the same price as a UTR" -> $129.99 official/Amazon price on 2026-12-11 breaks the price-parity verdict; the $90.99 figure is corroborated by no other Nov/Dec source found (settling source: Amazon price history for that listing around 26 Nov 2026). UTR official US store price is $79 (store.ui.com, 2026-12-11) vs the article's dated Amazon $90.59. 2027 in title although checked 26 Nov 2026
+  - Prior Missing: re-dated prices for UTR, Beryl AX, Beryl 7 and Slate 7; the comparison chart inherits the stale Beryl 7 price
+  - Prior Fix: re-price all four routers, rewrite the price-parity passages and chart, drop 2027 or re-check in 2027
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 56
+  - descLen: 153
+  - date: 2026-11-26
+  - lastmod: 2026-11-30
+  - ageDays: 11
+  - wordCount: 3484
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 7
+  - inlineImages: 3
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 14 occurrences, unknown slugs [], disclosure wording detected True
+
+## 449. `openbot-review`
+- Path: `src/content/posts/openbot-review.mdx`
+- Title: OpenBot Review: Run AI Agents on the Plans You Already Pay For
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: OpenBot personal/noncommercial use free with no locked features, commercial licence and hosted servers paid (openbot.run pricing and download pages, 2026-12-11), matching the article; repository stats dated 27 Nov 2026 in article (11,491 stars, releases to 0.80.0 on 26 Nov 2026) will drift quickly with near-daily releases; FAQ 8 last, 7 images, invite-link disclosure present
+  - Prior Wrong/outdated: none load-bearing found in pricing/model claims spot-checked
+  - Prior Missing: testedOn frontmatter says only "macOS on Apple M4 Pro" with no app version or test date, although the review rests on a month of use; title 62 chars
+  - Prior Fix: state the installed OpenBot version and test period in testedOn/near the top, trim title to 60 chars or fewer
+- Mechanical pre-pass:
+  - titleLen: 62
+  - metaLen: 48
+  - descLen: 150
+  - date: 2026-11-27
+  - lastmod: None
+  - ageDays: 14
+  - wordCount: 6429
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 7
+  - internalLinkCount: 24
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: True
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['You', 'For'], meta_title ['It', 'After', 'Use'] (real violation may be broader)
+
+## 450. `check-post-quantum-tls-ssh`
+- Path: `src/content/posts/check-post-quantum-tls-ssh.mdx`
+- Title: The NSA's Post-Quantum Warning: I Tested My Home Server
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: NSA advisory of 2 Dec 2026 to NSS owners/operators/vendors (nsa.gov press release, 2026-12-11); OpenSSH 10.6 enables hybrid ML-DSA-44 signatures by default and builds on post-quantum kex since 9.x (openssh.org/pq.html and December 2026 guides, 2026-12-11); OpenSSL 3.5 puts X25519MLKEM768 first in the default TLS 1.3 group list (December 2026 guides, 2026-12-11); testedOn complete (Ubuntu 24.04, OpenSSH 10.6p1, OpenSSL 4.0.3, Docker 29.2); CDN/origin split and classical-certificate caveats stated in text
+  - Prior Wrong/outdated: none load-bearing found
+  - Prior Missing: meta_title 61 chars, one over the 60-char limit
+  - Prior Fix: shorten meta_title by a few characters only
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 61
+  - descLen: 157
+  - date: 2026-12-03
+  - lastmod: None
+  - ageDays: 8
+  - wordCount: 2758
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 4
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: True
+  - timeToComplete: True
+  - videoEmbeds: 1
+  - flags: ['meta']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['My'], meta_title ['Your'] (real violation may be broader)

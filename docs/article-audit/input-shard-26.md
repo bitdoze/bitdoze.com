@@ -1,0 +1,508 @@
+# Shard 26 input packet (rows 376-390)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 376. `carrd-black-friday-2026`
+- Path: `src/content/posts/carrd-black-friday-2026.mdx`
+- Title: Carrd Black Friday 2026: 40% Off Pro Plans (Code BF2026)
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: 40% off math and base prices verified: Pro Lite $9/yr, Pro Standard $19/yr, Pro Plus $49/yr, so $5.40/$11.40/$29.40 at 40% off (carrd.co pricing via search, 2026-12-11). Code BF2026 reported ended December 6, 2026 midnight UTC (woollydeals.com deal page, 2026-12-11).
+  - Prior Wrong/outdated: Intro presents the sale as live ("Carrd's Black Friday sale is live", redeem steps, "Check price" CTA) on 2026-12-11, after the BF2026 code ended 2026-12-06. The article's own end section guesses Nov 27 to Nov 30 plus "usually kills the code shortly after", which is vaguer than the actual Dec 6 end and still leaves a live-deal frame after expiry.
+  - Prior Missing: FAQ has only 3 items (standard is 6 to 8); no inline screenshots (1075 words, time-sensitive deal page).
+  - Prior Fix: Mark deal expired with end date, remove live CTA/code redemption framing, or convert to an evergreen Carrd pricing guide; expand FAQ if kept.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 58
+  - descLen: 151
+  - date: 2026-11-15
+  - lastmod: None
+  - ageDays: 26
+  - wordCount: 981
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 0
+  - internalLinkCount: 21
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 2
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs', 'short']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 377. `copaw-setup-guide`
+- Path: `src/content/posts/copaw-setup-guide.mdx`
+- Title: QwenPaw Setup Guide: Self-Hosted Multi-Channel AI Assistant
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Version block "Written against QwenPaw v2.3.0 (2026-11-11)" verified: GitHub release v2.3.0 published 2026-11-11 with Piccolo 4B/9B/27B decision models (github.com/agentscope-ai/QwenPaw/releases, checked 2026-12-11). Rename to QwenPaw at v1.1.0 claimed in article, not independently re-verified.
+  - Prior Wrong/outdated: Latest release is now v2.3.0.post1 (2026-11-18), so the pinned `--version 2.3.0` install is one patch behind; functionally still installable, so low impact.
+  - Prior Missing: No inline screenshots, but an inline SVG architecture diagram is present, so visuals are adequate. FAQ is one accordion wrapper containing 7 bold questions (mechanically counted as 1), which deviates from the one-question-per-item format but answers are present. No tested-on block beyond the Written-against line.
+  - Prior Fix: Bump version note to v2.3.0.post1 or note pin is deliberate, split FAQ into individual items if schema extraction needs it.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 57
+  - descLen: 156
+  - date: 2026-03-05
+  - lastmod: 2026-11-15
+  - ageDays: 26
+  - wordCount: 4616
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 1
+  - inlineImages: 1
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 1, total 1
+
+## 378. `openfang-setup-guide`
+- Path: `src/content/posts/openfang-setup-guide.mdx`
+- Title: OpenFang Setup Guide: GLM-5, MiniMax M2.5 & Discord on VPS
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Latest OpenFang tag is still v0.6.9 (`git ls-remote --tags RightNow-AI/openfang`, 2026-12-11), matching the article's "updated for v0.6.9"; GitHub releases page confirms v0.6.9 security-patch release. MiniMax M2.5 Lightning $0.30/M in, $2.40/M out matches secondary pricing listings (anotherwrapper/OpenRouter, Nov 27 2026). GLM-5.3 and MiniMax M3.1 Flash already listed on Nous Portal (portal.nousresearch.com/models, 2026-12-11), consistent with the article's own "newer names already show up" caveat.
+  - Prior Wrong/outdated: None proven false. SWE-Bench Verified 77.8% (GLM-5) and 80.2% (M2.5), "16 security layers", "40 chat channel adapters", and the $5 VPS + $5-25/mo cost estimate are unverified in the article (no vendor page cited); settled by Zhipu/MiniMax model cards and the OpenFang repo README/docs.
+  - Prior Missing: No FAQ section at all (last H2 is a comparison heading); version block says v0.6.9 "(May 2026)" while lastmod is 2026-12-04, so the re-check date is unclear; Discord/dashboard setup steps have only 2 inline images total.
+  - Prior Fix: Add FAQ (6-8 items) as last H2, refresh the version/date line to the December re-check, cite or soften benchmark and cost claims.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 58
+  - descLen: 158
+  - date: 2026-03-02
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 4654
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 17
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 379. `surecart-review`
+- Path: `src/content/posts/surecart-review.mdx`
+- Title: SureCart Review 2026: Pricing, Fees & Digital Products
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Official pricing page confirms Launch free at $0 with 2.9% per-transaction fee on top of processor fees, Pro $199/yr (1 store), Pro 5 $299/yr, Pro Unlimited $499/yr, no SureCart fee on Pro (surecart.com/pricing, checked 2026-12-11). Fee math on $30 sale ($0.87 SureCart + $1.17 Stripe US) is correct. Year 2026 in title is legitimate: prices stated as of November 2026 with lastmod 2026-11-15.
+  - Prior Wrong/outdated: Lifetime prices ($699 / $1,199 / $1,999) and the "fee rose 1.9% to 2.9% between Sep 15 and Oct 20 2026" bracket were not confirmed on the live pricing page fetch; main annual prices and 2.9% fee are confirmed.
+  - Prior Missing: None notable; FAQ is last with 6 items, 6 inline screenshots, breakeven and data-portability sections present.
+  - Prior Fix: Re-verify lifetime tier prices against surecart.com/pricing and date-stamp that line.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 54
+  - descLen: 151
+  - date: 2026-02-26
+  - lastmod: 2026-11-15
+  - ageDays: 26
+  - wordCount: 4292
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 8
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 2, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title [], meta_title ['It'] (real violation may be broader)
+
+## 380. `upload-vcard-vcf-files-to-wordpress`
+- Path: `src/content/posts/upload-vcard-vcf-files-to-wordpress.mdx`
+- Title: Upload vCard (VCF) Files to WordPress: 2 Easy Methods
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: WordPress 7.1.4 was a real security release (wordpress.org/news/2026/10/wordpress-7-1-4, October 28 2026), matching the article's "current stable (7.1.4, November 2026)". The vCard plugin "Enable virtual card upload (vcf,vcard)" exists at v2.3.1 with 7K active installs (wordpress.org plugin page, checked 2026-12-11).
+  - Prior Wrong/outdated: Plugin "tested up to" is now 6.9.12 on wordpress.org, not 6.9.1 as printed; WordPress releases page already lists a 7.1.5 tarball, so "7.1.4 current" is one patch stale. Neither changes the method.
+  - Prior Missing: FAQ has only 4 items (standard 6 to 8). Otherwise complete: finfo diagnosis, verify via curl, rollback, multisite notes.
+  - Prior Fix: Expand FAQ to 6-8 items, update WP/plugin tested-up-to numbers with a fresh dated check.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 51
+  - descLen: 153
+  - date: 2026-02-26
+  - lastmod: 2026-11-15
+  - ageDays: 26
+  - wordCount: 2308
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 1, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title [], meta_title ['To'] (real violation may be broader)
+
+## 381. `woocommerce-admin-dashboard`
+- Path: `src/content/posts/woocommerce-admin-dashboard.mdx`
+- Title: WooCommerce Admin Dashboard: Build a Modern Product Editor
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: wc/v3 is still "the current and recommended version" of the WooCommerce REST API (developer.woocommerce.com/docs/apis/rest-api/v3, checked 2026-12-11), matching the article. The linked repo github.com/bitdoze/woo-admin exists (git ls-remote HEAD resolved, 2026-12-11).
+  - Prior Wrong/outdated: None proven false; the article honestly states no formal compatibility matrix against every WooCommerce 11.x point release, and the $5-10/mo CX22-class sizing is an estimate. Version-sensitive deploy steps (env.js, nginx proxy) are unverified beyond repo existence.
+  - Prior Missing: Zero internal links (site standard expects relevant internal linking both ways); FAQ heading is "Frequently asked questions" and is not last ("What is next?" follows it); no tested-on/version-plus-date block near the top for a hands-on deploy guide.
+  - Prior Fix: Add tested-on block (WooCommerce/WP versions, date), add internal links to related WooCommerce/self-hosting posts, move FAQ last.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 58
+  - descLen: 159
+  - date: 2026-03-02
+  - lastmod: 2026-11-15
+  - ageDays: 26
+  - wordCount: 3520
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 12; unsupported Button href count: 0
+  - taxonomy: retired tags ['woocommerce'], vague tags [], invalid categories []
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'Tabs', 'Tab']
+
+## 382. `wordpress-to-astro-migration`
+- Path: `src/content/posts/wordpress-to-astro-migration.mdx`
+- Title: Migrate WordPress to Astro: How I Moved 50+ Posts to MDX
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Nov 2026 update notice claims (Astro 5+ content loaders in `src/content.config.ts`, Astro 7 current, Cloudflare Page Rules deprecated in favour of Redirect Rules, Astro build-time Sharp image encoding) are consistent with current Astro/Cloudflare behaviour and the repo's own Astro 7 setup; not re-verified against vendor docs today. First-person migration narrative (50+ posts, about a day) is presented as personal history, not a benchmark.
+  - Prior Wrong/outdated: None found.
+  - Prior Missing: FAQ present with 8 items but under "Frequently asked questions" heading and not last (wrapping-up H2 follows); no explicit tested-on block (WordPress version, Astro version, date) near the top, though the Nov 2026 notice partially covers it.
+  - Prior Fix: Rename/move FAQ to last H2 named FAQ, add a short tested-with line (WP/Astro versions, date).
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 52
+  - descLen: 156
+  - date: 2026-03-02
+  - lastmod: 2026-11-15
+  - ageDays: 26
+  - wordCount: 3190
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 20
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 25; unsupported Button href count: 0
+  - taxonomy: retired tags ['astro'], vague tags [], invalid categories []
+  - widgets: used ['Accordion', 'Notice', 'ListCheck', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Notice', 'ListCheck', 'Tabs', 'Tab']
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 383. `bunny-storage-vs-s3-vs-backblaze`
+- Path: `src/content/posts/bunny-storage-vs-s3-vs-backblaze.mdx`
+- Title: Bunny Storage vs S3 vs Backblaze: Cheapest Cloud Storage?
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Backblaze B2 $6.95/TB-month from May 1 2026, up from $6.00, with Class A/B/C calls made free, free egress to 3x average storage then $0.01/GB, first 10 GB free (backblaze.com/cloud-storage/pricing and SEC filing exhibit, checked 2026-12-11). Bunny Storage $0.01/GB Standard per region, Edge SSD $0.02, Standard-network delivery EU/NA $0.01, Asia/Oceania $0.03, SA $0.045, MEA $0.06, Volume from $0.005/GB, $1/month minimum (bunny.net/pricing, 2026-12-11). S3 US East Standard $0.023 first 50 TB / $0.022 / $0.021, PUT $0.005/1K, GET $0.0004/1K, egress $0.09/GB first 10 TB (AWS pricing summaries, 2026-12-11). Article scenario tables are arithmetically consistent with these rates.
+  - Prior Wrong/outdated: None found in the three main providers. "R2 IA at $0.01/GB + retrieval, 30-day minimum" and B2 Overdrive $15/TB / B2 Reserve ~$6.50/TB figures in the contenders/verdict sections were not independently verified today.
+  - Prior Missing: FAQ has 9 items (over the 6-8 range) and is not last (verdict H2 follows).
+  - Prior Fix: Trim FAQ to 8 and move it last; re-verify R2 IA and Overdrive/Reserve lines or date them.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 56
+  - descLen: 152
+  - date: 2026-04-08
+  - lastmod: 2026-11-16
+  - ageDays: 25
+  - wordCount: 5052
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 9
+  - inlineImages: 1
+  - internalLinkCount: 15
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 384. `cmux-terminal`
+- Path: `src/content/posts/cmux-terminal.mdx`
+- Title: cmux Terminal: Practical Guide for AI Coding Agents on macOS
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Official pricing matches the article exactly: Free $0, Plus $15/mo, Pro $50/mo ($40/mo yearly), Max $200/mo ($160/mo yearly), Team $60/user/mo, with the same VM pool specs (cmux.com/pricing, checked 2026-12-11). Article states sources checked November 2026, supporting the 2026 meta year.
+  - Prior Wrong/outdated: None proven false. "0.65.2.2 (2026-10-27)" latest-version claim and "7,084 open issues on 2026-11-16" were not re-verified today (fast-moving repo; settled by github.com/manaflow-ai/cmux releases/issues count).
+  - Prior Missing: FAQ (6 items) is not last, "Final thoughts" follows it. Otherwise complete with pricing, license split (GPL-3.0 app vs BUSL-1.1 server), and failure-mode table.
+  - Prior Fix: Move FAQ last; optionally refresh version/issue-count line with a dated check.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 54
+  - descLen: 153
+  - date: 2026-03-13
+  - lastmod: 2026-11-16
+  - ageDays: 25
+  - wordCount: 3565
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 6
+  - inlineImages: 3
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 385. `hyperframes-studio-review`
+- Path: `src/content/posts/hyperframes-studio-review.mdx`
+- Title: HyperFrames Studio Review: Free AI Agent Video Editor Tested
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Official pricing page (hyperframes.studio/pricing, fetched 2026-12-11): Free $0 with 5,000 starter credits, 3 AI video clips/month, unlimited local exports, cloud exports "Not included"; Pro $25/month with 25,000 credits/month, unlimited cloud exports, inspiration library "All 1066+", Free inspiration library 15.
+  - Prior Wrong/outdated: Article pricing table says Free includes "Cloud exports 5 / month" (official: not included on Free, unlimited only on Pro), and "full 918+ library unlocked on Pro" (official: 1066+). A reader joining Free expecting 5 cloud exports will hit a paywall.
+  - Prior Missing: FAQ has only 4 items and is not last (verdict and related-articles sections follow). Testing claims are backed by 8 screenshots and a named workflow, which is good.
+  - Prior Fix: Correct the Free/Pro table (cloud exports, inspiration counts) with a dated check, move and expand FAQ to 6-8 items last.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 55
+  - descLen: 158
+  - date: 2026-11-16
+  - lastmod: None
+  - ageDays: 25
+  - wordCount: 2132
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 8
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 386. `memoh-ai-agent-deploy`
+- Path: `src/content/posts/memoh-ai-agent-deploy.mdx`
+- Title: How To Deploy Memoh AI Agent Platform with Docker Compose
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Upstream main docker-compose.yml confirms the article's load-bearing specs: `mem_limit: 8g` default, `GOMEMLIMIT: 7GiB` default with the 85% guidance, a dedicated `pgvector/pgvector:pg18` service, `memohai/server` and `memohai/web` images, postgres:18-alpine (raw.githubusercontent.com/memohai/Memoh/main/docker-compose.yml, checked 2026-12-11). Product listings show last release v1.0.2 on Nov 8 2026, matching the article's pin.
+  - Prior Wrong/outdated: A v1.0.3 tag exists in the repo (`git ls-remote --tags memohai/Memoh`, 2026-12-11) but no v1.0.3 release object/date could be confirmed; the v1.0.2 pin may be one tag behind. Hetzner CX42/CPX31 "8 to 15 EUR/mo" sizing is an estimate, labelled as such.
+  - Prior Missing: FAQ (8 items) is not last ("Wrapping up" follows). Otherwise complete: three deploy options, secrets generation, production checklist, troubleshooting.
+  - Prior Fix: Move FAQ last; check whether v1.0.3 is a real release and update the pin/date line if so.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 55
+  - descLen: 158
+  - date: 2026-03-05
+  - lastmod: 2026-11-16
+  - ageDays: 25
+  - wordCount: 4791
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 8
+  - inlineImages: 1
+  - internalLinkCount: 16
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['FAQnotLast']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title ['To'], meta_title [] (real violation may be broader)
+
+## 387. `bunny-stream-guide`
+- Path: `src/content/posts/bunny-stream-guide.mdx`
+- Title: Bunny Stream: How to Host Videos Without Vimeo or YouTube
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Bunny Stream pricing structure matches bunny.net/pricing/stream (from $0.01/GB-month storage; Standard delivery EU/NA $0.01/GB, Asia/Oceania $0.03, SA $0.045, MEA $0.06; Volume from $0.005/GB tiered to 500 TB / 1 PB / 2 PB, checked 2026-12-11). MediaCage Enterprise DRM $99/month base per library plus per-license fees ($0.005 to 20k/mo, then $0.004, $0.003) confirmed on docs.bunny.net/stream/pricing (2026-12-11).
+  - Prior Wrong/outdated: None proven false. Intro "$0.01/GB delivery in EU/NA" is the Standard-network price and omits the cheaper Volume tier (covered later in the article), so it is incomplete rather than wrong. "Replication region cannot be removed" and geo-blocking upgrade claims were not verified against Bunny docs today.
+  - Prior Missing: Only 1 inline image for a 6-step dashboard setup (create library, upload, embed, player customisation, security tabs) where the reader must recognise screens; FAQ heading is "Frequently asked questions" and is not last (a closing H2 follows).
+  - Prior Fix: Add dated dashboard screenshots for the setup steps, rename/move FAQ last, verify replication-removal claim against Bunny docs.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 55
+  - descLen: 160
+  - date: 2026-04-08
+  - lastmod: 2026-11-17
+  - ageDays: 24
+  - wordCount: 4976
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['Without'], meta_title [] (real violation may be broader)
+
+## 388. `hermes-agent-mimo-v2-pro`
+- Path: `src/content/posts/hermes-agent-mimo-v2-pro.mdx`
+- Title: How to Use Hermes Agent with Free Models on the Nous Portal
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Live Nous Portal models page (portal.nousresearch.com/models?f=free, fetched 2026-12-11) lists exactly one free model: Upstage Solar Mini 4.5 (`upstage/solar-mini-4-5:free`, FREE). Step 3.7 Flash now lists paid at $0.20 in / $1.15 out per 1M (same as the article's paid variant), and Tencent Hy4 flash lists paid at $0.07/$0.28. Article's Nov 27 2026 snapshot (346 models) is close to today's 345, and its dated-check practice is good.
+  - Prior Wrong/outdated: The article's core table ("three models under Free Models: Step 3.7 Flash, Hy4 flash, Solar Mini 4") and the Step 3 free-default setup pinning `stepfun/step-3.7-flash:free` no longer hold: two of the three `:free` IDs are paid today. A reader following the pin will be billed or fail. The article does warn the roster rotates, but presents the pinned IDs as current instructions.
+  - Prior Missing: None structural; FAQ is last with 8 items, dated checks throughout, which is why this is a facts fix, not a rewrite.
+  - Prior Fix: Re-check the free roster today, replace the table and Step 3 pin (Solar Mini 4.5 free), keep the rotation warning with the new check date.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 52
+  - descLen: 154
+  - date: 2026-04-08
+  - lastmod: 2026-11-27
+  - ageDays: 14
+  - wordCount: 3802
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 8
+  - inlineImages: 2
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: []
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title ['Use'], meta_title ['Use'] (real violation may be broader)
+
+## 389. `best-desk-setup-gadgets-2027`
+- Path: `src/content/posts/best-desk-setup-gadgets-2027.mdx`
+- Title: Best Desk Setup Gadgets 2027: 12 Upgrades That Actually Matter
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: Logitech MX Master 4 is $119.99 at logitech.com (matches article ~$119, checked 2026-12-11). Sony WH-1000XM6 launch price is $449.99 with street prices reported around $298-299 at Amazon/Best Buy (Android Police, 2026), which does not corroborate the article's "~$378 verified on Amazon Nov 18 2026"; Amazon prices move, so this is unverified rather than proven false. Article does state "Prices were verified on Amazon on November 18, 2026".
+  - Prior Wrong/outdated: Title and meta carry the year 2027 on a post published and price-checked in November 2026, which breaks the year-in-title rule (year only when checked that year). Star counts (e.g. HUANUO 4.6 stars, 2,992 ratings; Govee 4.6 stars, 7,400+ ratings) are presented without a verifiable dated source.
+  - Prior Missing: FAQ has only 4 items and is not last ("Bottom line" follows); title 62 chars / meta 61 chars run long.
+  - Prior Fix: Remove 2027 from title/meta (keep dated Nov 2026 price check), re-verify XM6 and star-count lines or drop the counts, expand/move FAQ last.
+- Mechanical pre-pass:
+  - titleLen: 62
+  - metaLen: 61
+  - descLen: 157
+  - date: 2026-11-18
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 2264
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 1
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'title', 'meta']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 45 occurrences, unknown slugs [], disclosure wording detected True
+
+## 390. `best-hard-drives-for-nas`
+- Path: `src/content/posts/best-hard-drives-for-nas.mdx`
+- Title: Best Hard Drives for NAS (2026): IronWolf vs WD Red
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Official Backblaze Q2 2026 drive stats press release (ir.backblaze.com, Sep 29 2026): quarterly AFR was 1.73% (up from 1.24% in Q1 2026), lifetime rate 1.41%, across 354,415 data drives. Article's $/TB table is internally consistent and dated "checked November 18, 2026", supporting the 2026 title year.
+  - Prior Wrong/outdated: Article states "Failure rates (Backblaze, Q2 2026). The fleet-wide annualized failure rate (AFR) was 1.36%." Neither official figure is 1.36% (quarterly 1.73%, lifetime 1.41%). The Toshiba MG07 "~1% multi-year AFR" line is also unverified in the article against the Q2 2026 model table.
+  - Prior Missing: No inline product images (cover plus YouTube embed only) for a buying guide; description is 149 chars (short). FAQ is last with 6 items, and the price-volatility disclosure is good practice.
+  - Prior Fix: Correct AFR to 1.73% quarterly / 1.41% lifetime with the Sep 2026 Backblaze source, verify or soften the MG07 line, add product visuals if available.
+- Mechanical pre-pass:
+  - titleLen: 51
+  - metaLen: 60
+  - descLen: 149
+  - date: 2026-11-11
+  - lastmod: 2026-11-18
+  - ageDays: 23
+  - wordCount: 2947
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noInlineImgs', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 22 occurrences, unknown slugs [], disclosure wording detected True
+  - widgets: used ['Accordion', 'Button', 'Notice', 'YouTubeEmbed', 'AmazonProduct'], missing imports ['YouTubeEmbed'], legacy relative imports []

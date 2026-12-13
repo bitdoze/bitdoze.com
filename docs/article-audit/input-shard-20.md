@@ -1,0 +1,510 @@
+# Shard 20 input packet (rows 286-300)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 286. `best-mac-mini-for-openclaw`
+- Path: `src/content/posts/best-mac-mini-for-openclaw.mdx`
+- Title: Best Mac mini for OpenClaw (2026): Which Model You Actually Need
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Apple Newsroom (apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today, checked 2026-12-11): Mac mini M6 starts $899, M5 Pro starts $1,699, matches the article's Apple prices and the Oct 23, 2026 price-check date. Title year 2026 is legitimate (models launched Sep 2026, checked Oct 2026).
+  - Prior Wrong/outdated: none proven. Memory-bandwidth figures (153/170GB/s M6, 307GB/s M5 Pro) and Amazon prices ($779 M6, $1,599 M5 Pro) are unverified in the article beyond the dated price note; Apple tech specs and Amazon listing settle them.
+  - Prior Missing: no inline visuals (0), no tested-on block naming OS/OpenClaw version near top; title 64ch and description 134ch over guideline lengths.
+  - Prior Fix: shorten title/description, cite Apple specs for bandwidth with check date, add a tested/version block.
+- Mechanical pre-pass:
+  - titleLen: 64
+  - metaLen: 56
+  - descLen: 134
+  - date: 2026-10-23
+  - lastmod: 2026-10-23
+  - ageDays: 49
+  - wordCount: 3255
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 14
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noInlineImgs', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 25 occurrences, unknown slugs [], disclosure wording detected True
+  - sentence-case lower-bound hits: title ['You'], meta_title [] (real violation may be broader)
+
+## 287. `best-mini-pc-plex-jellyfin`
+- Path: `src/content/posts/best-mini-pc-plex-jellyfin.mdx`
+- Title: Best Mini PC for Plex & Jellyfin (2026): Transcodes per Watt
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Beelink official EQ14 page (bee-link.com/products/beelink-eq14-n150, checked 2026-12-11): N150 up to 3.6GHz, 16GB DDR4, 500GB SSD, dual M.2 PCIe 3.0, dual 2.5G LAN, matches article. Transcode counts are explicitly labelled estimates extrapolated from N100 tests, which is honest. Year 2026 in title matches the Oct 23, 2026 price check.
+  - Prior Wrong/outdated: none found. Two em dashes in prose (line 144 area) violate the dash rule.
+  - Prior Missing: no inline visuals (0); no tested-on block (machine/OS/Plex version); description 148ch too long.
+  - Prior Fix: remove the two em dashes, shorten description, add tested-on block with the author's actual Plex box.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 57
+  - descLen: 148
+  - date: 2026-10-23
+  - lastmod: 2026-10-23
+  - ageDays: 49
+  - wordCount: 2008
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 2
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noInlineImgs', 'dashes', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 17 occurrences, unknown slugs [], disclosure wording detected True
+
+## 288. `best-rack-mount-ups-homelab`
+- Path: `src/content/posts/best-rack-mount-ups-homelab.mdx`
+- Title: Best Rack Mount UPS for a Homelab & NAS (2026): 1U, 2U and LiFePO4
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: CyberPower official CP1500PFCRM2U page (cyberpowersystems.com/product/ups/pfc-sinewave/cp1500pfcrm2u/, checked 2026-12-11): 1500VA/1000W, sine wave, 2U, matches article table. Runtime figures are labelled estimates. Prices dated Oct 23, 2026; title year 2026 legitimate for that check.
+  - Prior Wrong/outdated: none found for the lead pick's specs. Other models' VA/W and waveform (Tripp Lite PWM sine, APC SMT1500RM2UC $909.89) unverified in article beyond dated prices.
+  - Prior Missing: no inline visuals (0); only 4 internal article links; title 66ch, description 139ch over length.
+  - Prior Fix: shorten title/description, add battery-replacement cost note, link more strongly to the UPS-for-home-server guide already referenced.
+- Mechanical pre-pass:
+  - titleLen: 66
+  - metaLen: 52
+  - descLen: 139
+  - date: 2026-10-23
+  - lastmod: 2026-10-23
+  - ageDays: 49
+  - wordCount: 2037
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 4
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noInlineImgs', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 30 occurrences, unknown slugs [], disclosure wording detected True
+
+## 289. `clawdbot-setup-guide`
+- Path: `src/content/posts/clawdbot-setup-guide.mdx`
+- Title: OpenClaw Setup Guide: 24/7 AI Assistant on VPS or Mac Mini
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: OpenClaw docs Node page (docs.openclaw.ai/install/node, checked 2026-12-11): Node 24.22.1+ LTS or 26.12.1+ recommended, Node 22 unsupported, matches the article's "Node 22 is done" notice exactly. Docker image names from ghcr.io/openclaw/openclaw unverified live.
+  - Prior Wrong/outdated: none proven on load-bearing claims. Model-provider section is generic ("strongest latest-generation model") so it ages without becoming false.
+  - Prior Missing: no FAQ as last H2 (single "Frequently asked questions" accordion mid/end, article ends with "What's next"); no tested-on block with OpenClaw version, Node version, OS and date near top despite first-person setup claims ("running since start of 2026"); 6,790-word guide with only 2 inline images.
+  - Prior Fix: add tested-on/version block at top, convert to a last-H2 FAQ with 6-8 items, date-stamp provider/model recommendations.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 57
+  - descLen: 154
+  - date: 2026-01-26
+  - lastmod: 2026-10-23
+  - ageDays: 49
+  - wordCount: 5523
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 23
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 290. `cloudreve-docker-setup`
+- Path: `src/content/posts/cloudreve-docker-setup.mdx`
+- Title: Cloudreve Docker Setup: Self-Host with Cloudflare Tunnels
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Cloudreve GitHub advisory GHSA-f8xp-wvcx-p6f4 and release 4.13.0 (checked 2026-12-11): CVE-2026-25726 weak PRNG fixed in 4.13.0, affected <=4.12.4, matches article. GitHub API latest release (checked 2026-12-11): Cloudreve 4.20.0 published 2026-12-11.
+  - Prior Wrong/outdated: article version table calls 4.19.1 (2026-09-18) the "Current release"; superseded by 4.20.0 on 2026-12-11. Compose text says pin tags but the main stack uses floating cloudreve/cloudreve:v4 (postgres:17 and redis:8-alpine also floating majors).
+  - Prior Missing: FAQ exists only as troubleshooting accordions under "Troubleshooting", no FAQ H2 as last section; only 2 internal links; tested-on block absent.
+  - Prior Fix: update version table to 4.20.0, pin exact Cloudreve tag (or fix the pinning text), add last-H2 FAQ and internal links to Dockge/backup guides.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 57
+  - descLen: 154
+  - date: 2026-01-23
+  - lastmod: 2026-10-23
+  - ageDays: 49
+  - wordCount: 5206
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 18
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 16; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'Tabs', 'Tab']
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 291. `create-your-own-ai-agent`
+- Path: `src/content/posts/create-your-own-ai-agent.mdx`
+- Title: How to Build a Discord AI Bot with Agno (Teams & Memory)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: PyPI Agno project page (checked 2026-12-11): latest agno is 3.3.2 (2026-12-08). Article's dated claim "PyPI ships Agno 3.1.10" was correct for its Oct 24, 2026 pass and is presented as a snapshot.
+  - Prior Wrong/outdated: the 3.1.10 figure is now stale (3.3.2). Repo pin "Agno 2.5.10 via uv.lock" unverified in this audit; the repo lockfile settles it.
+  - Prior Missing: FAQ is not the last H2 ("Related" follows it) and has only 4 items (guideline 6-8); no explicit tested-on block, though the version warning at top partially covers it.
+  - Prior Fix: refresh the Agno version line with a new check date, move FAQ last and expand to 6 items.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 158
+  - date: 2026-02-03
+  - lastmod: 2026-10-24
+  - ageDays: 48
+  - wordCount: 2740
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 292. `dokploy-update-docker-compose`
+- Path: `src/content/posts/dokploy-update-docker-compose.mdx`
+- Title: How to Update Docker Compose Stacks in Dokploy (2026)
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: GitHub API release tags for Dokploy/dokploy (checked 2026-12-11): the "pull latest images on deploy" toggle (PR #5410) shipped in v0.31.0, published 2026-11-05; latest is v0.31.3 (2026-11-16). v0.31.1 (2026-11-12) fixed CVE-2026-129991. Article (lastmod 2026-10-24) tells readers the toggle lives in "current v0.30.x" releases and makes v0.30.x the prerequisite.
+  - Prior Wrong/outdated: "Dokploy v0.30.x releases ship a native Pull-latest toggle" is false for v0.30.x; it arrived in v0.31.0. Readers at v0.30.x (the version the article recommends) will not find the toggle, and miss the v0.31.1 security fix entirely. Also a literal TODO screenshot-pending comment remains at line 88 (editing-process leakage, rendered invisible but still in source).
+  - Prior Missing: FAQ (5 items) is not last ("Final thoughts" and "Related guides" follow); 0 internal links (absolute bitdoze.com URLs used instead); the pending toggle screenshot is missing, which is the one screen the reader must recognise.
+  - Prior Fix: correct prerequisite to Dokploy v0.31.0+, recommend v0.31.3 or later, fix the security/version history, add the toggle screenshot, move FAQ last with 6 items, convert absolute URLs to internal links.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 56
+  - descLen: 154
+  - date: 2026-01-29
+  - lastmod: 2026-10-24
+  - ageDays: 48
+  - wordCount: 3137
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 6
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 18; unsupported Button href count: 0
+  - images: cover format webp, cover exists True, missing inline refs 0, local inline refs 3, screenshot TODOs 3
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 293. `ai-docker-deploy-skill`
+- Path: `src/content/posts/ai-docker-deploy-skill.mdx`
+- Title: My AI Assistant Deploys Docker Apps With a Single Message
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: claims spot-checked, none load-bearing found wrong. Docker/Caddy workflow is generic and conservative (pin tags, validation step, backup-before-destroy notice present). The OpenClaw curl install one-liner and skill paths (~/.claude/skills/, .opencode/skills/) unverified live in this audit.
+  - Prior Wrong/outdated: none proven. First-person claims ("deployed dozens of apps", "30 seconds") are unverifiable experience, not sourced.
+  - Prior Missing: no FAQ H2 at all (one accordion holding several Q&A at the very end); no tested-on block (VPS specs, Docker/Caddy versions, date) for a hands-on server guide; only 2 inline images.
+  - Prior Fix: add tested-on block with versions/date, convert the closing accordion into a last-H2 FAQ with 6-8 items, label first-person speed claims as anecdote or drop them.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 49
+  - descLen: 152
+  - date: 2026-02-09
+  - lastmod: 2026-10-25
+  - ageDays: 47
+  - wordCount: 3313
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 21
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title ['With'], meta_title ['With'] (real violation may be broader)
+
+## 294. `arcane-docker-install`
+- Path: `src/content/posts/arcane-docker-install.mdx`
+- Title: Arcane Docker Install: Self-Hosted Container Manager
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: GitHub API latest release for getarcaneapp/arcane (checked 2026-12-11): v3.3.1 published 2026-12-11. Container package listing shows v2.17.3 exists on the v2 line the article pins (ghcr.io/getarcaneapp/manager:v2).
+  - Prior Wrong/outdated: "A v3 beta exists on Docker Hub, stay on v2 tags" (Oct 2026) is outdated now that v3.3.1 is a current release; the guide never tells readers v2 is now the old line. The :v2 floating pin advice is otherwise still coherent.
+  - Prior Missing: no FAQ as last H2 (troubleshooting accordions instead, ends with Related articles); only 1 inline image for a UI-heavy install guide; no tested-on block beyond the "updated 2026-10-26 for Arcane 2.17" line.
+  - Prior Fix: state the v2-vs-v3 situation explicitly with check date, add tested-on block (Arcane version, Docker version, OS), last-H2 FAQ, and verify-step screenshots.
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 59
+  - descLen: 159
+  - date: 2026-02-09
+  - lastmod: 2026-10-26
+  - ageDays: 46
+  - wordCount: 4007
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 24
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+
+## 295. `arcane-vs-dockhand`
+- Path: `src/content/posts/arcane-vs-dockhand.mdx`
+- Title: Arcane vs Dockhand: Which Docker Manager Should You Choose?
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: dockhand.pro pricing and license page (checked 2026-12-11): SMB $499/host/yr, Enterprise $1,499/host/yr, BSL 1.1, matches article. GitHub API latest releases (checked 2026-12-11): Arcane v3.3.1 (2026-12-11), Dockhand v1.0.61 (2026-12-10). Article pins Arcane v2.17.1 / Dockhand v1.0.55 with 8,082 vs 6,881 stars and 110 vs 42 releases, all dated 2026-10-26.
+  - Prior Wrong/outdated: every latest-version, release-count and star figure in the comparison table is superseded within seven weeks; Arcane has also moved a major version (v3), which can change feature parity claims (Podman, Swarm, telemetry rows). The Feb 2026 performance impressions are honestly dated.
+  - Prior Missing: no FAQ at all; no inline visuals beyond cover/comparison cards (mech says 2 images).
+  - Prior Fix: decide v2-vs-v3 scope, re-pull stars/releases/latest versions with a new check date, add FAQ last. Title year 2026 stays legitimate only if re-checked in 2026.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 48
+  - descLen: 152
+  - date: 2026-02-09
+  - lastmod: 2026-10-26
+  - ageDays: 46
+  - wordCount: 3745
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 1, inline blocks 0, total 1
+  - sentence-case lower-bound hits: title ['You'], meta_title [] (real violation may be broader)
+
+## 296. `best-tech-gadgets-2027`
+- Path: `src/content/posts/best-tech-gadgets-2027.mdx`
+- Title: Tech Gadgets Worth Owning Before 2027: 18 Picks That Pull Their Weight
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: DJI official Neo 2 announcement (dji.com/media-center, 2025-11-13): Neo 2 is the successor to the 2024 Neo. JBL official Flip 6 vs Flip 7 comparison (jbl.com/stories, checked 2026-12-11): Flip 7 is the current model superseding Flip 6. Article prices were checked on Amazon Oct 24-26, 2026 per its own note.
+  - Prior Wrong/outdated: the list presents DJI Neo (Oct 2026) as the self-flying drone pick eleven months after Neo 2 launched, and JBL Flip 6 as the default speaker after Flip 7 superseded it. Bambu Lab P1S rating claims (4.3 stars, 900+ ratings) are unverified in article and stale-prone. Meta title claims "Best Tech Gadgets 2027" though checks were Oct 2026.
+  - Prior Missing: no inline visuals (0; AmazonProduct cards only); FAQ has 5 items and is not last ("Bottom line" follows); title 70ch, meta 61ch; one em dash in prose.
+  - Prior Fix: replace Neo with Neo 2 and Flip 6 with Flip 7 (or label them budget picks with successor note), re-check prices/ratings with date, fix meta year claim, move FAQ last with 6 items.
+- Mechanical pre-pass:
+  - titleLen: 70
+  - metaLen: 61
+  - descLen: 157
+  - date: 2026-10-24
+  - lastmod: 2026-10-26
+  - ageDays: 46
+  - wordCount: 2750
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 1
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'noInlineImgs', 'dashes', 'title', 'meta']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 36 occurrences, unknown slugs [], disclosure wording detected True
+  - widgets: used ['Accordion', 'Notice', 'YouTubeEmbed', 'AmazonProduct'], missing imports ['YouTubeEmbed'], legacy relative imports []
+  - sentence-case lower-bound hits: title ['Before'], meta_title [] (real violation may be broader)
+
+## 297. `dockhand-docker-install`
+- Path: `src/content/posts/dockhand-docker-install.mdx`
+- Title: Dockhand Docker Install: Security-Focused Container Manager
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: dockhand.pro and its license page (checked 2026-12-11): BSL 1.1, SMB $499/host/yr, Enterprise $1,499/host/yr, homelab/personal free, matches article's corrected license section. GitHub API latest Dockhand release (checked 2026-12-11): v1.0.61 (2026-12-10); article pins v1.0.55 (Oct 2026) in every compose block.
+  - Prior Wrong/outdated: pinned versions are six releases behind but correctly date-stamped ("Updated 2026-10-26 for Dockhand v1.0.55 and Hawser v0.2.52"), so this is staleness, not falsehood. Hawser v0.2.52 unverified live.
+  - Prior Missing: no FAQ as last H2 (7 troubleshooting accordions instead; ends with Related articles); only 1 inline image; no tested-on block with OS/Docker version.
+  - Prior Fix: bump pinned tags to a current v1.0.x with check date, add last-H2 FAQ and tested-on block.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 59
+  - descLen: 155
+  - date: 2026-02-09
+  - lastmod: 2026-10-26
+  - ageDays: 46
+  - wordCount: 4628
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 20
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 3; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 1, total 1
+
+## 298. `fluidvoice-mac-dictation`
+- Path: `src/content/posts/fluidvoice-mac-dictation.mdx`
+- Title: FluidVoice: Free Open-Source Dictation App for Mac & Windows
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: GitHub API for altic-dev/FluidVoice (checked 2026-12-11): 13,543 stars, GPL-3.0, actively pushed. Article's "12,400+ stars" (Oct 2026) remains true as a floor. A separate altic-dev/FluidVoice-Desktop repo exists for Windows/Linux.
+  - Prior Wrong/outdated: none proven. "350,000+ downloads" is unverified in the article (no source given); Windows install path ("grab it from fluidvoice.com") sits awkwardly beside the separate Desktop repo and needs a date-stamped check.
+  - Prior Missing: no FAQ H2 (2 accordions scattered mid-article); no tested-on block (macOS version, app version, date) despite hands-on setup steps. The two SVG diagrams (architecture, cost) are good coverage.
+  - Prior Fix: date-stamp star/download numbers with source, clarify Windows repo vs website download, add tested-on block and last-H2 FAQ.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 48
+  - descLen: 155
+  - date: 2026-07-13
+  - lastmod: 2026-10-26
+  - ageDays: 46
+  - wordCount: 3668
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports ['YouTubeEmbed'], legacy relative imports []
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 299. `smart-tv-custom-home-screen-remove-ads`
+- Path: `src/content/posts/smart-tv-custom-home-screen-remove-ads.mdx`
+- Title: Replace Your Smart TV's Home Screen and Remove the Ads: Every Repo, by TV OS
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Gathin23/cleanyourtv GitHub repo and PROMPT.md (checked 2026-12-11): exists, renamed from tv-vibehack, paste-prompt-into-coding-agent flow matches article. Repo README reports 59K stars by 2026-11-20.
+  - Prior Wrong/outdated: star table (cleanyourtv 36.7k, aerial-tv 5.6k, free-my-tv 4.7k, etc.) was a snapshot from 2026-10-26 and is already badly stale for cleanyourtv (59K a month later); other repos (dumbtv, Tigris, CleanFrame, tv-detox) unverified in this audit, their GitHub pages settle current stars/status.
+  - Prior Missing: 0 internal links and no FAQ H2 (4 accordions after the last section with no heading); title 76ch, description 149ch. Safety coverage is good (stock-launcher boot-loop warning, restore-first advice). 12 inline screenshots is the strongest visual coverage in this shard.
+  - Prior Fix: date-stamp the star table as of-when or drop star counts, add last-H2 FAQ, add internal links (Android TV/ADB guides), shorten title/description.
+- Mechanical pre-pass:
+  - titleLen: 76
+  - metaLen: 55
+  - descLen: 149
+  - date: 2026-10-26
+  - lastmod: None
+  - ageDays: 46
+  - wordCount: 3171
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 12
+  - internalLinkCount: 0
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'title', 'desc', 'fewLinks']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['Your'], meta_title [] (real violation may be broader)
+
+## 300. `youtube-promotions-subscribers`
+- Path: `src/content/posts/youtube-promotions-subscribers.mdx`
+- Title: How to Get More YouTube Subscribers with Promotions (What ~$98 Actually Buys)
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Google support "Create and manage promotions on YouTube" (support.google.com/youtube/answer/16869935, checked 2026-12-11): public/unlisted, at least 10 seconds, labelled ads, matches article. BNR archive for 2026-10-26 (checked 2026-12-11): USD/RON 4.7745 on Oct 26 (4.7770 was Oct 23); article uses 4.777 "today's rate", a negligible difference that does not change the ~$98 total.
+  - Prior Wrong/outdated: the caveat "Subscribers and watch time earned through Promote do not count toward YouTube Partner Program eligibility" is at minimum oversimplified against Google's own Promote documentation, which states follow-on views from Audience Growth promotions count toward YPP eligibility (support.google.com/youtube/answer/12199105 "Get started with YouTube Promote", checked 2026-12-11). The subscriber/watch-time split needs re-verification against that page before advising readers. Three em dashes in the goals list plus an em dash as a table cell (should be n/a).
+  - Prior Missing: no FAQ as last H2 (one mid-article accordion, ends with Related articles); thin at 1,569 words for a data-led claim; only 3 internal links, all off-topic embed articles; title 77ch, meta 61ch.
+  - Prior Fix: correct/qualify the YPP caveat against the official Promote page with check date, remove em dashes, add last-H2 FAQ, shorten title/meta.  ## Counts - ok: 0 - minor: 7 (best-mac-mini-for-openclaw, best-mini-pc-plex-jellyfin, best-rack-mount-ups-homelab, cloudreve-docker-setup, create-your-own-ai-agent, dockhand-docker-install, fluidvoice-mac-dictation) - refresh: 5 (clawdbot-setup-guide, ai-docker-deploy-skill, arcane-docker-install, arcane-vs-dockhand, smart-tv-custom-home-screen-remove-ads) - wrong-facts: 3 (dokploy-update-docker-compose, best-tech-gadgets-2027, youtube-promotions-subscribers) - retire-candidate: 0
+- Mechanical pre-pass:
+  - titleLen: 77
+  - metaLen: 61
+  - descLen: 155
+  - date: 2026-10-26
+  - lastmod: 2026-10-26
+  - ageDays: 46
+  - wordCount: 1437
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 3
+  - selfLinks: 0
+  - dashCount: 4
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'dashes', 'title', 'meta']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['What'], meta_title [] (real violation may be broader)

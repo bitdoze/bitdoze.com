@@ -1,0 +1,500 @@
+# Shard 23 input packet (rows 331-345)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 331. `fish-shell-functions-custom-commands`
+- Path: `src/content/posts/fish-shell-functions-custom-commands.mdx`
+- Title: Fish Shell Functions: How to Create Custom Commands (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: fish 4.9.3 is still the latest tag (`git ls-remote --tags fish-shell/fish-shell`, 2026-12-11); article's tested block ("Verified on fish 4.9.x, November 2026") and dated 4.6 to 4.9 changelog match the tag sequence 4.6.0 through 4.9.3; year in title is justified by the November 2026 re-check.
+  - Prior Wrong/outdated: none found. 0 em/en dashes, 0 curly quotes in prose (mechanical scan).
+  - Prior Missing: FAQ has only 4 items and is not the last H2 (a "Related guides" H2 follows it); standard is FAQ as last H2 with 6 to 8 items.
+  - Prior Fix: expand FAQ to 6 to 8 items and move it after Related guides, or drop the Related guides H2.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 51
+  - descLen: 159
+  - date: 2026-02-24
+  - lastmod: 2026-11-05
+  - ageDays: 36
+  - wordCount: 3198
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 4
+  - inlineImages: 2
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 332. `hex-dictation`
+- Path: `src/content/posts/hex-dictation.mdx`
+- Title: Hex: Free Local Voice Dictation for Mac, Windows & Linux
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: repo `anomalyco/hex` exists, MIT license, created 2026-07-17, latest release v3.8.1 published 2026-12-11 (GitHub API, 2026-12-11); "team behind OpenCode" (Anomaly) and Rust/local claims corroborated by repo description "Local voice dictation for mac, windows and linux"; Wispr Flow Pro $15/month confirmed on wisprflow.ai/pricing (2026-12-11); FluidVoice $15/month framing consistent.
+  - Prior Wrong/outdated: none proven wrong. Handy "~33k stars" and the ~731 MB recommended model size are unverified in this audit (Handy repo not located via GitHub search quickly); settle against the handy GitHub repo and Hex release notes.
+  - Prior Missing: no tested block near the top (no version/OS/date tested for a hands-on install guide; post predates v3.8.x); FAQ exists (6 bold questions inside one Accordion) but is not the last H2 ("Final verdict" follows); only 1 inline image for an onboarding-heavy UI app (permissions/practice screens a reader must recognise are not shown); description is 141 chars (short but acceptable).
+  - Prior Fix: add tested block (Hex version, OSes, date), move FAQ last, add 1 to 2 dated onboarding screenshots.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 58
+  - descLen: 141
+  - date: 2026-11-05
+  - lastmod: 2026-11-05
+  - ageDays: 36
+  - wordCount: 3164
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 333. `openclaw-ollama-local-models`
+- Path: `src/content/posts/openclaw-ollama-local-models.mdx`
+- Title: Running OpenClaw with Ollama: Best Local Models (2026)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Ollama tags run to v0.40.22 (`git ls-remote --tags ollama/ollama`, 2026-12-11), consistent with "expect 0.40.x as of Nov 2026"; `qwen3.5`, `gemma4` and `gpt-oss` library pages return 200 on ollama.com (2026-12-11); Nanbeige4.2-3B tech report exists (arXiv:2607.22083, title verified 2026-12-11); OpenClaw current release is v2026.12.8 per docs.openclaw.ai/releases (Dec 2026), article targets v2026.11+ keys, correctly dated.
+  - Prior Wrong/outdated: Nanbeige4.3-3B now appears in Ollama search (2026-12-11) while the article presents 4.2 as the current budget pick and says "Nanbeige4.5 is in training for late 2026": stale framing, not a false spec. "MLX is the default runtime on Apple Silicon since Ollama v0.40" and the "v0.32.0 deprecation warning on 2026-07-11" for qwen2.5-coder/llama3.3 are unverified in this audit; settle against Ollama release notes for v0.32.0 and v0.40.0.
+  - Prior Missing: no tested block (no Ollama/OpenClaw version + OS + date tested near top); no `## FAQ` heading (10 bold questions in one Accordion at the end, more than the 6 to 8 standard); the 2 inline visuals are SVG diagrams (lines 75 and 637), so there is no screenshot of `ollama list` / OpenClaw `/status` output a reader must recognise; mechanical "noInlineImgs" flag is wrong about the SVGs.
+  - Prior Fix: add tested block, add a real terminal screenshot, label or re-date the MLX/deprecation claims against Ollama release notes, update Nanbeige 4.2 to 4.3 note, trim FAQ to 8.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 52
+  - descLen: 151
+  - date: 2026-02-24
+  - lastmod: 2026-11-06
+  - ageDays: 35
+  - wordCount: 3951
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+
+## 334. `openclaw-security-guide`
+- Path: `src/content/posts/openclaw-security-guide.mdx`
+- Title: OpenClaw Security Guide: Malicious Skills and 300+ Fixes
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: CVE-2026-25253 exists (OpenCVE and SecurityWeek Feb 2026 coverage, found 2026-12-11); Node.js targets exist (nodejs.org/dist/index.json, 2026-12-11: v24.22.1 through v24.24.0 and v26.12.1 through v26.15.0 are published, so "24.22.1+ or 26.12.1+" is attainable); OpenClaw tags through v2026.9.9 in git plus docs/releases showing v2026.12.8 (Dec 2026).
+  - Prior Wrong/outdated: version guidance is one cycle stale against its own rule: article recommends "current stable (v2026.11.1 as of November 2026)" and minimum v2026.8.1, but current stable on 2026-12-11 is v2026.12.8 (docs.openclaw.ai/releases); the CVSS figure 8.8 differs from OpenCVE's CVSS 4.0 score of 8.7 (scoring-version difference, worth one clarifying word). The 341-of-2,857 malicious-skills count and the 300+/153-per-wave advisory counts rest solely on the cited GitHub issue #16052 and release notes; not independently re-verified in this audit.
+  - Prior Missing: no tested block stating the version the hardening steps were run against; no `## FAQ` heading (11 bold questions in one Accordion, over the 8 maximum); 0 inline images, so audit-label and `security audit --deep` output screens are undescribed visually for a security checklist readers must execute.
+  - Prior Fix: bump "current stable" to v2026.12.8 with a December 2026 check date, add tested/verified block, add ## FAQ heading trimmed to 8, add one audit-output screenshot.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 58
+  - descLen: 154
+  - date: 2026-02-24
+  - lastmod: 2026-11-06
+  - ageDays: 35
+  - wordCount: 5082
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['security'], vague tags [], invalid categories []
+
+## 335. `fish-shell-syntax-highlighting`
+- Path: `src/content/posts/fish-shell-syntax-highlighting.mdx`
+- Title: Fish Shell Syntax Highlighting: How to Customize Colors
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: fish 4.8.1 tag exists (`git ls-remote`, 2026-12-11) and 4.9.3 remains latest, so the `fish_color_builtin`/`fish_color_function` (4.8.1+) and adaptive-theme (4.3.0+) version gates are plausible and internally consistent with two sibling posts in this shard; distro claims (Ubuntu 24.04 fish 3.7.0, 25.10 fish 4.0.6) match the install post in this shard.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: no explicit tested block (prerequisite line says "ideally 4.8.1 or later" but no version/OS/date tested); the 5 troubleshooting Accordions are not an FAQ and are not the last H2 ("Related guides" follows); year sits in meta_title ("Guide 2026") not the H1 title, and the post was last modified 2026-11-07 with no stated November re-check, so the meta year is weakly supported.
+  - Prior Fix: add tested block with a real check date or remove 2026 from meta_title, convert/add a 6 to 8 item ## FAQ as last H2.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 58
+  - descLen: 154
+  - date: 2026-02-24
+  - lastmod: 2026-11-07
+  - ageDays: 34
+  - wordCount: 1945
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 336. `fish-shell-themes-prompts`
+- Path: `src/content/posts/fish-shell-themes-prompts.mdx`
+- Title: Fish Shell Themes & Prompts (2026): Tide, Starship, Pure
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: tested block present and dated ("Tested with Fish 4.9.3, Tide 6.2.1, Starship 1.27.0, Pure 4.19.2 (November 2026)"); git tags 2026-12-11 confirm Tide v6.2.1 and Pure v4.19.2 exist; Starship 61,290 stars on GitHub API (2026-12-11) supports "60k+ stars"; year in title justified by the November 2026 test block.
+  - Prior Wrong/outdated: tested versions already superseded: Starship v1.28.0 and Pure v4.19.4 tags exist (2026-12-11), and the install step says "should be >= 1.27.0" (still satisfiable, so not wrong, just a month behind). Oh My Posh "23k+ stars" unverified in this audit.
+  - Prior Missing: no FAQ at all (0 FAQ items; only troubleshooting Accordions); 1 inline image for a visual comparison of four prompts (Tide/Starship/Pure/Hydro side-by-side screenshot is the obvious reader need).
+  - Prior Fix: add 6 to 8 item ## FAQ last, add prompt comparison screenshot, bump tested versions to Starship 1.28/Pure 4.19.4 on next touch.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 156
+  - date: 2026-02-24
+  - lastmod: 2026-11-07
+  - ageDays: 34
+  - wordCount: 1889
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 16
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 337. `best-free-ai-meeting-notetakers`
+- Path: `src/content/posts/best-free-ai-meeting-notetakers.mdx`
+- Title: 10 Best Free AI Meeting Note-Takers for Zoom, Meet & Teams (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: official pricing pages 2026-12-11: Fathom free plan includes unlimited recordings/transcripts (fathom.ai/pricing), paid Team from $15/mo; Granola Business $14/user/month with 30-day history on Basic (granola.ai/pricing); Circleback Pro $15/user/month, Free unlimited meetings (circleback.ai/pricing); Fireflies free 400 mins/team storage and Pro $10/seat annual (fireflies.ai/pricing); Otter Basic 300 transcription minutes/month corroborated by two Nov 2026 comparisons found via search.
+  - Prior Wrong/outdated: Fathom paid price stated as "$16/user/month (annual)" in two places (intro and Fathom section) vs official Team $15/mo annual billing (was $19) on fathom.ai/pricing, 2026-12-11: off by $1 and mislabels the tier. tl;dv "Pro is $18/seat/month annually" is EUR 18/seat on tldv.io/pricing (structured data, 2026-12-11), currency unstated in article. The "85 to 95% accuracy band" claim is unverified in article (no source).
+  - Prior Missing: FAQ has 6 questions but sits before a "What should you know about final verdict?" H2, so FAQ is not last; H1 title 65 chars and description 137 chars (both outside the usual limits); no tested/install verification block for the Meetily local install steps.
+  - Prior Fix: correct Fathom to $15 Team annual (Business $25 annual), mark tl;dv price as EUR, source or soften the accuracy band, move FAQ last, shorten title/description.
+- Mechanical pre-pass:
+  - titleLen: 65
+  - metaLen: 57
+  - descLen: 137
+  - date: 2026-11-08
+  - lastmod: 2026-11-08
+  - ageDays: 33
+  - wordCount: 3129
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 10
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 338. `fish-shell-vs-bash-vs-zsh`
+- Path: `src/content/posts/fish-shell-vs-bash-vs-zsh.mdx`
+- Title: Fish Shell vs Bash vs Zsh - Complete Comparison 2026
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: fish latest stable 4.9.3 (`git ls-remote`, 2026-12-11) matches "4.9.3 (Sep 2026)"; Oh My Zsh 191,241 stars (GitHub API, 2026-12-11) supports "over 190,000"; Fisher 9,486 stars supports "about 9,500 as of November 2026"; Atuin article figure ~32,000 vs live 32,996 (2026-12-11) is close; plugins folder count 381 via GitHub API supports "roughly 370 plugins".
+  - Prior Wrong/outdated: none proven wrong. Bash 5.3 (Jul 2025) and Zsh 5.9 still being latest stable are unverified in this audit (tag listing via git ls-remote was inconclusive for both mirrors); settle against gnu.org/software/bash and zsh.sourceforge.io releases pages.
+  - Prior Missing: no FAQ at all; no tested block (comparison claims about startup feel are first-person impressions with no dated versions/OS stated near the top, though the November 2026 fish version is stated mid-article); title year 2026 is supported by the November 2026 stable-version check.
+  - Prior Fix: add 6 to 8 item ## FAQ as last H2 and a short tested/dated block (fish/bash/zsh versions checked, OS, November 2026).
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 48
+  - descLen: 158
+  - date: 2026-02-24
+  - lastmod: 2026-11-08
+  - ageDays: 33
+  - wordCount: 2344
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 18
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 339. `install-fish-shell-ubuntu`
+- Path: `src/content/posts/install-fish-shell-ubuntu.mdx`
+- Title: How to Install Fish Shell on Ubuntu (Official PPA, 2026)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: fish 4.9.3 is still latest (`git ls-remote`, 2026-12-11), consistent with the PPA table (LTS releases 4.9.3, 25.10 gets 4.8.0); article honestly states the standalone-tarball layout is untested. Launchpad PPA page fetch returned no usable version data in this audit, so `ppa:fish-shell/release-4` and the "4.9.3-1 as of September 2026" build claims are unverified here; settle against launchpad.net/~fish-shell/+archive/ubuntu/release-stable.
+  - Prior Wrong/outdated: none proven wrong. The PPA support list includes EOL series (20.04, 24.10, 25.04) with lagging builds; by December 2026 interim-series status may have changed (unverified). Ubuntu 26.04 shipping fish 4.2.1 unverified in this audit.
+  - Prior Missing: no FAQ (troubleshooting Accordions exist but no ## FAQ); 0 inline images in a step-by-step install guide (no terminal screenshot of `apt policy fish` candidate line the article tells readers to verify); no tested block with Ubuntu version + date (expected-output lines exist but are not a dated tested-on statement).
+  - Prior Fix: add tested block (Ubuntu 24.04/26.04, date), add `apt policy fish` screenshot, add 6 to 8 item ## FAQ last, re-verify PPA series list on Launchpad.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 54
+  - descLen: 152
+  - date: 2026-02-24
+  - lastmod: 2026-11-09
+  - ageDays: 32
+  - wordCount: 2145
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 18
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 340. `arm-vs-x86-vps-server-benchmarks`
+- Path: `src/content/posts/arm-vs-x86-vps-server-benchmarks.mdx`
+- Title: ARM vs x86 VPS Benchmarks: WordPress Performance & Cost
+- Prior audit lead: verdict `minor`, priority `medium`
+  - Prior Checked: benchmarks are labelled historical (measured 2025 on Ubuntu 22.04.3 LTS) with pricing checked to Oct/Nov 2026, which is the honest structure; CAX unorderable status corroborated 2026-12-11: servermarket.dev (2026-11-27) shows Hetzner CAX21 "Orderable in 0 of 3 locations", matching the article's June 26 capacity notice and repeated-checks claim. Hetzner.com/cloud is JS-rendered, so official prices could not be read directly in this audit.
+  - Prior Wrong/outdated: CAX21 price "EUR 10.49/month (15 June 2026 EU list)" vs EUR 10.99/month shown 2026-11-27 on servermarket.dev (2026-12-11 check): the load-bearing cost table and the 3.4x-cheaper math are built on the June price. CX33 EUR 8.49 and CPX32 EUR 35.49 unverified against official Hetzner pages in this audit.
+  - Prior Missing: FAQ has 3 items only and sits mid-article (Conclusion H2 follows); meta_title carries 2026 while benchmarks are 2025, defensible only because pricing was re-checked, but the H1 does not say that.
+  - Prior Fix: re-check Hetzner EU prices and CAX availability with a December 2026 date, rebuild the cost table if €10.99 holds, expand FAQ to 6 to 8 and move last.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 60
+  - descLen: 155
+  - date: 2026-02-26
+  - lastmod: 2026-11-10
+  - ageDays: 31
+  - wordCount: 2446
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 4
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+
+## 341. `best-free-wordpress-backup-plugins`
+- Path: `src/content/posts/best-free-wordpress-backup-plugins.mdx`
+- Title: Best Free WordPress Backup Plugins in 2026 (Compared)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: WordPress.org plugin API 2026-12-11: WPvivid (wpvivid-backuprestore) v0.9.140, rating 98, 1,582 ratings, updated 2026-11-09, and UpdraftPlus v1.26.17, rating 96, 8,764 ratings, 4,000,000 active-install bucket, updated 2026-12-08: article figures (v0.9.140 Nov 2026, 98/100, 4M installs) match. Duplicator 1,000,000 installs and 98 rating match; vendor-list prices for Duplicator Pro ($79/$199/$399/$599), WPvivid Pro from $49/yr and Duplicator Cloud from $29/yr could not be confirmed from the JS pricing pages in this audit and remain unverified.
+  - Prior Wrong/outdated: Duplicator version "v5.1.1, updated Nov 2026" vs live v5.3.0 updated 2026-12-08 (WordPress.org API, 2026-12-11): two minor versions behind within a month; features described (encryption, 1-click restore) are not shown wrong by the version bump.
+  - Prior Missing: FAQ is correctly the last H2 but has only 5 items (standard 6 to 8); year in title is justified (plugin data checked November 2026).
+  - Prior Fix: bump Duplicator to 5.3.0 with December check date, verify the three vendor list prices on live pricing pages, add 1 to 3 FAQ items.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 53
+  - descLen: 152
+  - date: 2026-02-26
+  - lastmod: 2026-11-10
+  - ageDays: 31
+  - wordCount: 2600
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 2
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 342. `best-web-scraping-plugins-for-wordpress`
+- Path: `src/content/posts/best-web-scraping-plugins-for-wordpress.mdx`
+- Title: Best Web Scraping Plugins for WordPress in 2026 (Compared)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: WordPress.org plugin API 2026-12-11: WP Scraper v5.8.2, last updated 2025-11-18, tested to WP 6.9.12, matches article exactly; FeedWordPress live is v2026.1127 (2026-12-03, tested 7.1.5) vs article v2026.1030/tested 7.1.4. Article transparently dates its weak data (Scraper $29 "as of May 2023, verify", WP Content Crawler "last archived price $25 July 2023", Crawlomatic $29 "last verified 2025-11", WordPress Automatic $39 "verified 2025-07-31"), so the stale figures are labelled, not hidden.
+  - Prior Wrong/outdated: FeedWordPress version/tested-to line is one cycle stale (see above). Bright Data "residential from $2.50/GB, datacenter from $0.90/IP" unverified in this audit. Two of seven picks (Scraper, WP Content Crawler) have had no release since spring 2023 by the article's own dates; recommending them in a 2026 "best" list without a stronger warning is a completeness problem, mitigated by the per-plugin maintenance notes.
+  - Prior Missing: FAQ correctly last H2 but 5 items only; no tested block (not applicable in full to a CodeCanyon roundup, but no dated check statement per plugin either); title year 2026 rests on November 2026 checks for only part of the table.
+  - Prior Fix: re-verify CodeCanyon prices/dates for all paid picks with a December 2026 date or drop the two unmaintained plugins, bump FeedWordPress line, add FAQ items to reach 6 to 8.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 52
+  - descLen: 157
+  - date: 2026-02-26
+  - lastmod: 2026-11-10
+  - ageDays: 31
+  - wordCount: 3441
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 4
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 4
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+
+## 343. `best-woocommerce-barcode-and-qr-code-plugins`
+- Path: `src/content/posts/best-woocommerce-barcode-and-qr-code-plugins.mdx`
+- Title: Best WooCommerce Barcode and QR Code Plugins (Free & Paid)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: WordPress.org plugin API 2026-12-11: ratings/counts in article match live for A4 Barcode Generator (90%, 74), Barcode Scanner lite (100%, 52), UPI QR (96%, 256), Kaya QR (88%, 38), EAN (98%, 56); YITH at $89.99/yr corroborated by an Apr 2026 secondary source and the live yithemes.com product page exists, but the official price was not readable in the fetched page, so YITH $89.99/yr and WooCommerce Order Barcodes approx EUR 90/yr remain secondarily supported only.
+  - Prior Wrong/outdated: version lines bumped in December after the November check: UPI QR v1.7.0 (article) vs live v1.8.1 (2026-12-10), Kaya QR v1.7.2 vs live v1.8.0 (2026-12-09), A4 v4.0.3 (2026-11-04) vs live v4.0.4 (2026-11-19), Barcode Scanner v1.13.6 vs live v1.13.8 (2026-12-09), EAN v5.6.0 vs live v5.6.1. All are dated "as of Nov 2026" in the article, so this is staleness, not falsehood.
+  - Prior Missing: 0 internal links (the only post in the shard with none; HPOS/WooCommerce guides in the same site are not linked); FAQ correctly last but only 4 items; no tested block.
+  - Prior Fix: bump the five version lines with verified ratings, add 2 to 4 relevant internal links (WooCommerce HPOS, barcode inventory workflow), expand FAQ to 6 items.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 56
+  - descLen: 152
+  - date: 2026-02-26
+  - lastmod: 2026-11-10
+  - ageDays: 31
+  - wordCount: 2349
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 6
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 6; unsupported Button href count: 0
+  - taxonomy: retired tags ['woocommerce'], vague tags [], invalid categories []
+  - SVG visual surfaces: markdown refs 0, imported assets 2, inline blocks 0, total 2
+
+## 344. `breakdance-builder-review`
+- Path: `src/content/posts/breakdance-builder-review.mdx`
+- Title: Breakdance Builder Review: Is It Still Worth It in 2026?
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: breakdance.com/pricing fetched 2026-12-11 confirms exactly: Free $0/yr unlimited sites 80 elements, Pro 1 website $99.99/yr 145 elements, Pro Unlimited $199.99/yr marked "Soon to be $399.99, Save $200/year"; 60-day money-back guarantee on breakdance.com homepage (2026-12-11); Elementor plan names Essential, Advanced Solo, Expert (25 sites) and One Agency on elementor.com/pricing (2026-12-11) match the article. Author honestly labels MCP material as from official demos/docs, not hands-on ("I haven't wired an agent into a production site yet").
+  - Prior Wrong/outdated: none proven wrong. Oxygen "now at version 6.2" and Bricks "now at 2.4.5" unverified in this audit; settle against oxygenbuilder.com and bricksbuilder.io release pages. "First mainstream WordPress builder with first-party MCP agent building" is an unsourced primacy claim.
+  - Prior Missing: FAQ has 7 items (within standard) but is not the last H2 (Verdict H2 follows); no dated tested block for the non-MCP builder claims (title year 2026 is supported by the November 2026 pricing/version check and re-verified above).
+  - Prior Fix: move FAQ after Verdict or drop the separate Verdict H2, add a short tested-on line (Breakdance 3.0.1, WordPress version, date) or soften primacy claim, verify Oxygen/Bricks versions.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 53
+  - descLen: 151
+  - date: 2026-02-26
+  - lastmod: 2026-11-10
+  - ageDays: 31
+  - wordCount: 3421
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 7
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 2
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['It', 'It'], meta_title ['It', 'After'] (real violation may be broader)
+
+## 345. `breakdance-kinsta-static-site`
+- Path: `src/content/posts/breakdance-kinsta-static-site.mdx`
+- Title: Breakdance Static WordPress Site: Deploy Free on Sevalla
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: docs.sevalla.com/platform/limits and docs.sevalla.com/billing/pricing fetched 2026-12-11: free static-site allowance is 100 GB bandwidth and 600 build minutes per company per billing period (matches article), build overage $0.05/minute (matches), but bandwidth overage is $0.05 per GB on both official pages. Sevalla blog (sevalla.com/blog/static-sites, 2026-11-25 snapshot) confirms 100 static sites, 1 GB site size, 600 build minutes, 100 GB bandwidth free.
+  - Prior Wrong/outdated: bandwidth overage stated as "$0.10 per GB" in the limits table, the verify checklist and the closing cost paragraph vs official $0.05/GB (docs.sevalla.com/billing/pricing and /platform/limits, checked 2026-12-11): the article doubles the overage price readers would budget with. Simply Static "v3.8.24 as of November 9, 2026" vs live v3.9.4 updated 2026-12-09 (WordPress.org API, 2026-12-11): minor staleness. Formspree free 50 submissions/month unverified in this audit.
+  - Prior Missing: no FAQ at all; no tested block (workflow steps given with expected states, but no Simply Static/Sevalla check date near the top beyond the November 2026 limits note).
+  - Prior Fix: correct $0.10/GB to $0.05/GB in all three places today, bump Simply Static version, add small ## FAQ (6 items) and a tested-on line.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 158
+  - date: 2026-02-26
+  - lastmod: 2026-11-10
+  - ageDays: 31
+  - wordCount: 3069
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2

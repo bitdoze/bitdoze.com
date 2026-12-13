@@ -1,0 +1,510 @@
+# Shard 19 input packet (rows 271-285)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 271. `hetzner-cloud-review`
+- Path: `src/content/posts/hetzner-cloud-review.mdx`
+- Title: Hetzner Cloud Review 2026: Still Worth It After Price Hike?
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: CX23 €5.49/month EU and sold-out status confirmed (trackvps/kiavaro Dec 2026 reporting Hetzner's 2026-11-28 unavailable notice for all CX/CAX cost-optimized plans; hetzner.com/cloud); 15 June 2026 adjustment date consistent across sources. Benchmarks in article are the post's own October 2026 runs, taken as stated.
+  - Prior Wrong/outdated: Line ~59 note says the linked cost-optimized post "still frames the increase as April 2026"; that post now frames June 2026 throughout (updated 2026-10-20). Stale cross-reference.
+  - Prior Missing: No FAQ section at all (0 items, last H2 is Conclusion); 9,205-word review with 0 inline images while covering the Console/interface section (line 266) where screenshots would help; no explicit tested block near top beyond prose mention of October 2026 runs.
+  - Prior Fix: Add FAQ (6-8 items) as last H2, add 2-3 Console/pricing screenshots, fix the stale April-2026 cross-ref sentence.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 55
+  - descLen: 153
+  - date: 2025-07-10
+  - lastmod: 2026-10-16
+  - ageDays: 56
+  - wordCount: 5375
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 15
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - images: cover format jpeg, cover exists True, missing inline refs 0, local inline refs 0, screenshot TODOs 0
+  - sentence-case lower-bound hits: title ['It', 'After'], meta_title [] (real violation may be broader)
+
+## 272. `muse-tinyfish-search-fetch`
+- Path: `src/content/posts/muse-tinyfish-search-fetch.mdx`
+- Title: Extend Muse AI With Custom MCPs: TinyFish, Composio & Fish Audio
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: TinyFish free allowances behind the post confirmed in TinyFish docs (TinySearch 12,000/day, TinyFetch 1,000/day, docs.tinyfish.ai, accessed 2026-12-11). Composio's own counts checked: docs.composio.dev lists 1,841 toolkits, composio.dev/toolkits advertises 20,000+ tools.
+  - Prior Wrong/outdated: "1,600+ tools" conflates toolkits with tools; current vendor numbers are 1,841 toolkits / 20,000+ tools (composio.dev, 2026-12-11). "~100,000 requests/month free tier" for Composio not confirmed on any live Composio page in this check; unverified in article.
+  - Prior Missing: 42 em dashes in prose (hard style rule); FAQ has 5 items and is not last (Bottom line and Related articles follow); no tested-on block for a hands-on connector walkthrough; 0 inline images, though the Muse connector-card form is exactly the screen a reader must recognize.
+  - Prior Fix: Replace all em dashes, fix Composio counts or cite dated source, verify/remove the 100k/mo claim, expand FAQ to 6-8 and move it last, add connector-card screenshot.
+- Mechanical pre-pass:
+  - titleLen: 64
+  - metaLen: 53
+  - descLen: 151
+  - date: 2026-10-16
+  - lastmod: 2026-11-27
+  - ageDays: 14
+  - wordCount: 1848
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 42
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount', 'noInlineImgs', 'dashes', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed'], missing imports ['YouTubeEmbed'], legacy relative imports []
+  - sentence-case lower-bound hits: title ['With'], meta_title ['With'] (real violation may be broader)
+
+## 273. `opencode-go-plan`
+- Path: `src/content/posts/opencode-go-plan.mdx`
+- Title: OpenCode Go Plan Review (2026): $10 vs $40 Go Plus, Limits & Models
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Official Go docs (opencode.ai/docs/console/go, accessed 2026-12-11): Go $10/month, Go Plus $40/month, Go Teams $20/member; opencode.ai/console/go lists "31 models" for Go Plus, matching the article. Model names in the roster (GPT 6 Luna, Kimi K3, GLM-5.x) appear in the official model list.
+  - Prior Wrong/outdated: none found on price/model-count claims.
+  - Prior Missing: No FAQ section (no FAQ H2; the piece ends with Related articles); no tested/checked block near top for a review built on dated limit tables (GLM-5.4 row is dated 2026-12-04 in-body, but no top-of-post checked-on/version line); 0 inline images.
+  - Prior Fix: Add checked-on block (date + plan pages checked), add FAQ as last H2 with 6-8 specific limit/retention answers, trim title (67ch).
+- Mechanical pre-pass:
+  - titleLen: 67
+  - metaLen: 57
+  - descLen: 159
+  - date: 2026-05-21
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 2303
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 274. `tinyfish-ai-agents-web-search`
+- Path: `src/content/posts/tinyfish-ai-agents-web-search.mdx`
+- Title: TinyFish Review: Free Web Search and Fetch API for AI Coding Agents
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: TinyFish docs (docs.tinyfish.ai, 2026-12-11): TinySearch free 12,000 requests/day at 30/min; TinyFetch free 150 URLs/min and 1,000 URLs/day (tinyfish.ai/pricing snippets agree; pricing page's "500/hour" search figure is the discrepancy the article itself flags). Article's limit claims match.
+  - Prior Wrong/outdated: none found on limits. Note heavy overlap with #275 (same product, same setup, same lastmod 2026-11-27): cannibalization risk, not a factual error.
+  - Prior Missing: No FAQ section; no tested block near top ("using for months" prose only, no tool versions/dates); only follow-on sections after setup without verify/failure-mode coverage for the 402/429 paths beyond the intro warning box.
+  - Prior Fix: Add tested block and last-H2 FAQ (6-8), merge or sharply differentiate from tinyfish-free-search-coding-agents.
+- Mechanical pre-pass:
+  - titleLen: 67
+  - metaLen: 53
+  - descLen: 133
+  - date: 2026-05-13
+  - lastmod: 2026-11-27
+  - ageDays: 14
+  - wordCount: 3228
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports ['YouTubeEmbed'], legacy relative imports []
+
+## 275. `tinyfish-free-search-coding-agents`
+- Path: `src/content/posts/tinyfish-free-search-coding-agents.mdx`
+- Title: Free Web Search for AI Coding Agents: TinyFish Search + Fetch Setup Guide
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Same live TinyFish docs check as #274 (2026-12-11): 12,000 searches/day and 1,000 fetch URLs/day free allowances confirmed; article's numbers match.
+  - Prior Wrong/outdated: none found on limits. meta_title is truncated mid-word ("TinyFish Search +"), title 73ch and description 148ch over limits.
+  - Prior Missing: No FAQ section at all; no tested block near top; largely duplicates #274 (same day lastmod), so a reader/search engine sees two near-identical setup guides.
+  - Prior Fix: Fix meta_title length, add tested block + FAQ last, then merge with #274 or split by intent (review vs setup) with cross-links.
+- Mechanical pre-pass:
+  - titleLen: 73
+  - metaLen: 55
+  - descLen: 148
+  - date: 2026-07-10
+  - lastmod: 2026-11-27
+  - ageDays: 14
+  - wordCount: 2789
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports ['YouTubeEmbed'], legacy relative imports []
+
+## 276. `best-thunderbolt-5-docks-guide`
+- Path: `src/content/posts/best-thunderbolt-5-docks-guide.mdx`
+- Title: Best Thunderbolt 5 Docks 2026: CalDigit vs Anker vs Budget
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: CalDigit TS5 Plus $499.99 confirmed on caldigit.com and us.caldigit.com (accessed 2026-12-11), matching the article's 2026-10-17 verified prices. Kensington SD5000T5 EQ $299.99 confirmed on kensington.com/CDW/Macworld review price (2026-12-11).
+  - Prior Wrong/outdated: Kensington's own SD5000T5 EQ page now carries "Discontinued. Backordered" (kensington.com, 2026-12-11) while the article presents it as the certified budget anchor under $350. Retail stock remains, but the vendor status changed.
+  - Prior Missing: FAQ has 9 items (over the 8 max) and is not last (Final recommendations and Where to buy follow it).
+  - Prior Fix: Add discontinued/backordered note to SD5000T5 EQ pick, cut FAQ to 8 and move it to last H2.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 56
+  - descLen: 152
+  - date: 2025-09-29
+  - lastmod: 2026-10-17
+  - ageDays: 55
+  - wordCount: 8106
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 12
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - images: cover format jpg, cover exists True, missing inline refs 0, local inline refs 3, screenshot TODOs 0
+  - /go/ links: 32 occurrences, unknown slugs [], disclosure wording detected True
+  - SVG visual surfaces: markdown refs 3, imported assets 0, inline blocks 0, total 3
+
+## 277. `hetzner-cloud-cost-optimized-plans`
+- Path: `src/content/posts/hetzner-cloud-cost-optimized-plans.mdx`
+- Title: Hetzner Cloud Pricing & Cost-Optimized Plans (2026): CX23, CPX & Alternatives
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: CX23 €5.49 (up from €3.99 pre-June) and "currently unavailable" status confirmed by Dec 2026 sources citing Hetzner's 2026-11-28 notice (kiavaro.com, cloudtally.eu, trackvps.com, accessed 2026-12-11); hetzner.com/cloud still lists cost-optimized from €1.60. Article's dated checks (2026-09-02 through 2026-10-20) are consistent.
+  - Prior Wrong/outdated: none found on prices/availability.
+  - Prior Missing: FAQ (6 items) is not last (Conclusion follows); title 77ch over limit. Tested block present ("Checked October 20, 2026" notice), visuals adequate (2 inline).
+  - Prior Fix: Move FAQ to last H2, shorten title.
+- Mechanical pre-pass:
+  - titleLen: 77
+  - metaLen: 59
+  - descLen: 157
+  - date: 2025-10-16
+  - lastmod: 2026-10-20
+  - ageDays: 52
+  - wordCount: 5069
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 2
+  - flags: ['yearInTitle', 'noFAQ', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 278. `tern-terminal`
+- Path: `src/content/posts/tern-terminal.mdx`
+- Title: Tern: Stencil's Rust-Native Terminal Is a Whole Dev Workspace
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: stencil.so/tern (accessed 2026-12-11) confirms "CLOSED BETA", Rust-native positioning, daemon-held sessions across Mac/iOS/WebGPU browser tab, git/SQLite/Jupyter/kanban blocks; matches article claims. 17 inline images present.
+  - Prior Wrong/outdated: none found. Performance figures (151 ms p95 etc.) are vendor claims the article attributes to Stencil; keep attribution clear on refresh.
+  - Prior Missing: FAQ (6 items) is not last (Verdict follows); no explicit tested-on date or beta build/version near top for a hands-on review, though intro says "after a few hours inside it".
+  - Prior Fix: Add tested-on line (date, platforms tried, beta build if shown in app), move FAQ after Verdict or retitle Verdict so FAQ is last.
+- Mechanical pre-pass:
+  - titleLen: 61
+  - metaLen: 57
+  - descLen: 155
+  - date: 2026-10-20
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 2567
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 6
+  - inlineImages: 17
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['Is'], meta_title [] (real violation may be broader)
+
+## 279. `use-claude-sonnet-4-5-gpt-5-free`
+- Path: `src/content/posts/use-claude-sonnet-4-5-gpt-5-free.mdx`
+- Title: How to Use Claude Sonnet 5.5, GPT-6, Gemini 3.1 for FREE
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Antigravity model lineup changed 2026-12-01: Gemini 3.8 Flash and Claude Sonnet 4.6 (plus Opus 4.6, GPT-OSS-120b) removed from personal plans/selector (9to5google 2026-12-01; discuss.ai.google.dev threads 2026-11-30/12-02; sessionwatcher 2026-12-02). Copilot Free claims verified correct (github.com/features/copilot/plans and docs.github.com: 2,000 completions/month, auto model selection only, unpublished AI-credit allowance). Gemini 3.1 Pro live pricing Dec 2026 is $2/$12 per 1M (≤200k tokens), $4/$18 above (litellm/cutoffreport, 2026-12-06 to 08).
+  - Prior Wrong/outdated: Method 3 / intro promise "Google Antigravity $0 Individuals plan with Gemini 3.8 Flash, Claude Sonnet/Opus 4.6 thinking, and GPT-OSS-120b" — all three removed from individual plans on 2026-12-01; 3.8 Flash is Enterprise-only now. Article's Gemini 3.1 Pro line "API preview pricing is $2/$10 ... only through 2026-11-30, then it doubles to $4/$20 on 2026-12-01" misstates the live tiered pricing ($2/$12 ≤200k, $4/$18 >200k per Dec 2026 sources).
+  - Prior Missing: No FAQ section; "Last verified: October 2026" box (2026-10-20) now predates the December model removals, so the verification stamp itself misleads.
+  - Prior Fix: Rewrite Method 3 to the post-2026-12-01 Antigravity lineup (or drop the method and renumber/re-title from "5 ways"), correct Gemini 3.1 Pro pricing, re-date the verified box only after re-checking every method, add FAQ last.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 59
+  - descLen: 153
+  - date: 2025-10-10
+  - lastmod: 2026-10-20
+  - ageDays: 52
+  - wordCount: 4525
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title ['Use'], meta_title [] (real violation may be broader)
+
+## 280. `convex-self-host`
+- Path: `src/content/posts/convex-self-host.mdx`
+- Title: Self-Host Convex in 2026: Docker Compose & Dokploy Guide
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Convex pricing (convex.dev/pricing and docs.convex.dev production limits, accessed 2026-12-11): Free/Starter 1M function calls/month, Professional $25/developer/month; article's Free 0.5GB/1M and $25 Professional claims match. npm `convex` latest is 1.51.2 (registry.npmjs.org, 2026-12-11).
+  - Prior Wrong/outdated: "npm convex package is at 1.47.0" (stated as October 2026) is superseded by 1.51.2; the in-body "1.47.0 as of October 2026" advice should be bumped or de-pinned. GitHub star count (~12,700) not re-verified in this pass; unverified for Dec.
+  - Prior Missing: 0 inline images for a two-path deploy guide (Dokploy dashboard, first-run/verify screens would carry it); no tested-on block near top (versions appear late, line ~650/911). FAQ 8 items and last: correct. Prereqs, backups, troubleshooting present.
+  - Prior Fix: Update npm version (or drop the pin and say "latest at check date"), add tested block + 2-3 screenshots (Convex dashboard/self-host admin).
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 56
+  - descLen: 154
+  - date: 2025-11-24
+  - lastmod: 2026-10-21
+  - ageDays: 51
+  - wordCount: 4080
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+
+## 281. `vibeproxy-ai-subscriptions-guide`
+- Path: `src/content/posts/vibeproxy-ai-subscriptions-guide.mdx`
+- Title: VibeProxy Guide: Use Claude, Codex & Gemini in Any AI Tool
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: automazeio/vibeproxy releases (github.com, accessed 2026-12-11): changelog shows 1.8.378 on 2026-11-24; README lists providers Claude Code, ChatGPT, Gemini, Kimi, Qwen, Antigravity, Z.AI GLM. Copilot multiplier table in the article not re-verified against current Copilot AI Credits docs in this pass.
+  - Prior Wrong/outdated: Article pins v1.8.341 (2026-10-21) with DMG size/SHA-256/notarization details for that build; latest is at least 1.8.378, so checksum/size instructions now describe a superseded download. Provider list omits Antigravity, which upstream README now lists.
+  - Prior Missing: No tested-on block near top (macOS/tool versions tested unstated); only 2 internal links in 5,853 words (both absolute bitdoze.com URLs, lines 96/252; no related-articles routing); FAQ 9 items and not last (Conclusion follows).
+  - Prior Fix: Re-date version/download section to current release (or make checks version-relative), add Antigravity provider note, add tested block, trim FAQ to 8 and move last, add internal links to/from related AI-tool guides.
+- Mechanical pre-pass:
+  - titleLen: 58
+  - metaLen: 56
+  - descLen: 152
+  - date: 2025-12-08
+  - lastmod: 2026-10-21
+  - ageDays: 51
+  - wordCount: 4442
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 1
+  - internalLinkCount: 16
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 30; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 1, imported assets 0, inline blocks 0, total 1
+
+## 282. `carrd-countdown-styling`
+- Path: `src/content/posts/carrd-countdown-styling.mdx`
+- Title: Carrd Countdown Timer: 5 Custom Designs (Copy-Paste Code)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Carrd Pro Standard $19/year confirmed (carrd.co/pro via carrd.com/pro search snippet, 2026-12-11; $9 Lite / $49 Plus framing consistent). Embed-gating claim (free trial excludes Embed) is the article's own check, taken as stated.
+  - Prior Wrong/outdated: none found on pricing. 1 em dash in prose.
+  - Prior Missing: 0 inline images across five visual countdown designs (card, dark strip, rings, flip clock, inline): the reader cannot see any design before pasting code, which is the core decision in this post. FAQ (8 items) is bundled as "Troubleshooting and FAQ" and is not last (Conclusion follows). Internal links mostly absolute URLs in the intro list; only 1 relative internal link counted.
+  - Prior Fix: Add a rendered screenshot/preview per design (5), remove the em dash, restructure so FAQ is its own last H2 with 6-8 items.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 54
+  - descLen: 157
+  - date: 2026-01-21
+  - lastmod: 2026-10-22
+  - ageDays: 50
+  - wordCount: 2727
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 18
+  - selfLinks: 0
+  - dashCount: 1
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'dashes']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 28; unsupported Button href count: 0
+  - expired repeated Carrd BF2026 promo aside at lines [48]
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'Tabs', 'Tab']
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+
+## 283. `zerobyte-restic-gui`
+- Path: `src/content/posts/zerobyte-restic-gui.mdx`
+- Title: Zerobyte Restic GUI: Self-Hosted Backup Automation (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Git tags for nicotsx/zerobyte (git ls-remote, 2026-12-11): latest plain release tags reach v0.46.0, past the article's v0.43.2 (2026-10-03). Article correctly discloses screenshots are from the December 2025 UI and flags required APP_SECRET (since v0.23.0) / BASE_URL (since v0.24.0) for upgraders from v0.19.
+  - Prior Wrong/outdated: "current stable line is v0.43.2" and the compose/Dokploy pins (`ghcr.io/nicotsx/zerobyte:v0.43`) are two-to-three releases behind as of 2026-12-11; upgrade guidance stops at v0.43.
+  - Prior Missing: FAQ (6 items) not last (Final thoughts follows); screenshots predate the v0.43 sidebar/Activity-page UI the article itself mentions.
+  - Prior Fix: Bump pins/upgrade section to current release after checking its changelog for new required vars, refresh 1-2 screenshots, move FAQ last. Year in title is justified by the October 2026 re-check.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 57
+  - descLen: 154
+  - date: 2025-12-19
+  - lastmod: 2026-10-22
+  - ageDays: 50
+  - wordCount: 4702
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 6
+  - inlineImages: 6
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQnotLast']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 0, inline blocks 2, total 2
+
+## 284. `best-10-inch-mini-rack`
+- Path: `src/content/posts/best-10-inch-mini-rack.mdx`
+- Title: Best 10-Inch Mini Rack for a Homelab (2026): Racks and a Full Parts List
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: DeskPi RackMate T1 (GeeekPi 8U) $119.99 on Amazon.com matches the article's 2026-10-23 price (accessed 2026-12-11); DeskPi RackMate wiki (wiki.deskpi.com/rackmate) confirms the T1 model line the depth figures cite.
+  - Prior Wrong/outdated: none found on the spot-checked price. Other parts-list prices taken from the article's dated 2026-10-23 check.
+  - Prior Missing: 0 inline images in a hardware buying guide (no rack/product photos beyond cover; AmazonProduct widgets embed remotely but no in-article visuals); title 72ch, description 139ch over limits. FAQ 6 items and last: correct. Year in title justified by Oct 2026 price check.
+  - Prior Fix: Add product photos (T1 front/rails, cable-depth shot), shorten title/description. No factual rewrite needed.
+- Mechanical pre-pass:
+  - titleLen: 72
+  - metaLen: 58
+  - descLen: 139
+  - date: 2026-10-23
+  - lastmod: 2026-10-23
+  - ageDays: 49
+  - wordCount: 1711
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 9
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noInlineImgs', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 38 occurrences, unknown slugs [], disclosure wording detected True
+
+## 285. `best-home-assistant-hardware`
+- Path: `src/content/posts/best-home-assistant-hardware.mdx`
+- Title: Best Home Assistant Hardware (2026): Green vs Mini PC vs Raspberry Pi 5
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Home Assistant Green official price $199/€179 (home-assistant.io/green, accessed 2026-12-11); article's $219 is the Amazon price and it explicitly notes "$219 vs $199 MSRP; check the official store too", so no correction needed beyond keeping that note. Pi 5 16GB "$385 after November 2026 hike" and Beelink EQ14 $369 not independently re-verified in this pass; unverified in article for Dec.
+  - Prior Wrong/outdated: none confirmed. 2 em dashes in prose.
+  - Prior Missing: 0 inline images for a hardware comparison (Green/mini PC/Pi photos would help); title 71ch, description 148ch over limits. FAQ 6 items and last: correct. Year justified by 2026-10-23 dated price check.
+  - Prior Fix: Remove 2 em dashes, shorten title/description, add 1-2 hardware photos, re-verify Pi 5/EQ14 prices on next touch.
+- Mechanical pre-pass:
+  - titleLen: 71
+  - metaLen: 49
+  - descLen: 148
+  - date: 2026-10-23
+  - lastmod: 2026-10-23
+  - ageDays: 49
+  - wordCount: 1992
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 2
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noInlineImgs', 'dashes', 'title', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 13 occurrences, unknown slugs [], disclosure wording detected True

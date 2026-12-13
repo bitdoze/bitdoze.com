@@ -1,0 +1,508 @@
+# Shard 25 input packet (rows 361-375)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 361. `holyarrs-docker-guide`
+- Path: `src/content/posts/holyarrs-docker-guide.mdx`
+- Title: HolyArrs Docker Guide: Replace the *arr Stack in 15 MB
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: 15 MB image / 140 MiB RAM / port 6262 claims against github.com/HolyArrs/HolyArrs (release assets ~14.5-15 MB, latest tag v1.3.32 on 2026-12-11; repo 3,605 stars today, consistent with "cleared 1,000 shortly after Show HN"); AGPL-3.0; 1.0 in November 2026 as stated.
+  - Prior Wrong/outdated: none found. 14.9 MB table figure is within rounding of current 14.5 MB asset.
+  - Prior Missing: FAQ has 5 items and is not the last H2 (Verdict and Related articles follow); no testedOn/version block near top even though guide pins a fast-moving 1.x image.
+  - Prior Fix: Move FAQ to last H2 and add 1-2 questions; add testedOn line (image tag/version + date tested).
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 56
+  - descLen: 140
+  - date: 2026-11-13
+  - lastmod: None
+  - ageDays: 28
+  - wordCount: 1770
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 1
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: True
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed'], missing imports ['YouTubeEmbed'], legacy relative imports []
+
+## 362. `home-assistant-2026-11-marketplace-truenas`
+- Path: `src/content/posts/home-assistant-2026-11-marketplace-truenas.mdx`
+- Title: Home Assistant 2026.11: Marketplace & TrueNAS Migration
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: HA 2026.11 release and built-in Marketplace (Settings > Marketplace, HACS folded in) against home-assistant.io/blog/2026/11/04/release-202611/ and hacs.xyz/docs/marketplace/ (2026-12-11); TrueNAS deprecation 2026-08-26 with catalog removal 2026-11-26 against apps.truenas.com/catalog/home-assistant_stable/ (2026-12-11). Article correctly warns that .tar backups skip external PostgreSQL.
+  - Prior Wrong/outdated: none found. "2026" in title is the 2026.11 release version, not a calendar-year claim. meta_title 62ch and description 134ch are inside validator limits (65/160).
+  - Prior Missing: FAQ has 5 items and is not last (Verdict, then related-articles H2 follow); zero inline images for a VM-creation walkthrough (TrueNAS Virtual Machines > Add, UEFI/br0, USB passthrough screens the reader must find); no testedOn.
+  - Prior Fix: Make FAQ last with 6-8 items; add 1-2 real TrueNAS VM screenshots or an SVG flow diagram; add testedOn (HAOS version, TrueNAS version, date).
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 62
+  - descLen: 134
+  - date: 2026-11-13
+  - lastmod: None
+  - ageDays: 28
+  - wordCount: 1609
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 5
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'noInlineImgs', 'meta', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 363. `how-to-setup-smtp-relay-email-on-zeptomail`
+- Path: `src/content/posts/how-to-setup-smtp-relay-email-on-zeptomail.mdx`
+- Title: ZeptoMail SMTP Relay Setup on a VPS with Postfix (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Zoho CPaaS rebrand and unchanged SMTP endpoint smtp.zeptomail.com:465/587, username emailapikey, 15 MB ceiling against zoho.com/cpaas/help/smtp-home.html and zoho.com/cpaas/pricing.html (fetched 2026-12-11: 1 credit = 10,000 emails, first credit free, credits valid 6 months). Pricing-page wording matches the article.
+  - Prior Wrong/outdated: Free-credit terms are incomplete: Zoho help FAQ states the free signup credit has 1-month validity and a 100 emails/day cap, while the article implies the free 10,000-email pack shares the 6-month paid-credit validity and never mentions the daily cap (zoho.com/cpaas/help/subscription.html, checked 2026-12-11). Competitor prices in "alternatives" (SES ~$0.10/1,000, Postmark ~$15/10k, Resend ~$20/mo, Brevo ~$9/mo) carry no check date or source in the article.
+  - Prior Missing: Year (2026) in the title of an evergreen setup guide; zero inline images for the CPaaS Agent/DKIM-CNAME dashboard screens the reader must complete; no testedOn block.
+  - Prior Fix: Drop (2026) from title; state free-credit 1-month/100-per-day limits with source and date; date-stamp or remove competitor prices; add dashboard/DNS screenshots.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 60
+  - descLen: 155
+  - date: 2026-02-26
+  - lastmod: 2026-11-13
+  - ageDays: 28
+  - wordCount: 2699
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+
+## 364. `immich-self-hosted-jpeg-xl`
+- Path: `src/content/posts/immich-self-hosted-jpeg-xl.mdx`
+- Title: Immich Self-Hosted Guide: Save 20-50% With JPEG XL
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Immich v3.4.0 released 2026-11-10 with JPEG XL server/mobile support against immich.app/blog/2026-november-recap and github.com/immich-app/immich/releases (2026-12-11); current tags run v3.4.2 and v4.0.0-rc.1, so the pinned v3.4.0 install instruction is one patch series behind.
+  - Prior Wrong/outdated: quickAnswer frontmatter uses an en dash ("20–50%"), violating the no-en-dash-in-frontmatter rule and tripping the mechanical dash scan (only hit in file). Title "Save 20-50%" vs FAQ's own honest split (20-40% photos, 30-50% videos) slightly overstates photos.
+  - Prior Missing: FAQ has 5 items and is not last (Verdict + related H2 follow); Picture/immichUi are imported but never rendered, so the guide has no inline UI screenshot despite a library-UI image existing on disk; immich-convert-originals savings are presented without a dated check on the reader's own library beyond the dry-run advice.
+  - Prior Fix: Replace en dash with hyphen; move FAQ last with 6-8 items; render the imported immichUi screenshot or delete the dead import; note v3.4.2 availability alongside the v3.4.0 pin.
+- Mechanical pre-pass:
+  - titleLen: 50
+  - metaLen: 60
+  - descLen: 138
+  - date: 2026-11-13
+  - lastmod: None
+  - ageDays: 28
+  - wordCount: 1789
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 7
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: False
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['FAQnotLast', 'FAQcount', 'noInlineImgs', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['With'], meta_title [] (real violation may be broader)
+
+## 365. `install-uptime-kuma`
+- Path: `src/content/posts/install-uptime-kuma.mdx`
+- Title: How To Install Uptime Kuma Self Hosted Monitoring Tool
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Current stable release against github.com/louislam/uptime-kuma/releases (2026-12-11): latest stable listed is 2.5.13 (3.0.0-beta.4 is beta), and repo has 95,426 stars. Article's "current release is 2.5.11 (November 2026)" was correct at lastmod 2026-11-13 and is now two patches behind. Image/variant guidance (2 vs 2-slim, ~590 MB vs ~176 MB) and the WebSocket reverse-proxy warning are consistent with upstream docs.
+  - Prior Wrong/outdated: 2.5.11 presented as current; now 2.5.13.
+  - Prior Missing: No FAQ at all (page ends with Conclusion H2; imported Accordion unused). Title/most headings use Title Case ("How To Install Uptime Kuma Self Hosted Monitoring Tool") instead of sentence case. No testedOn block (Ubuntu/Docker/Uptime Kuma versions + date) on a hands-on install guide.
+  - Prior Fix: Add ## FAQ as last H2 with 6-8 specific items (update/rollback, MariaDB vs SQLite, alert failures); bump version claim with check date; sentence-case title; add testedOn.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 55
+  - descLen: 158
+  - date: 2026-02-26
+  - lastmod: 2026-11-13
+  - ageDays: 28
+  - wordCount: 2459
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 4
+  - internalLinkCount: 15
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports ['Button'], legacy relative imports ['Accordion', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+  - sentence-case lower-bound hits: title ['To'], meta_title [] (real violation may be broader)
+
+## 366. `raspberry-pi-5-vs-mini-pc`
+- Path: `src/content/posts/raspberry-pi-5-vs-mini-pc.mdx`
+- Title: 16GB Raspberry Pi 5 ($385) vs Mini PCs: Homelab Math
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: 16GB Pi 5 raised $80 to $385, Compute Module 5 16GB up $40, DRAM-shortage rationale against cnx-software.com 2026-11-03 and linuxiac.com coverage (checked 2026-12-11; the hike took effect Nov 2, reported Nov 3, so the article's "On November 3" is the reporting date, off by one from effectivity). meta 61ch and description 136ch are within validator limits.
+  - Prior Wrong/outdated: none load-bearing found. Orange Pi 5 Plus "~$150-200" and used ThinkCentre "~$100-180" street prices are unsourced/undated in the article; treat as unverified.
+  - Prior Missing: FAQ has 5 items and is not last (Verdict + Related follow); zero inline images on a hardware comparison (Pi 5 HAT stack vs mini-PC photos would help recognition); no dated price-check line per row beyond the "(Nov 2026)" table header.
+  - Prior Fix: Move FAQ last with 6-8 items; add dated sources for the Orange Pi/ThinkCentre rows or label them unverified; optional product visuals.
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 61
+  - descLen: 136
+  - date: 2026-11-13
+  - lastmod: None
+  - ageDays: 28
+  - wordCount: 1315
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast', 'FAQcount', 'noInlineImgs', 'meta', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 2 occurrences, unknown slugs [], disclosure wording detected True
+
+## 367. `serveros-panel-review`
+- Path: `src/content/posts/serveros-panel-review.mdx`
+- Title: ServerOS Panel Review: Multi-VPS Panel With MCP Server
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Repo github.com/serveroshq/panel (1,371 stars on 2026-12-11, AGPL-3.0, Laravel; "passed 600 stars" was true at lastmod) and current hosted pricing at serveros.com/pricing plus docs.serveros.com/reference/plans-and-limits (checked 2026-12-11).
+  - Prior Wrong/outdated: Hosted plans "from £5/£12 mo" and "£5/month single machine, £12/month multi-machine" are legacy prices retained only for grandfathered workspaces. Current public pricing for new accounts is Free $0 (1 server), Essential $24/mo (2 machines), Pro $59/mo (10), Scale $249/mo (25); Enterprise is sales-priced. A reader budgeting from £5/£12 today is misled by roughly 5x.
+  - Prior Missing: FAQ has 5 items and is not last (Verdict + related H2 follow); no dated pricing check in the editions table.
+  - Prior Fix: Replace £5/£12 hosted rows with current $0/$24/$59/$249 tiers (serveros.com/pricing, checked 2026-12-11) and note legacy grandfathering in one line; move FAQ last with 6-8 items.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 63
+  - descLen: 140
+  - date: 2026-11-13
+  - lastmod: None
+  - ageDays: 28
+  - wordCount: 1289
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 1
+  - internalLinkCount: 6
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: True
+  - videoEmbeds: 0
+  - flags: ['FAQnotLast', 'FAQcount', 'meta', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - sentence-case lower-bound hits: title ['With'], meta_title [] (real violation may be broader)
+
+## 368. `zcode-ai-review`
+- Path: `src/content/posts/zcode-ai-review.mdx`
+- Title: ZCode AI Review 2026: Free AI Coding Agent vs Cursor
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Release tags on github.com/zai-org/ZCode and zcode.z.ai/en/changelog (checked 2026-12-11): v3.17.2 shipped 2026-11-03, v3.18.2 followed, and v4.0.0 released 2026-11-23. Repo has 9,170 stars today (article's 8,638 mid-November figure is fine). GLM Coding Plan starting at $18/mo Lite matches zcode.z.ai pricing (Lite $18, Pro $80, Max $168 standard).
+  - Prior Wrong/outdated: The Dec 4, 2026 refresh still presents v3.17.2 as the current app ("The app itself is at v3.17.2", closing section "covers the app as of v3.17.2") although v4.0.0 shipped November 23, eleven days before lastmod. Version-specific claims (updater behaviour, model presets, macOS 13 requirement source) are anchored to the superseded release.
+  - Prior Missing: FAQ exists but under "## Frequently asked questions" with 8 items and is not the last H2 ("Wrapping up" follows); ~6,064 words vs the 1,500-2,500-word review guideline, with substantial v3.15-v3.17 changelog archaeology that now reads as history, not review. Inline images are actually present (12 Image uses; mechanical 0 counts only markdown syntax), so visuals are not missing.
+  - Prior Fix: Re-check against v4.0.0, update version claims and "What's new" FAQ with check date, or explicitly scope the review to v3.17.2; rename to ## FAQ as last H2; trim superseded changelog sections.
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 51
+  - descLen: 151
+  - date: 2026-02-12
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 5252
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 12
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 2, inline blocks 0, total 2
+
+## 369. `install-wordpress-on-ubuntu-arm`
+- Path: `src/content/posts/install-wordpress-on-ubuntu-arm.mdx`
+- Title: How to Install WordPress on Ubuntu ARM with CloudPanel
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Hetzner CAX11 €5.99/mo and CX23 €5.49/mo (2 vCPU/4 GB) against docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/ (increase effective 2026-06-15, checked 2026-12-11); Oracle Always Free A1 ceiling 2 OCPU/12 GB; CloudPanel v2.5.4 and NGINX 1.30 stack against cloudpanel.io/docs/v2/technology-stack/ (2026-12-11).
+  - Prior Wrong/outdated: none found on prices/stack. PHP 8.4 instruction is fine (CloudPanel supports 7.1-8.5).
+  - Prior Missing: FAQ is last but has only 4 items (standard is 6-8); (2026) sits in meta_title of an evergreen install guide; tested evidence is a single "refreshed in November 2026" note, no testedOn with OS/CloudPanel/PHP versions.
+  - Prior Fix: Add 2 FAQ items; drop year from meta_title; add testedOn block.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 54
+  - descLen: 152
+  - date: 2026-02-26
+  - lastmod: 2026-11-14
+  - ageDays: 27
+  - wordCount: 2361
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 6
+  - internalLinkCount: 16
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+
+## 370. `open-orange-cloudflare-workers`
+- Path: `src/content/posts/open-orange-cloudflare-workers.mdx`
+- Title: OpenOrange: Run Cloudflare Workers on Your Own Servers
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Launch by Rivet 2026-11-12 (rivet.dev/changelog/2026-11-12-introducing-openorange) and repo github.com/rivet-dev/open-orange (947 stars, latest tag v1.0.9 on 2026-12-11 vs testedOn open-orange 1.0.1). Cloudflare limits cross-checked at developers.cloudflare.com/workers/platform/limits/ and durable-objects/platform/pricing/ (2026-12-11): 128 MB per isolate, paid CPU default 30s (configurable to 5 min; free 10 ms), SQLite DO storage $0.20/GB-mo, DO compute $12.50 per million GB-s (~$0.045/GB-hour), matching the article's table.
+  - Prior Wrong/outdated: "30 seconds of CPU per request" omits that 30s is the paid default (raisable to 300s) and free is 10 ms; oversimplification, not a wrong number. testedOn pins 1.0.1 while 1.0.9 is current.
+  - Prior Missing: FAQ has 5 items and is not last (closing H2 follows). Otherwise the strongest file in the shard: testedOn frontmatter, quickAnswer, 4 images, cost table, migration caveats.
+  - Prior Fix: Move FAQ last with 6-8 items (add one on upgrading from 1.0.x); qualify the 30s CPU claim (paid default, up to 5 min); note 1.0.9 exists.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 58
+  - descLen: 131
+  - date: 2026-11-14
+  - lastmod: 2026-11-14
+  - ageDays: 27
+  - wordCount: 2193
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 5
+  - inlineImages: 4
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: True
+  - testedOn: True
+  - timeToComplete: True
+  - videoEmbeds: 1
+  - flags: ['FAQnotLast', 'FAQcount', 'desc']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['Your'], meta_title [] (real violation may be broader)
+
+## 371. `safely-update-cloudpanel`
+- Path: `src/content/posts/safely-update-cloudpanel.mdx`
+- Title: How to Safely Update CloudPanel: Snapshot First (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: CloudPanel v2.5.4 (2026-07-01, Node 24 LTS, MariaDB 12.3, Ubuntu 26.04) and v2.5.3 PHP 8.5 against cloudpanel.io/docs/v2/changelog/ (2026-12-11); v3 expected Q1 2027 per maintainer in cloudpanel-io/cloudpanel-ce issue #727, as cited.
+  - Prior Wrong/outdated: none found on commands/versions.
+  - Prior Missing: FAQ is last but has 5 items (add 1); (2026) in the title of an evergreen update guide; no testedOn block (panel version/OS/date).
+  - Prior Fix: Drop (2026) from title; add one FAQ item (e.g. apt upgrade vs clp-update ordering); add testedOn.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 55
+  - descLen: 158
+  - date: 2026-02-26
+  - lastmod: 2026-11-14
+  - ageDays: 27
+  - wordCount: 2171
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 4
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab']
+
+## 372. `secure-cloudpanel`
+- Path: `src/content/posts/secure-cloudpanel.mdx`
+- Title: How To Secure CloudPanel: 10-Step Hardening Guide (2026)
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: CloudPanel CE v2.5.4 stack claims (Node 24 LTS, MariaDB 12.3, Ubuntu 26.04, version floor 2.5.2, v2.5.3 adding PHP 8.5) against cloudpanel.io/docs/v2/changelog/ and technology-stack (2026-12-11): correct. CloudPanel states its target versions/dates near the top (v2.5.4, verified against docs November 2026), which satisfies the checked-block intent. LMD v2 claims are correctly attributed in-text to the vendor.
+  - Prior Wrong/outdated: none verified wrong; the "Recent CloudPanel CVEs (checked against NVD, Nov 2026)" list is dated in-text and should be re-dated at refresh, not treated as evergreen.
+  - Prior Missing: No "## FAQ" as last H2: the 4 questions sit under H3 "Common questions" inside the verify H2. (2026) in title of an evergreen hardening guide. Eight screenshots/diagrams present, good.
+  - Prior Fix: Promote FAQ to last H2 with 6-8 items; drop (2026) from title; re-date the CVE/NVD check line.
+- Mechanical pre-pass:
+  - titleLen: 56
+  - metaLen: 53
+  - descLen: 153
+  - date: 2026-02-26
+  - lastmod: 2026-11-14
+  - ageDays: 27
+  - wordCount: 3081
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 8
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['security'], vague tags [], invalid categories []
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title ['To'], meta_title [] (real violation may be broader)
+
+## 373. `secure-wordpress-2fa`
+- Path: `src/content/posts/secure-wordpress-2fa.mdx`
+- Title: Two-Factor Authentication for WordPress: Free 2FA Setup
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: Melapress pricing and releases pages (melapress.com/wordpress-2fa/pricing/ and /releases/, checked 2026-12-11): Premium is $79/yr for 1 site (matches article), passkeys are a Premium feature, and WP 2FA 4.3.0 (2026-11-04) added Application Password hardening without making passkeys free. WordPress core timeline at wordpress.org/download/releases/ (2026-12-11): 7.1.4 released 2026-10-28, 7.1.5 on 2026-11-18, 7.2 on 2026-12-08.
+  - Prior Wrong/outdated: (1) "Free covers one passkey per user" / "Passkey support (likely one passkey per user)" / FAQ "passkey support are in the free tier" / closing "TOTP plus passkeys... zero-recurring-cost path" mislead free-tier readers: passkeys require Premium per Melapress's own pricing comparison. The in-article hedge ("plugin readme lists... pricing page groups under Premium") resolves in the wrong direction. (2) "Core (7.1.4 as of November 2026)" is doubly stale: 7.1.5 superseded it Nov 18, and 7.2 shipped Dec 8.
+  - Prior Missing: Questions sit under "## Common questions" (5 items), not a last-H2 ## FAQ; "What should you know about wrapping up?" follows.
+  - Prior Fix: Correct passkey tier to Premium everywhere (passkeys section, cost tabs, FAQ answer, closing line) or prove a free single-passkey allowance from the current pricing page with check date; update core version to 7.2 (2026-12-08) or drop the concrete version; promote FAQ to last H2 with 6-8 items.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 54
+  - descLen: 152
+  - date: 2026-02-26
+  - lastmod: 2026-11-14
+  - ageDays: 27
+  - wordCount: 3322
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 3
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['security'], vague tags [], invalid categories []
+  - widgets: used ['Accordion', 'Button', 'Notice', 'ListCheck', 'YouTubeEmbed', 'Tabs', 'Tab'], missing imports [], legacy relative imports ['YouTubeEmbed']
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 374. `send-emails-in-wordpress-zoho-smtp-fluentsmtp`
+- Path: `src/content/posts/send-emails-in-wordpress-zoho-smtp-fluentsmtp.mdx`
+- Title: Zoho SMTP WordPress: Send Emails With FluentSMTP (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Zoho Mail pricing (Mail Lite $1/user/mo annual 5 GB, $1.25 10 GB, Forever Free 5 users/5 GB, no IMAP/POP) at zoho.com/mail/zohomail-pricing.html; sending limits page updated 2026-11-02 (external 50-500/hr dynamic, 150 recipients paid / 100 free); smtp.zoho.com vs smtppro.zoho.com split by plan at zoho.com/mail/help/zoho-smtp.html (all checked 2026-12-11): article matches. FluentSMTP 2.4.5 was current on 2026-11-04; WordPress.org now lists 2.5.0 released 2026-12-07.
+  - Prior Wrong/outdated: Version claim "v2.4.5 as of Nov 2026" is now superseded by 2.5.0 (dated, minor). No load-bearing errors.
+  - Prior Missing: FAQ is last but has 5 items (add 1); (2026) in both title and meta_title of an evergreen setup guide; only 1 inline image (FluentSMTP settings) for a multi-screen SMTP/DNS walkthrough. No testedOn.
+  - Prior Fix: Drop (2026) from title/meta; bump FluentSMTP version with check date; add 1 FAQ item and a Zoho app-password/DNS screenshot.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 50
+  - descLen: 158
+  - date: 2026-02-26
+  - lastmod: 2026-11-14
+  - ageDays: 27
+  - wordCount: 3001
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 1
+  - internalLinkCount: 10
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - sentence-case lower-bound hits: title ['With'], meta_title [] (real violation may be broader)
+
+## 375. `speed-up-wordpress-with-cloudflare-varnish-and-redis`
+- Path: `src/content/posts/speed-up-wordpress-with-cloudflare-varnish-and-redis.mdx`
+- Title: Speed Up WordPress with Cloudflare, Varnish and Redis
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: CloudPanel technology stack page (cloudpanel.io/docs/v2/technology-stack/, 2026-12-11): NGINX 1.30 HTTP/3+PageSpeed, Varnish 7.7 + Redis 8 on Ubuntu 26.04/Debian 13, Varnish 7.5 + Redis 7 on Ubuntu 24.04/22.04: article matches. Cloudflare APO $5/mo on Free plan (included in Pro $20/mo annual) at cloudflare.com/plans (2026-12-11): article's pricing table matches. "Don't install both APO and Super Page Cache" warning is correct per Cloudflare/plugin docs.
+  - Prior Wrong/outdated: none found.
+  - Prior Missing: FAQ is last but has only 4 items. No testedOn block (CloudPanel/PHP/WordPress versions + date). Mechanical inline-image count (1) understates visuals imported as components, so visuals are adequate.
+  - Prior Fix: Add 2 FAQ items (purge failures, WooCommerce exclusions already in body can become FAQs); add testedOn line.
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 60
+  - descLen: 157
+  - date: 2026-02-26
+  - lastmod: 2026-11-14
+  - ageDays: 27
+  - wordCount: 2660
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 4
+  - inlineImages: 3
+  - internalLinkCount: 12
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['FAQcount']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['cloudflare'], vague tags [], invalid categories []
+  - SVG visual surfaces: markdown refs 0, imported assets 2, inline blocks 0, total 2

@@ -1,0 +1,504 @@
+# Shard 21 input packet (rows 301-315)
+
+This parent-generated packet consolidates the prior-audit lead and mechanical measurements for the assigned posts. Treat prior audit claims as unverified leads, not truth. Mechanical measurements are leads too; verify context in the article.
+
+Global corrections: naive broken-internal-link flags are not reliable. `/self-hosted/`, `/services/`, `/courses/` are real pages, and `/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/` is valid because canonical frontmatter determines the published URL. The corrected broken internal-link count is zero. Check canonical/redirect behavior before reporting any broken link.
+
+Audit-contract date for live-source checks: 2026-12-11.
+
+## 301. `openclaw-alternatives`
+- Path: `src/content/posts/openclaw-alternatives.mdx`
+- Title: OpenClaw Alternatives in 2026: 10 Self-Hosted AI Assistants
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: Table explicitly dated "verified against GitHub API on October 27, 2026" (NanoClaw 31,024 stars, OpenClaw 257k). Live GitHub API 2026-12-11: openclaw/openclaw 396,011 stars, latest v2026.12.8 (2026-12-10); nanocoai/nanoclaw 31,255 stars, latest v2026.11.0 (2026-11-20). Dated figures were accurate when taken, now materially stale.
+  - Prior Wrong/outdated: Star counts and "last release" dates (e.g. OpenClaw 257k, Hermes Agent 257k column, ZeroClaw release 2026-10-18) superseded within 6 weeks; ZeroClaw latest is now v0.9.0 (2026-11-12, GitHub API). OpenFang correctly flagged dormant, good.
+  - Prior Missing: No FAQ section (single accordion group at end, not 6-8 items as last H2); no inline images/SVGs; no tested-on block near top despite "I've looked at all ten in depth" first-person claim.
+  - Prior Fix: Re-pull stars/releases with new date, add tested block, FAQ as last H2 with 6-8 items, 1-2 architecture/comparison SVGs.
+- Mechanical pre-pass:
+  - titleLen: 59
+  - metaLen: 58
+  - descLen: 155
+  - date: 2026-02-10
+  - lastmod: 2026-10-27
+  - ageDays: 45
+  - wordCount: 6524
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 26
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 302. `portainer-alternatives`
+- Path: `src/content/posts/portainer-alternatives.mdx`
+- Title: Best Portainer Alternatives in 2026 (All Free, Tested)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Portainer pricing vs official portainer.io/pricing and docs.portainer.io 2026-12-11: Home & Student $155/yr, Starter from $1,045/yr confirmed. Article has "How this update was tested (October 2026)" block, 9 inline images, 7 FAQ items.
+  - Prior Wrong/outdated: none found on load-bearing pricing. Repo star/release figures (e.g. Sencho 497 stars, v0.98.1 on 2026-10-27; Arcane v2.17.1) are dated in text, will drift; recheck on next touch.
+  - Prior Missing: FAQ is not last H2 (Verdict and Related articles follow it, per AGENTS.md FAQ-last rule).
+  - Prior Fix: Move FAQ to last H2; refresh dated star/release figures when touched.
+- Mechanical pre-pass:
+  - titleLen: 54
+  - metaLen: 54
+  - descLen: 154
+  - date: 2026-02-13
+  - lastmod: 2026-10-27
+  - ageDays: 45
+  - wordCount: 6824
+  - faqExists: True
+  - faqLast: False
+  - faqCount: 7
+  - inlineImages: 9
+  - internalLinkCount: 24
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQnotLast']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 4 occurrences, unknown slugs [], disclosure wording detected True
+  - SVG visual surfaces: markdown refs 4, imported assets 0, inline blocks 0, total 4
+
+## 303. `usulnet-docker-install`
+- Path: `src/content/posts/usulnet-docker-install.mdx`
+- Title: UsulNet Docker Install: All-in-One Container Management
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: GitHub fran-olivares/usulnet releases 2026-12-11: v26.5.2 is still latest (2026-05-21), AGPL-3.0-or-later, one AGPL build all features (v26.5.0/v26.5.1 moved 11 Business modules in). Article's licensing section matches, including honest caveat that usulnet.com/pricing still sells gated features. $499/host/yr in comparison table is the Dockhand column, not UsulNet. Good stall warning (no commits since May 2026).
+  - Prior Wrong/outdated: none found on version/license. Project still stalled as of audit date, which article already states.
+  - Prior Missing: No FAQ section (0 FAQ items; troubleshooting accordions exist but are not a last-H2 FAQ); no tested-on block near top (honest "I have not tested every feature" caveat appears mid-article instead).
+  - Prior Fix: Add tested/status block near top, add FAQ last H2 (6-8 items: stall risk, pinning, AGPL obligations, rollback/migrate-down); consider retire-candidate flag for owner if still stalled at next review, but article currently warns correctly so not retiring now.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 51
+  - descLen: 157
+  - date: 2026-02-11
+  - lastmod: 2026-10-27
+  - ageDays: 45
+  - wordCount: 4623
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 6
+  - internalLinkCount: 22
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 0, imported assets 1, inline blocks 0, total 1
+
+## 304. `best-opensource-models-for-openclaw`
+- Path: `src/content/posts/best-opensource-models-for-openclaw.mdx`
+- Title: Best Open Source Models for OpenClaw (2026 Update)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Z.AI official pricing docs (docs.z.ai/guides/overview/pricing.md, fetched 2026-12-11): GLM-5.3 and GLM-5.4 both $1.40/$4.40 per M input/output, cached $0.26; GLM-5.3-Flash $0.15/$0.50, cached $0.03. Matches article tables exactly. MiniMax official pricing (platform.minimax.io/docs/pricing/overview, 2026-12-11): M4 $0.80/$3.10 cache $0.05, M3.1-Flash $0.15/$0.60 cache $0.015. Matches.
+  - Prior Wrong/outdated: none found on pricing. Monthly cost estimates ($20-45 combo etc.) are presented as estimates, acceptable.
+  - Prior Missing: No FAQ section as last H2 (single accordion group only); no tested-on block near top (has "What I run" anecdote mid-article); subscription-ban risk section presents ToS/suspension claims without a dated source citation, label as vendor-policy risk with source.
+  - Prior Fix: Add FAQ last H2 (6-8 items), add tested block (OpenClaw version, date, providers tested), cite Anthropic/Google policy pages for ban claims or soften to "reported".
+- Mechanical pre-pass:
+  - titleLen: 50
+  - metaLen: 55
+  - descLen: 159
+  - date: 2026-02-15
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 5010
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 15
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+
+## 305. `duckduckgo-openclaw-search`
+- Path: `src/content/posts/duckduckgo-openclaw-search.mdx`
+- Title: DuckDuckGo OpenClaw Search: Free Web Search Without API Keys
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Official OpenClaw docs (docs.openclaw.ai/tools/duckduckgo-search, 2026-12-11): DuckDuckGo is a key-free web_search provider classified "experimental, unofficial", HTML-scraping based. Article line 52 states this correctly, but title/description/intro call it "the official plugin" (description: "with the official plugin", H2 "DuckDuckGo is now an official OpenClaw plugin", PR #52629, package @openclaw/duckduckgo-plugin, versioned 2026.10.8 as of 2026-10-27).
+  - Prior Wrong/outdated: "Official plugin" wording contradicts the docs' "unofficial integration" classification the article itself quotes; current OpenClaw latest is v2026.12.8 (2026-12-10, GitHub API), so the 2026.10.8 package version cited is dated.
+  - Prior Missing: FAQ exists as last H2 "Frequently asked questions" with 5 items (mechanical noFAQ flag is a false positive on heading name), but 5 is below the 6-8 standard. No tested-on block.
+  - Prior Fix: Reword to "OpenClaw-bundled, experimental/unofficial DuckDuckGo provider" in description and H2, update plugin version, add 1-3 FAQ items, add tested block.
+- Mechanical pre-pass:
+  - titleLen: 60
+  - metaLen: 58
+  - descLen: 156
+  - date: 2026-02-15
+  - lastmod: 2026-10-28
+  - ageDays: 44
+  - wordCount: 2730
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title ['Without'], meta_title [] (real violation may be broader)
+
+## 306. `opencode-vs-pi-agent`
+- Path: `src/content/posts/opencode-vs-pi-agent.mdx`
+- Title: OpenCode 2 vs Pi Agent (1.0 & Durable): Which Coding Agent Wins?
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: GitHub releases 2026-12-11: OpenCode latest v2.5.0 (2026-12-09), Pi latest 1.9.0 (2026-12-09); OpenCode 2.0 (Oct 2026, shared daemon) and Pi 1.0 + Pi Durable @earendil-works/pi-durable 1.0.0 (2026-10-01) confirmed real. Article (lastmod 2026-12-04) frames comparison as "OpenCode 2 vs Pi 1.0".
+  - Prior Wrong/outdated: Version framing already 2 minor releases (OpenCode) and 9 minor releases (Pi) behind at audit date; install/feature claims may have moved in 2.1-2.5 / 1.1-1.9. Not load-bearing wrong, commands still target 2.x/1.x lines.
+  - Prior Missing: No inline images; FAQ is 5 accordion items scattered/not last H2; title 64 chars (over limit); no tested-on block near top despite "Models I run" section.
+  - Prior Fix: Retitle to 2.x vs 1.x (or update to 2.5/1.9 with re-check date), shorten title, add FAQ last H2 6-8 items, add 1 diagram (daemon vs harness), add tested block with exact versions/OS/date.
+- Mechanical pre-pass:
+  - titleLen: 64
+  - metaLen: 60
+  - descLen: 153
+  - date: 2026-04-30
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 2456
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 13
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 307. `nanobot-setup-guide`
+- Path: `src/content/posts/nanobot-setup-guide.mdx`
+- Title: NanoBot Setup Guide: GLM-5.3 & MiniMax M3.1 on Your VPS
+- Prior audit lead: verdict `refresh`, priority `medium`
+  - Prior Checked: GitHub API 2026-12-11: HKUDS/nanobot 50,697 stars, latest v0.5.0 (2026-12-07); v0.4.2 (2026-11-21) retired standalone `nanobot serve` API server and /v1 endpoints, and warns legacy OpenAI apiType/api_type config must migrate to `api` field. Article (lastmod 2026-12-04) is a "v0.4.0" guide (description: "Nanobot v0.4 setup guide"). GLM-5.3 $1.40/$4.40 and MiniMax M3.1-Flash $0.15/$0.60 pricing verified vs official docs 2026-12-11, matches.
+  - Prior Wrong/outdated: Guide version superseded 3 days after lastmod (v0.5.0, 2026-12-07); a reader cloning main today gets v0.5 config/install paths, not the v0.4.0 paths documented. Serve-endpoint retirement in v0.4.2 is not mentioned.
+  - Prior Missing: No FAQ as last H2 (8 accordion troubleshooting items spread through body); no inline images/SVGs; no tested-on block near top.
+  - Prior Fix: Re-verify install/config against v0.5.0, note v0.4.2 serve retirement and apiType migration, add tested block (version/OS/date), consolidate accordions into FAQ last H2, add 1-2 WebUI screenshots or SVG flow.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 55
+  - descLen: 157
+  - date: 2026-02-16
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 4569
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 25
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - sentence-case lower-bound hits: title ['Your'], meta_title ['Your'] (real violation may be broader)
+
+## 308. `zeroclaw-setup-guide`
+- Path: `src/content/posts/zeroclaw-setup-guide.mdx`
+- Title: ZeroClaw Setup: MiniMax M4, GLM-5.3 & Discord on Your VPS
+- Prior audit lead: verdict `wrong-facts`, priority `high`
+  - Prior Checked: GitHub API 2026-12-11: zeroclaw-labs/zeroclaw 33,746 stars, latest release v0.9.0 published 2026-11-12; v0.8.7 (2026-10-27) is last 0.8.x. Article (lastmod 2026-12-04) presents v0.8 as current ("What's new in ZeroClaw v0.8 (October 2026)", meta "ZeroClaw Setup Guide (v0.8)"). MiniMax M4/M3.1-Flash and GLM-5.3/5.4 pricing in tables verified correct vs platform.minimax.io and docs.z.ai 2026-12-11.
+  - Prior Wrong/outdated: "v0.8 / v0.8.7 is current" was already false at lastmod: v0.9.0 shipped 2026-11-12, three weeks before the 2026-12-04 update. Any v0.9 config/install changes are missing.
+  - Prior Missing: No FAQ section (single accordion group); no tested-on block near top.
+  - Prior Fix: Re-check against v0.9.0 release notes, update version framing/config diffs, add tested block and FAQ last H2 before keeping the 2026-12-04 lastmod.
+- Mechanical pre-pass:
+  - titleLen: 57
+  - metaLen: 53
+  - descLen: 153
+  - date: 2026-02-16
+  - lastmod: 2026-12-04
+  - ageDays: 7
+  - wordCount: 4463
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 2
+  - internalLinkCount: 14
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 1
+  - flags: ['noFAQ']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - taxonomy: retired tags ['vps'], vague tags [], invalid categories []
+  - SVG visual surfaces: markdown refs 2, imported assets 0, inline blocks 0, total 2
+  - sentence-case lower-bound hits: title ['Your'], meta_title [] (real violation may be broader)
+
+## 309. `best-das-enclosure-homelab`
+- Path: `src/content/posts/best-das-enclosure-homelab.mdx`
+- Title: Best DAS / JBOD Enclosure for a Homelab (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: TerraMaster D4-320 official store/product page and B&H listing 2026-12-11: 4-bay USB 3.2 Gen 2 10Gbps, no hardware RAID, $189.99 at B&H. Matches article's $189.99 headline pick, 10Gbps and JBOD/software-RAID guidance. FAQ is last H2 with 6 items.
+  - Prior Wrong/outdated: none found on headline specs/price. Note newer listings support 32TB/drive (128TB total) vs older 22TB guides; article should state capacity cap it relies on if it cites one.
+  - Prior Missing: No inline images (product photos would help a buying guide); title 46 chars (short, flagged); no tested-on/dated-check block near top for prices/specs.
+  - Prior Fix: Add dated price/spec check line, 1-2 product/spec visuals, confirm max-drive-size claim against current terra-master.com listing.
+- Mechanical pre-pass:
+  - titleLen: 46
+  - metaLen: 55
+  - descLen: 152
+  - date: 2026-10-30
+  - lastmod: 2026-10-30
+  - ageDays: 42
+  - wordCount: 2189
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 6
+  - inlineImages: 0
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noInlineImgs', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 31 occurrences, unknown slugs [], disclosure wording detected True
+
+## 310. `best-mac-mini-dock`
+- Path: `src/content/posts/best-mac-mini-dock.mdx`
+- Title: Best Mac mini Dock with SSD Enclosure (2026): Stands Worth Buying
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Vendor listings 2026-12-11: UGREEN Mac mini dock with NVMe listed $59.99 (us.ugreen.com, list $89.99; DisplayPort variant $56.99-$63.99), iVANKY FusionDock 3 13-in-1 $59.99 (ivanky.com, was $129). Article headline UGREEN Revodok $54.99 was a sale price, now $5 above article at official store.
+  - Prior Wrong/outdated: Headline prices drifted since 2026-10-30 (UGREEN $54.99 -> $59.99 official). Sale-price volatility, not a fabricated price.
+  - Prior Missing: FAQ has 5 items (below 6-8); title 65 chars (over limit); no inline images; only 3 internal links (thin for this cluster); no dated-check block.
+  - Prior Fix: Refresh prices with dated-check line or drop exact prices to ranges, extend FAQ to 6-8, shorten title, add product photos, add internal links to NVMe/SSD and Mac mini guides.
+- Mechanical pre-pass:
+  - titleLen: 65
+  - metaLen: 57
+  - descLen: 158
+  - date: 2026-10-30
+  - lastmod: 2026-10-30
+  - ageDays: 42
+  - wordCount: 2484
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 3
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs', 'title']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 33 occurrences, unknown slugs [], disclosure wording detected True
+
+## 311. `best-mini-pc-opnsense`
+- Path: `src/content/posts/best-mini-pc-opnsense.mdx`
+- Title: Best Mini PC for OPNsense & pfSense Firewalls (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: Beelink official store 2026-12-11: EQ14 N150 16GB/500GB $389 list (article $369 is sale/third-party pricing, plausible). Protectli official US site 2026-12-11: Vault FW4C starts at $319 (article says $299 direct / $369 Amazon). Core advice (Intel i226-V igc support, ZFS installer, PowerD) is standard and current.
+  - Prior Wrong/outdated: FW4C direct price $299 -> $319 at protectli.com (+$20) since publication; EQ14 $369 is below current $389 list. Minor drift, both directional prices still roughly right.
+  - Prior Missing: FAQ 5 items only; no inline images; only 4 internal links; year-in-title is fine (published/checked Oct 2026) but needs re-check date if prices refreshed.
+  - Prior Fix: Update FW4C/EQ14 prices with dated check, add 6th+ FAQ item, add product/console visuals, strengthen internal links (OPNsense setup, Proxmox firewall guide).
+- Mechanical pre-pass:
+  - titleLen: 52
+  - metaLen: 54
+  - descLen: 157
+  - date: 2026-10-30
+  - lastmod: 2026-10-30
+  - ageDays: 42
+  - wordCount: 2255
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 4
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 30 occurrences, unknown slugs [], disclosure wording detected True
+
+## 312. `best-openclaw-dashboards`
+- Path: `src/content/posts/best-openclaw-dashboards.mdx`
+- Title: Best OpenClaw Dashboards & Command Centers in 2026
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: GitHub API 2026-12-11 spot-checks: crshdn/mission-control 2,164 stars latest v2.5.1 (article 2,155, v2.5.1, correct); grp06/openclaw-studio 2,039 stars (article 2,033). Article's archived/stalled-repo warnings (abhi1693/openclaw-mission-control archived 2026-08-06, Clawtrol abandoned) are a completeness strength.
+  - Prior Wrong/outdated: none found on spot-checked star counts (small drift, dated table). Unverified-repo entries are honestly labelled "not independently verified" in text.
+  - Prior Missing: No inline images (dashboard screenshots are exactly what readers must recognize here); FAQ is one accordion group, not a 6-8 item last-H2 FAQ; no tested-on block near top.
+  - Prior Fix: Add dated screenshots of Control UI + top 2-3 dashboards, add FAQ last H2, add tested block or remove implied first-hand testing.
+- Mechanical pre-pass:
+  - titleLen: 50
+  - metaLen: 57
+  - descLen: 154
+  - date: 2026-02-18
+  - lastmod: 2026-10-30
+  - ageDays: 42
+  - wordCount: 4293
+  - faqExists: False
+  - faqLast: False
+  - faqCount: 0
+  - inlineImages: 0
+  - internalLinkCount: 20
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'noFAQ', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+
+## 313. `best-travel-router-wireguard-tailscale`
+- Path: `src/content/posts/best-travel-router-wireguard-tailscale.mdx`
+- Title: Best Travel Router for Remote Work (2026): WireGuard & Tailscale
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: GL.iNet official US store 2026-12-11: Beryl AX GL-MT3000 $98.99, Slate 7 GL-BE3600 $159.99. Matches article headline prices ($98.99 / $159) exactly. Captive-portal/MTU/subnet-collision advice is standard and current.
+  - Prior Wrong/outdated: none found on headline prices.
+  - Prior Missing: FAQ 5 items only; title 64 chars and meta_title 61 chars (both over limits); no inline images; no dated-check block.
+  - Prior Fix: Shorten title/meta, extend FAQ to 6-8, add 1-2 visuals (router ports/app screen), add dated price-check line.
+- Mechanical pre-pass:
+  - titleLen: 64
+  - metaLen: 61
+  - descLen: 160
+  - date: 2026-10-30
+  - lastmod: 2026-10-30
+  - ageDays: 42
+  - wordCount: 2429
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 8
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs', 'title', 'meta']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 34 occurrences, unknown slugs [], disclosure wording detected True
+
+## 314. `best-zigbee-coordinator-home-assistant`
+- Path: `src/content/posts/best-zigbee-coordinator-home-assistant.mdx`
+- Title: Best Zigbee Coordinator & Thread Router for HA (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: SONOFF official product page 2026-12-11: Dongle Plus MG24 EFR32MG24 $35.90 regular / $28.70 sale (article $35.90 correct). SMLIGHT official SLZB-06U page: CC2652P Ethernet/Wi-Fi/USB-C/PoE coordinator, current reseller pricing ~$70-75 (article ~$72 correct). Note SLZB-06U is CC2652P, not MG24; article's chipset section should be checked it does not imply otherwise (separate SLZB-06Mg24U exists).
+  - Prior Wrong/outdated: none found on headline prices/chipsets spot-checked.
+  - Prior Missing: FAQ 5 items only; no inline images (adapter/antenna and HA pairing screens would help); only 4 internal links; no dated-check block.
+  - Prior Fix: Extend FAQ to 6-8, add visuals, add dated price-check, verify SLZB-06U chipset wording, add internal links (Zigbee2MQTT setup, Thread border router, HA hardware).
+- Mechanical pre-pass:
+  - titleLen: 53
+  - metaLen: 60
+  - descLen: 159
+  - date: 2026-10-30
+  - lastmod: 2026-10-30
+  - ageDays: 42
+  - wordCount: 2262
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 4
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - /go/ links: 38 occurrences, unknown slugs [], disclosure wording detected True
+
+## 315. `pinchtab-browser-ai-agents`
+- Path: `src/content/posts/pinchtab-browser-ai-agents.mdx`
+- Title: Pinchtab: Browser Control for AI Agents via HTTP (2026)
+- Prior audit lead: verdict `minor`, priority `low`
+  - Prior Checked: GitHub API 2026-12-11: pinchtab/pinchtab 10,647 stars (article context ~10.6k era correct), latest release still v0.15.2 (2026-08-26), 37 releases. Article's v0.15.2 framing remains current at audit date. FAQ is last H2.
+  - Prior Wrong/outdated: Binary size claim "~30MB Go binary" (description/intro) is unverified against current release assets in this audit; a third-party skill listing describes ~12MB. Mark unverified, settle from GitHub release asset sizes.
+  - Prior Missing: FAQ 5 items only; no inline images/SVG architecture diagram; no tested-on block near top (version pin v0.15.2 is stated mid-article).
+  - Prior Fix: Verify binary size from v0.15.2 release assets and correct if needed, extend FAQ to 6-8, add tested block (v0.15.2, OS, date, Docker vs binary), add 1 architecture SVG.
+- Mechanical pre-pass:
+  - titleLen: 55
+  - metaLen: 52
+  - descLen: 152
+  - date: 2026-02-18
+  - lastmod: 2026-10-30
+  - ageDays: 42
+  - wordCount: 3617
+  - faqExists: True
+  - faqLast: True
+  - faqCount: 5
+  - inlineImages: 0
+  - internalLinkCount: 11
+  - selfLinks: 0
+  - dashCount: 0
+  - curlyQuoteCount: 0
+  - quickAnswer: False
+  - testedOn: False
+  - timeToComplete: False
+  - videoEmbeds: 0
+  - flags: ['yearInTitle', 'FAQcount', 'noInlineImgs']
+- Supplemental mechanical leads:
+  - absolute bitdoze.com body links: 0; unsupported Button href count: 0
+  - canonical: missing canonical frontmatter
