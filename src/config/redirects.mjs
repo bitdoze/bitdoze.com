@@ -20,6 +20,10 @@ export const redirects = {
   "/es/mejores-gadgets-para-desarrolladores-2027/": "/es/regalos-para-programadores/",
   "/de/beste-gadgets-fuer-entwickler-2027/": "/de/geschenke-fuer-programmierer/",
 
+  // Retired posts (discontinued products)
+  "/google-opal-ai-app-builder/": "/ai-coding-tools/",
+  "/es/google-opal-creador-apps-ia/": "/es/herramientas-codificacion-ia/",
+
   // Retired category archives → new taxonomy
   "/categories/cms/": "/categories/web-development/",
   "/categories/vps/": "/categories/self-hosting/",

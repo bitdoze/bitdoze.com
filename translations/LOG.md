@@ -477,3 +477,14 @@ Remaining queue after this run: **69 pending** (older posts, newest-first per HA
 | 2026-12-11 | linux-commands | comandos-linux | synced to refreshed EN; 1240 lines; 25 ES links, 0 stayed EN (subagent) |
 | 2026-12-11 | secure-ssh-server-linux | securizar-servidor-ssh-linux | synced to refreshed EN; 892 lines; 23 ES links, 3 stayed EN (subagent) |
 | 2026-12-11 | netbird-vs-headscale-vs-tailscale | netbird-vs-headscale-vs-tailscale | corrected NetBird Cloud free limits (5 users, 100 machines) and self-hosted vs cloud wording; synced to refreshed EN; 244 lines; 13 ES links, 0 stayed EN (parent) |
+| 2026-12-13 | google-opal-ai-app-builder | google-opal-creador-apps-ia | retired with the EN post; file deleted, 301 to /es/herramientas-codificacion-ia/ (parent) |
+| 2026-12-13 | memos-install | instalar-memos | synced to refreshed EN; 513 lines; 22 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | dokploy-docker-compose-app | dokploy-app-docker-compose | synced to refreshed EN; 422 lines; 19 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | postfix-external-smtp | postfix-smtp-externo | synced to refreshed EN; 732 lines; 14 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | sink-install | instalar-sink | synced to refreshed EN; 417 lines; 12 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | self-hosted-airtable-alternatives | alternativas-airtable-autoalojadas | synced to refreshed EN; 563 lines; 18 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | crowdsec-secure-server | crowdsec-servidor-seguro | synced to refreshed EN; 636 lines; 15 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | fasthtml-user-auth | fasthtml-autenticacion-usuarios | synced to refreshed EN; 905 lines; 11 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | uv-get-start | empezar-uv | synced to refreshed EN; 623 lines; 11 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | uv-url-checker-script | script-uv-comprobador-url | synced to refreshed EN; 669 lines; 10 ES links, 0 stayed EN (subagent) |
+| 2026-12-13 | stirling-pdf-self-host-manipulation | stirling-pdf-manipulacion-autoalojada | synced to refreshed EN; 731 lines; 13 ES links, 0 stayed EN (subagent) |

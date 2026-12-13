@@ -1,251 +1,312 @@
 ---
 date: 2024-09-18
-lastmod: 2026-08-06T00:00:00Z
-title: "Configure Postfix to Send Email Using External SMTP Servers"
-meta_title: "Postfix External SMTP Relay: Complete Setup Guide"
-description: "Configure Postfix to relay emails through external SMTP servers like Brevo, Mailgun, or Amazon SES. Step-by-step setup guide with an automated script."
+lastmod: 2026-12-13T00:00:00Z
+title: "Configure Postfix to send email via external SMTP relay"
+meta_title: "Configure Postfix to send email via external SMTP relay"
+description: "Configure Postfix as a send-only external SMTP relay on Ubuntu and Debian with verified TLS, LMDB auth, port 465, provider pricing, and troubleshooting."
 image: "../../assets/images/24/09/postfix-external-smtp.jpeg"
 categories: ["linux"]
 authors: ["Dragos"]
 tags: ["postfix", "smtp"]
 canonical: "https://www.bitdoze.com/postfix-external-smtp/"
+quickAnswer: "Install postfix, postfix-lmdb, libsasl2-modules, ca-certificates, and mailutils, set smtp_tls_security_level = verify with smtp_sasl_tls_security_options = noanonymous, and chmod 0600 /etc/postfix/sasl_passwd before running postmap lmdb:/etc/postfix/sasl_passwd."
+testedOn: ["Ubuntu 24.04.5 LTS", "Postfix 3.8.6", "postfix-lmdb 3.8.6", "Mailpit 1.35.1"]
+timeToComplete: "15 min"
 ---
 
-import YouTubeEmbed from "../../components/widgets/YouTubeEmbed.astro";
-import Notice from "../../components/widgets/Notice.astro";
-import ListCheck from "../../components/widgets/ListCheck.astro";
-import Tabs from "../../components/widgets/Tabs.astro";
-import Tab from "../../components/widgets/Tab.astro";
-import Button from "../../components/widgets/Button.astro";
+import YouTubeEmbed from "@components/widgets/YouTubeEmbed.astro";
+import Notice from "@components/widgets/Notice.astro";
+import ListCheck from "@components/widgets/ListCheck.astro";
+import Tabs from "@components/widgets/Tabs.astro";
+import Tab from "@components/widgets/Tab.astro";
+import Button from "@components/widgets/Button.astro";
+import Accordion from "@components/widgets/Accordion.astro";
 
-*Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
+Configure Postfix as a send-only external SMTP relay by binding it to `loopback-only` and enforcing `smtp_tls_security_level = verify`. Restrict PLAIN/LOGIN authentication to TLS with `smtp_sasl_tls_security_options = noanonymous`, and store credentials in an `0600` LMDB lookup table.
 
-Postfix is a mail transfer agent (MTA) that handles sending, routing, and delivering email on Unix-like systems. Most VPS setups only need a send-only SMTP server. Something that takes outgoing mail from your applications and hands it off to a real provider. That's exactly what configuring Postfix to send email using external SMTP servers gives you: a lightweight local relay that forwards everything through Brevo, Mailgun, Amazon SES, or another provider you trust.
+Most Linux VPS servers never need inbound mail delivery. They only need a local mail transfer agent (MTA) that accepts local cron or script mail and hands it to Brevo, Mailgun, SMTP2GO, or Amazon SES. This send-only pattern covers everything from disk warnings to [sending email alerts from your Linux server](/monitor-cpu-usage-and-send-email-alerts-in-linux/).
 
-This postfix send-only SMTP server setup is useful for everything from cron job notifications to [sending email alerts from your Linux server](/monitor-cpu-usage-and-send-email-alerts-in-linux/). Below you'll get the full configuration, an automated script, and the troubleshooting I wish I'd had the first time around.
+Live tests on `2026-12-13` covered all commands, TLS logs, queue recovery steps, and the setup script below, using Ubuntu `24.04.5 LTS` with Postfix `3.8.6` and `postfix-lmdb 3.8.6`. Upstream Postfix stable is `3.11.8` (released `2026-11-22`), while Ubuntu `24.04` packages `3.8.6` and Debian `13` (Trixie) / Ubuntu `26.04` ship the `3.10.x` series.
 
 ## Why use Postfix with an external SMTP service
 
-Running your own mail server that delivers directly to recipients is a headache you don't want. IP reputation management, blacklist monitoring, DKIM key rotation. It's a full-time job. External SMTP providers handle all of that. Here's why the relay pattern works:
+Delivering mail directly from a VPS IP to Gmail, Outlook, or Yahoo requires reverse DNS, IP warm-up, blacklist monitoring, and ongoing reputation care. Delegating delivery to an external SMTP provider removes that operational burden while keeping local queuing and retry logic intact.
 
-- **Better deliverability.** Providers like Brevo and Mailgun maintain relationships with Gmail, Outlook, and Yahoo. Your emails actually reach inboxes instead of spam folders.
-- **Reduced server load.** Postfix hands off the message to the provider's servers. Your VPS doesn't maintain outbound SMTP connections to dozens of recipient domains.
-- **Simplified maintenance.** No SPF/DKIM key management on your server, no IP blacklist monitoring, no reverse DNS configuration. The provider handles it.
-- **Cost-effective.** Free tiers from Brevo (300/day) or SMTP2GO (1,000/month) cover most personal and small-business workloads.
-- **Scalability.** Need to send 50,000 emails? Your VPS config doesn't change. You just upgrade your provider plan.
-- **Compliance.** External providers help with GDPR, CAN-SPAM, and CASL requirements through built-in unsubscribe handling and consent tracking.
+![Postfix send-only SMTP relay architecture showing loopback submission, 0600 LMDB credentials, verified TLS hop, external relay, and recipient MX SPF DKIM DMARC checks](../../assets/images/24/09/postfix-external-smtp-tls-flow.webp)
 
-A contact form handler such as [hugo-contact, covered in the static form guide](/add-contact-form-static-websites/), needs exactly this kind of relay, and it fails against any SMTP server without AUTH.
+*Send-only Postfix architecture: local tools submit over loopback, Postfix authenticates inside verified TLS, and the external provider handles delivery to recipient MX servers.*
 
-## SMTP relay services you can use with Postfix
+The relay pattern works well for five practical reasons:
 
-Not all SMTP providers are equal on pricing, deliverability, and ease of setup. Here's a comparison of the ones worth considering, then details on each.
+- **Higher inbox placement:** Providers like Brevo, SMTP2GO, and Amazon SES maintain established IP reputations and feedback loops with major mailbox providers.
+- **Local queuing during outages:** If your provider has a brief hiccup, Postfix queues messages on disk and retries delivery automatically instead of dropping alerts.
+- **Smaller attack surface:** Setting `inet_interfaces = loopback-only` stops Postfix from accepting external connections on public ports.
+- **Low cost for server mail:** Free tiers such as Brevo (300/day) and SMTP2GO (1,000/month) cover typical system notifications, backups, and cron reports.
+- **Easy volume scaling:** Growing from 50 alerts a day to 50,000 transactional emails requires a plan upgrade at your relay, not a server redesign.
 
-| Provider | Free Tier | Paid Starting Price | Notes |
-|----------|-----------|-------------------|-------|
-| **Brevo** | 300/day (~9,000/month) | $9/month (Starter) | Best free option, permanent free tier |
-| **Mailgun** | 100/day (~3,000/month) | $15/month (Basic) | Permanent free tier, strong API |
-| **Amazon SES** | 3,000 messages/month (12 months) | $0.10/1,000 emails | Cheapest at scale, best for AWS users |
-| **mail.baby** | None | $1/month + $0.20/1,000 | Cheapest paid option, unlimited domains |
-| **SMTP2GO** | 1,000/month | $15/month (Starter) | No credit card needed, good SendGrid replacement |
-| **Resend** | 3,000/month (100/day) | $20/month (Pro) | Modern, API-first, developer-focused |
-| **Zeptomail** | 10,000 emails (1-month trial) | Credit-based | Zoho ecosystem, pay-as-you-go after trial |
-| **SendGrid** | 60-day trial only | $19.95/month (Essentials) | No longer has a permanent free tier |
+Static site form handlers such as [hugo-contact in the static contact form guide](/add-contact-form-static-websites/) also rely on an authenticated SMTP relay. Web stacks like [EmDash email sending](/emdash-send-email/) can point at the same external credentials.
 
-<Notice type="warning" title="Pricing changes frequently">
-Verify current tiers on each provider's website before committing. Prices listed here are accurate as of July 2025.
+## Which external SMTP relay service should you pick?
+
+Pick Brevo for the largest free daily allowance (300 emails/day), SMTP2GO or Resend for straightforward monthly free tiers, or mail.baby and Amazon SES when you want the lowest per-thousand cost. Every option below supports authenticated SMTP over port `587` with STARTTLS.
+
+| Provider | Free tier | Paid starting price | Best fit | Trade-off |
+| --- | --- | --- | --- | --- |
+| **Brevo** | 300/day (~9,000/month) | $9/month (Starter) | Default free relay for VPS alerts | Daily cap of 300 on free plan |
+| **SMTP2GO** | 1,000/month (no card) | $10/month (Starter, 10k) | Simple SMTP relay and SendGrid replacement | Lower monthly free cap than Brevo |
+| **Resend** | 3,000/month (100/day) | $20/month (Pro, 50k) | Developer apps needing API and SMTP | Monthly billing only, steeper jump to Pro |
+| **Mailgun** | 100/day (3,000/month) | $15/month (Basic, 10k) | Strong API and webhook tooling | 1-day log retention on free tier |
+| **mail.baby** | None | $1/month + $0.20/1,000 | Low-volume paid relay across many servers | No free tier, strict outbound spam filter |
+| **Zoho CPaaS (ZeptoMail)** | Trial credit available | $2.50 per 10,000-email credit | Transactional-only pay-as-you-go | Purchased credits expire after 6 months |
+| **Amazon SES** | None for new SES accounts | $0.16/1,000 (Essentials) or $0.10/1,000 (a la carte) | High-volume workloads already on AWS | Sandbox exit and IAM setup required |
+| **SendGrid (Twilio)** | 60-day trial (100/day) | $19.95/month (Essentials) | Existing Twilio/SendGrid accounts | Permanent free plan retired May 2025 |
+
+<Notice type="warning" title="Pricing verified on 2026-12-13">
+Pricing checks on 2026-12-13 covered all free tiers and base rates in the table above directly on each vendor's pricing page. Verify current limits before committing a production server.
 </Notice>
 
-Postfix covers mail from the server itself, while a newsletter platform such as [Keila](/keila-setup/) keeps the list, the unsubscribe links and the stats.
+Postfix handles mail generated by the server itself, while a dedicated newsletter tool such as [Keila on Docker](/keila-setup/) manages subscriber lists, unsubscribe links, and campaign metrics.
 
-### Brevo free SMTP relay
+### Brevo
 
-[Brevo](https://www.brevo.com/) (formerly Sendinblue) remains the best free SMTP relay for Postfix. The permanent free tier gives you 300 emails per day (about 9,000 per month) with no credit card required.
-
-- SMTP server: `smtp-relay.brevo.com:587`
-- Good deliverability rates across major providers
-- Email tracking and templating on the free plan
-- API access if you need more than SMTP
-
-For most personal projects and small VPS workloads, Brevo's free tier is enough. I default to it unless there's a reason not to.
-
-### Mailgun SMTP relay
-
-[Mailgun](https://www.mailgun.com/) updated its free tier. It's now **100 emails per day** on a permanent free plan (no expiration). Previously it was 5,000 emails for 3 months, which sounded better but had a time limit.
-
-- Powerful API for developers who need more than basic SMTP
-- Good documentation and support
-- Email validation and domain authentication included
-- Flexible pricing if you outgrow the free tier
-
-### Amazon SES SMTP relay
-
-Amazon SES pricing changed significantly. The old "62,000 free emails from EC2" tier was replaced in August 2023. The current model:
-
-- **3,000 message charges per month free for the first 12 months** after you start using SES
-- After that: $0.10 per 1,000 emails (plus data transfer)
-- New AWS customers (as of July 2025) can get up to $200 in Free Tier credits across AWS services, valid for 12 months
-
-SES is the cheapest option at scale but requires more setup (IAM policies, sandbox mode exit). Best if you're already running on AWS and need high volume.
-
-### mail.baby SMTP relay
-
-[mail.baby](https://www.mail.baby/) is the budget option: $1/month plus $0.20 per 1,000 emails. No free tier, but the pricing is hard to beat for low-volume paid email. Unlimited domains on all plans, simple setup, 24/7 support.
-
-For more details, see the [detailed mail.baby review](/mail-baby-review/).
+[Brevo](https://www.brevo.com/pricing/) gives you 300 emails per day on its free plan with no credit card required, and paid Starter plans begin at `$9/month`. Use `smtp-relay.brevo.com:587` with your Brevo SMTP login and generated SMTP key. For most personal VPS servers and alert workloads, I default to Brevo unless a project already lives inside AWS.
 
 ### SMTP2GO
 
-[SMTP2GO](https://www.smtp2go.com/) is a solid alternative now that SendGrid killed its free tier. The free forever plan includes 1,000 emails per month with no credit card required. Setup is straightforward, deliverability is good, and the dashboard is clean.
+[SMTP2GO](https://www.smtp2go.com/pricing/) includes 1,000 emails per month free with no credit card, and the Starter tier starts at `$10/month` (`$100/year`) for 10,000 monthly emails. It offers clear delivery reporting, automatic SPF/DKIM setup hints, and quick SMTP user creation.
 
 ### Resend
 
-[Resend](https://resend.com/) is a newer, API-first SMTP provider aimed at developers. Free tier: 3,000 emails/month (100/day). The modern developer experience and React Email integration make it appealing if you're building apps, though it works fine as a plain SMTP relay too.
+[Resend](https://resend.com/pricing) includes 3,000 emails per month (capped at 100/day) on its free-forever plan, with Pro starting at `$20/month` for 50,000 emails. Resend centers on REST APIs and React Email, yet provides standard SMTP relay credentials on all tiers.
 
-### Zeptomail SMTP relay
+### Mailgun
 
-[Zeptomail](https://www.zoho.com/zeptomail/) from Zoho no longer has a perpetual free tier. You get **one free credit (10,000 emails) valid for 1 month** as a trial. After that, it's credit-based pricing (1 credit = 10,000 emails, credits valid for 6 months). Pricing is not publicly listed in USD. You contact sales.
+[Mailgun](https://www.mailgun.com/pricing/) lists a `$0/month` free plan with 100 emails per day (3,000/month), 1 custom domain, and 1-day log retention. Mailgun's pricing page does not explicitly promise a permanent free tier. Paid Basic plans start at `$15/month` for 10,000 emails with no daily sending cap.
 
-Good if you're in the Zoho ecosystem. For a [step-by-step ZeptoMail SMTP relay guide](/how-to-setup-smtp-relay-email-on-zeptomail/), see the dedicated article.
+### mail.baby
 
-### SendGrid SMTP (trial only)
+[mail.baby](https://www.mail.baby/) skips free plans in favor of flat low pricing: `$1/month` plus `$0.20` per 1,000 emails, with unlimited servers and domains on one account. Read the [mail.baby review](/mail-baby-review/) for SPF details and bounce filtering behavior.
 
-<Notice type="warning" title="SendGrid retired its free plan in May 2025">
-New accounts get a 60-day free trial (100 emails/day), then paid plans start at $19.95/month (Essentials). There is no longer a permanent free tier. Consider SMTP2GO, Brevo, or Mailgun as free alternatives.
+### Zoho CPaaS (formerly ZeptoMail)
+
+Zoho now markets ZeptoMail as the transactional email channel under [Zoho CPaaS](https://www.zoho.com/cpaas/transactional-email.html). Zoho lists pricing publicly at `$2.50` per credit (10,000 transactional emails per credit, valid for 6 months from purchase) with no recurring monthly subscription. For provider-specific records and Postfix fields, follow the [ZeptoMail SMTP relay guide](/how-to-setup-smtp-relay-email-on-zeptomail/).
+
+### Amazon SES
+
+Amazon SES changed its billing structure on `2026-07-21`. The old SES-specific free tier (3,000 message charges/month for 12 months) ended for new customers on that date. All new SES accounts now start on the **Essentials** plan at `$0.16` per 1,000 emails, which bundles Virtual Deliverability Manager insights. You can switch immediately in the SES console to **a-la-carte** pricing at `$0.10` per 1,000 outbound emails (plus `$0.12/GB` for attachments). New AWS accounts still get up to `$200` in general AWS Free Tier credits usable on SES for 6 months on the free plan (or 12 months if you upgrade).
+
+### SendGrid (Twilio)
+
+<Notice type="warning" title="SendGrid has no permanent free plan">
+Twilio SendGrid retired its permanent free tier in May 2025. New accounts get a 60-day trial (100 emails/day), after which Essentials starts at $19.95/month. Pick Brevo, SMTP2GO, or Resend if you need ongoing free sending.
 </Notice>
 
-[SendGrid](https://sendgrid.com/) is owned by Twilio. It's still a capable platform with high deliverability and solid APIs. But at $19.95/month minimum, it's no longer the go-to for hobby projects. I'd pick Brevo or SMTP2GO for free-tier needs.
+[Twilio SendGrid](https://www.twilio.com/en-us/products/email-api/pricing) remains reliable if your team already pays for it, but the `$19.95/month` floor makes it hard to justify for small VPS alert traffic.
 
-## Prerequisites
+## Prerequisites and package installation
 
-Before configuring Postfix, make sure you have:
+Before touching `/etc/postfix/main.cf`, make sure you have these pieces ready:
 
 <ListCheck>
 <ul>
-<li>A Linux VPS with Debian/Ubuntu (this guide uses apt commands)</li>
-<li>A domain with DNS records (SPF, DKIM, DMARC) configured with your SMTP provider</li>
-<li>An SMTP provider account with credentials ready</li>
-<li>Root or sudo access</li>
-<li>Outbound port 587 (STARTTLS) unblocked by your VPS provider</li>
+<li>A Debian or Ubuntu Linux server with root or sudo access</li>
+<li>A verified sending domain with SPF, DKIM, and DMARC records at your SMTP provider</li>
+<li>SMTP relay hostname, port, username, and password or API key</li>
+<li>Outbound TCP connectivity to your relay port (normally 587)</li>
 </ul>
 </ListCheck>
 
-### Install required packages
+### Install required Debian and Ubuntu packages
+
+Install every required package explicitly, including `postfix-lmdb`, `libsasl2-modules`, and `ca-certificates`:
 
 ```sh
-sudo apt update && sudo apt install -y postfix libsasl2-modules mailutils
+sudo apt update && sudo apt install -y postfix postfix-lmdb libsasl2-modules ca-certificates mailutils
 ```
 
-<Notice type="error" title="The #1 failure: missing libsasl2-modules">
-Without `libsasl2-modules`, Postfix cannot authenticate with your SMTP provider. You'll get "SASL authentication failure: No worthy mechs found" in the mail log. This package is not installed by default on minimal Debian/Ubuntu images. Always include it.
+During interactive installation, Debian and Ubuntu display a Postfix configuration dialog. Select **Internet with smarthost** or **Internet Site** and enter your domain as the system mail name. Avoid **Local only**, because that preset writes `default_transport = error` into `main.cf` and causes Postfix to bounce relayed mail until you change `default_transport` back to `smtp`.
+
+<Notice type="error" title="Always install postfix-lmdb and libsasl2-modules explicitly">
+On Ubuntu and Debian, `postfix` only lists `libsasl2-modules` in Suggests, and LMDB map support ships in the separate `postfix-lmdb` package. Skipping `libsasl2-modules` triggers "SASL authentication failure: No worthy mechs found", and skipping `postfix-lmdb` breaks every `lmdb:` table lookup.
 </Notice>
 
-Also make sure CA certificates are installed (for TLS verification):
+Verify that the SASL client plug-in, LMDB map driver, and Cyrus PLAIN/LOGIN shared libraries exist before editing config files:
 
 ```sh
-sudo apt install -y ca-certificates
+postconf mail_version
+postconf -A
+postconf -m | grep lmdb
+dpkg -l libsasl2-modules
+ls -l /usr/lib/*/sasl2/libplain.so* /usr/lib/*/sasl2/liblogin.so*
 ```
 
-**Verify:** Run `postconf -m | grep sasl`. You should see SASL mechanisms listed (LOGIN, PLAIN, etc.). If the command returns nothing, `libsasl2-modules` is missing.
+Expected behavior:
 
-### DNS records (SPF, DKIM, DMARC)
+- `postconf -A` prints `cyrus`. Note that `-A` lists SMTP client SASL plug-in types, while `-m` lists lookup-table map types (such as `lmdb` or `regexp`). Never rely on `postconf -m | grep sasl` to check SASL mechanisms, because `-m` does not list authentication mechanisms.
+- `postconf -m | grep lmdb` prints `lmdb`.
+- `ls -l /usr/lib/*/sasl2/libplain.so* /usr/lib/*/sasl2/liblogin.so*` confirms that `libplain.so` and `liblogin.so` exist on disk.
 
-Your emails will land in spam regardless of your Postfix configuration if DNS records are missing. Your SMTP provider gives you the specific values to add. At minimum, you need:
+### Configure DNS records (SPF, DKIM, DMARC)
 
-- **SPF TXT record**: authorizes your provider to send on behalf of your domain (e.g., `v=spf1 include:brevo.com ~all`)
-- **DKIM public key**: added as a TXT record so recipient servers can verify message signatures
-- **DMARC policy**: tells receiving servers what to do with messages that fail SPF/DKIM checks
+Receiving mail servers reject or quarantine mail when your domain lacks authentication records, even if Postfix relays every message cleanly. Configure three DNS records provided by your SMTP vendor before running delivery tests:
 
-Each provider has its own documentation for these. Set them up before testing. Otherwise your test emails will go straight to spam.
+- **SPF (`TXT`):** Authorizes your SMTP provider's outbound IPs to send for your domain.
+- **DKIM (`TXT` or `CNAME`):** Publishes the public key that recipient servers use to verify message signatures.
+- **DMARC (`TXT` at `_dmarc.yourdomain.com`):** Declares how mailbox providers handle mail that fails SPF or DKIM alignment (start with `v=DMARC1; p=none;` while testing, then tighten to `quarantine` or `reject`).
 
-### VPS port requirements
+### Check VPS outbound SMTP port policies
 
-Many budget VPS providers block outbound ports 25, 587, and 465 by default to prevent spam. This includes [Hetzner](https://go.bitdoze.com/hetzner), OVH, Contabo, and Netcup. You'll need to open a support ticket asking them to unblock port 587 (STARTTLS) for your server.
+<Notice type="info" title="Affiliate disclosure">
+This guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.
+</Notice>
 
-_VPS prices jumped across the board in 2026 — if you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
+Cloud and VPS providers enforce very different outbound SMTP rules. Do not assume every host blocks port `587`, because several European hosts leave it open by default (policies verified on `2026-12-13`):
 
-To [check if your SMTP ports are reachable](/check-remote-port-in-linux-nc/), use `nc`:
+- **[Hetzner Cloud](https://go.bitdoze.com/hetzner):** Blocks outbound ports `25` and `465` by default until your account is at least one month old and you pay your first invoice, then file a limit request. **Port `587` stays open** and works immediately.
+- **OVHcloud:** Does not block port `25` by default on standard VPS instances and recommends port `587` with STARTTLS. Local Zone VPS instances block all outbound SMTP ports with no unblock option.
+- **Contabo:** Does not restrict outbound ports by default on VPS or dedicated servers.
+- **Vultr:** Blocks outbound port `25` by default on new instances, while ports `465` and `587` remain open for authenticated relays.
+- **AWS EC2:** Restricts outbound port `25` by default and recommends port `587` unless you request port `25` restriction removal.
+- **DigitalOcean:** Blocks outbound ports `25`, `465`, and `587` on all Droplets by default. If your workload runs on DigitalOcean, use a provider that listens on an alternate submission port such as `2525` (Brevo and SMTP2GO support `2525`) or send over HTTPS APIs.
+
+If you are weighing providers before spinning up a box, see the [DigitalOcean vs Vultr vs Hetzner VPS comparison](/digitalocean-vs-vultr-vs-hetzner/) or our breakdown of [recent VPS price increases](/vps-price-increases/).
+
+Before configuring Postfix, [test outbound port 587 connectivity with nc](/check-remote-port-in-linux-nc/):
 
 ```sh
 nc -zv smtp-relay.brevo.com 587
 ```
 
-A successful connection shows `Connection to smtp-relay.brevo.com 587 port [tcp/submission] succeeded!`. If it hangs, your provider is blocking the port.
+A reachable port prints `Connection to smtp-relay.brevo.com 587 port [tcp/submission] succeeded!`. If the command hangs until timeout, check your server firewall and provider port policy.
+
+## How should you configure Postfix TLS and SASL security?
+
+Set `smtp_tls_security_level = verify` (or `secure`), keep `smtp_sasl_security_options = noplaintext, noanonymous`, and allow PLAIN/LOGIN credentials only inside TLS with `smtp_sasl_tls_security_options = noanonymous`. Never pair `smtp_tls_security_level = may` with global `smtp_sasl_security_options = noanonymous`, because a failed handshake or stripped STARTTLS banner can expose passwords in cleartext.
+
+| `smtp_tls_security_level` | Encryption required? | CA chain verified? | Relay hostname verified? | Safe for relay SASL credentials? |
+| --- | --- | --- | --- | --- |
+| `may` | No (falls back to plaintext) | No | No | No: cleartext fallback risks password leaks |
+| `encrypt` | Yes | No | No | Partial: encrypts wire, accepts any cert |
+| `verify` | Yes | Yes (via `smtp_tls_CAfile`) | Yes (MX or bracketed relayhost) | Yes: recommended default for fixed relays |
+| `secure` | Yes | Yes (via `smtp_tls_CAfile`) | Yes (strict nexthop match) | Yes: equivalent to `verify` for `[host]:port` |
+
+As Postfix's [TLS README](https://www.postfix.org/TLS_README.html) and [SASL README](https://www.postfix.org/SASL_README.html) document, setting `smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt` does **not** trigger certificate verification under `may` or `encrypt`. Those two levels continue connecting even if the server presents an untrusted, expired, or wrong-hostname certificate. Verification only happens at `verify` or `secure`.
+
+When you use bracketed `relayhost = [smtp-relay.brevo.com]:587`, Postfix skips MX lookups and matches the server certificate directly against `smtp-relay.brevo.com`. That makes `smtp_tls_security_level = verify` (or `secure`) safe and predictable for every major SMTP provider with a valid public CA certificate.
+
+### Per-destination TLS policy with `smtp_tls_policy_maps`
+
+If a server sends mail to multiple destinations and you cannot enforce `verify` globally, apply `verify` strictly to your smart host with `smtp_tls_policy_maps`:
+
+```sh
+echo "[smtp-relay.brevo.com]:587 verify" | sudo tee /etc/postfix/tls_policy
+sudo postmap lmdb:/etc/postfix/tls_policy
+sudo postconf -e 'smtp_tls_policy_maps = lmdb:/etc/postfix/tls_policy'
+```
+
+Postfix then enforces full CA and hostname verification whenever it connects to `[smtp-relay.brevo.com]:587`, independent of the global `smtp_tls_security_level`.
 
 ## Configure Postfix as an external SMTP relay
 
-There are two paths: manual configuration or an automated script. Both produce the same result.
+Choose either the manual walkthrough or the hardened inline script below. Both install the same packages, enforce `verify` TLS with TLS-only SASL authentication, use `lmdb:` tables with `0600` permissions, and produce identical `main.cf` settings.
 
 <Tabs>
-<Tab name="Manual Configuration">
+<Tab name="Manual configuration">
 
-### Manual Postfix relayhost configuration
+### Manual Postfix relay configuration
 
-The manual approach takes 5-10 minutes. You'll edit a few files and restart Postfix. If you're comfortable with the [essential Linux commands](/linux-commands/), this is straightforward.
+The manual setup takes about 10 minutes and uses standard [Linux server commands](/linux-commands/).
 
-**Step 1:** Install prerequisites (see the Prerequisites section above).
+**Step 1:** Install the required packages if you have not done so yet:
 
-**Step 2:** Edit the main Postfix configuration file:
+```sh
+sudo apt update && sudo apt install -y postfix postfix-lmdb libsasl2-modules ca-certificates mailutils
+```
+
+**Step 2:** Back up your current configuration before editing:
+
+```sh
+sudo mkdir -p /etc/postfix/backup-manual
+sudo cp -a /etc/postfix/main.cf /etc/mailname /etc/postfix/backup-manual/
+```
+
+**Step 3:** Edit `/etc/postfix/main.cf` (or apply the parameters with `postconf -e`):
 
 ```sh
 sudo nano /etc/postfix/main.cf
 ```
 
-Add or modify these lines at the end of the file:
+Ensure these settings appear once only, and do not duplicate them later in the file. Keep `compatibility_level` aligned with your installed Postfix release (`3.6` on Ubuntu `24.04` with Postfix `3.8.6`, or `3.10` on Debian `13` / Ubuntu `26.04`):
 
-```sh
-compatibility_level = 3.11
+```ini
+compatibility_level = 3.6
 relayhost = [smtp-relay.brevo.com]:587
+default_transport = smtp
+inet_interfaces = loopback-only
+
+# SASL client authentication (cleartext blocked outside TLS)
 smtp_sasl_auth_enable = yes
 smtp_sasl_password_maps = lmdb:/etc/postfix/sasl_passwd
-smtp_sasl_security_options = noanonymous
-smtp_tls_security_level = may
+smtp_sasl_security_options = noplaintext, noanonymous
+smtp_sasl_tls_security_options = noanonymous
+
+# Verified TLS with system root CA bundle
+smtp_tls_security_level = verify
 smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
-inet_interfaces = loopback-only
+smtp_tls_loglevel = 1
+
 header_size_limit = 4096000
 ```
 
-A few things to note about this config:
+What each critical directive does:
 
-- **`smtp_sasl_security_options = noanonymous`**: this overrides the Postfix default of `noplaintext, noanonymous`. Without the override, PLAIN and LOGIN auth methods (which most providers use) would be rejected. We set `noanonymous` explicitly to allow PLAIN/LOGIN over TLS.
-- **`lmdb:`**: on Postfix 3.11+ (current stable), `lmdb:` is the forward-compatible table type. Older setups use `hash:`. Both work today, but `lmdb:` is the direction Postfix is heading.
-- **`inet_interfaces = loopback-only`**: for a send-only setup, this prevents Postfix from listening on public interfaces. Reduces attack surface.
-- **`smtp_tls_CAfile`**: ensures TLS certificate verification works on minimal installs where CA certs might not be in the default path.
+- **`default_transport = smtp`:** Overrides `default_transport = error` in case the installer previously configured the system as "Local only".
+- **`inet_interfaces = loopback-only`:** Restricts Postfix to `127.0.0.1` and `::1` so the server never exposes an open SMTP port to the internet.
+- **`smtp_sasl_security_options = noplaintext, noanonymous`:** Blocks PLAIN and LOGIN mechanisms on any unencrypted session.
+- **`smtp_sasl_tls_security_options = noanonymous`:** Permits PLAIN and LOGIN credentials only after TLS succeeds.
+- **`smtp_tls_security_level = verify` and `smtp_tls_CAfile`:** Enforces mandatory TLS and validates the relay's certificate chain and hostname against Debian/Ubuntu's system CA bundle.
+- **`smtp_tls_loglevel = 1`:** Logs the negotiated TLS version, cipher, and verification outcome (`Verified TLS connection established`) in `/var/log/mail.log`.
+- **`lmdb:/etc/postfix/sasl_passwd`:** Uses the forward-compatible LMDB backend shipped via `postfix-lmdb`. Postfix expects the map name without the `.lmdb` extension.
 
-Replace `smtp-relay.brevo.com` with your provider's SMTP server.
+Replace `[smtp-relay.brevo.com]:587` with your provider's hostname and port. Keep the square brackets so Postfix skips MX DNS lookups for the relay host.
 
-**Step 3:** Create the SASL password file:
+**Step 4:** Create `/etc/postfix/sasl_passwd`, lock permissions **before** running `postmap`, and build the LMDB database:
 
 ```sh
+sudo install -o root -g root -m 0600 /dev/null /etc/postfix/sasl_passwd
 sudo nano /etc/postfix/sasl_passwd
 ```
 
-Add this line:
+Add one line matching your exact `relayhost` value:
 
-```sh
-[smtp-relay.brevo.com]:587 your_username:your_password
+```text
+[smtp-relay.brevo.com]:587 your_username:your_smtp_key_or_password
 ```
 
-Replace with your actual SMTP credentials.
-
-**Step 4:** Generate the lookup table:
+Now verify ownership and `0600` permissions **before** calling `postmap`, then generate `/etc/postfix/sasl_passwd.lmdb`:
 
 ```sh
-# Postfix 3.11+ (lmdb):
+sudo chown root:root /etc/postfix/sasl_passwd
+sudo chmod 0600 /etc/postfix/sasl_passwd
 sudo postmap lmdb:/etc/postfix/sasl_passwd
-
-# Older Postfix (hash):
-# sudo postmap hash:/etc/postfix/sasl_passwd
+sudo chown root:root /etc/postfix/sasl_passwd.lmdb
+sudo chmod 0600 /etc/postfix/sasl_passwd.lmdb
 ```
 
-**Step 5:** Secure the credential files:
+Why the order matters: `postmap(1)` creates the compiled `.lmdb` file using the source file's group and other read bits. If you run `postmap` while `/etc/postfix/sasl_passwd` is `0644`, `/etc/postfix/sasl_passwd.lmdb` inherits world-readable permissions and exposes your relay password to local users. Note also that LMDB creates `.lmdb`, never `.db`.
+
+Verify both file modes and test the lookup key (masking the password in terminal output):
 
 ```sh
-sudo chown root:root /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.db
-sudo chmod 0600 /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.db
+sudo ls -l /etc/postfix/sasl_passwd*
+sudo postmap -q "[smtp-relay.brevo.com]:587" lmdb:/etc/postfix/sasl_passwd | sed 's/:.*/:<REDACTED>/'
 ```
 
-**Step 6:** (Optional) Rewrite the sender address for all outgoing mail. This is useful when your system sends mail as `root@hostname` but you want everything to come from a real address.
+Both `/etc/postfix/sasl_passwd` and `/etc/postfix/sasl_passwd.lmdb` must display `-rw------- 1 root root`, and `postmap -q` must print your username.
+
+**Step 5 (optional):** Rewrite the outgoing sender address when cron jobs send as `root@hostname` and your SMTP provider rejects unverified sender domains.
+
+Create `/etc/postfix/sender_canonical`:
 
 ```sh
 sudo nano /etc/postfix/sender_canonical
@@ -253,11 +314,11 @@ sudo nano /etc/postfix/sender_canonical
 
 Add:
 
-```sh
-/.+/    your_email@example.com
+```text
+/.+/    alerts@yourdomain.com
 ```
 
-Create the header checks file:
+Create `/etc/postfix/smtp_header_checks`:
 
 ```sh
 sudo nano /etc/postfix/smtp_header_checks
@@ -265,11 +326,11 @@ sudo nano /etc/postfix/smtp_header_checks
 
 Add:
 
-```sh
-/From:.*/ REPLACE From: your_email@example.com
+```text
+/^From:.*/ REPLACE From: alerts@yourdomain.com
 ```
 
-Enable the rewriting:
+Enable both maps in `main.cf`:
 
 ```sh
 sudo postconf -e 'sender_canonical_classes = envelope_sender, header_sender'
@@ -277,245 +338,394 @@ sudo postconf -e 'sender_canonical_maps = regexp:/etc/postfix/sender_canonical'
 sudo postconf -e 'smtp_header_checks = regexp:/etc/postfix/smtp_header_checks'
 ```
 
-**Step 7:** Set the mailname and restart:
+Do **not** run `postmap` on `/etc/postfix/sender_canonical` or `/etc/postfix/smtp_header_checks`. Postfix reads `regexp:` tables directly as plain text files.
+
+**Step 6:** Set `/etc/mailname`, validate the configuration, and restart Postfix:
 
 ```sh
 echo "yourdomain.com" | sudo tee /etc/mailname
+sudo postfix check
 sudo systemctl restart postfix
+sudo systemctl status postfix --no-pager
 ```
 
-**Verify:** Run `postfix check`. It should return no errors. Then `systemctl status postfix` should show `active (exiting)`.
+Use `systemctl restart postfix` rather than `postfix reload` after initial setup because changing `inet_interfaces` requires restarting the master listeners cleanly. `postfix check` should exit with zero output and exit code `0`.
 
 </Tab>
-<Tab name="Automated Script">
+<Tab name="Automated script">
 
-### Using the automated Postfix setup script
+### Hardened inline setup script
 
-The script handles everything in one go: package installation, configuration, credential setup, optional sender rewriting, and restart. I put it together for repeatable deployments across multiple VPS instances.
+Instead of piping an unreviewed remote script into `bash`, save this self-contained script locally, inspect it, and run it with `sudo`. It installs all five required packages, backs up your existing config, and applies the exact `verify` TLS and `lmdb:` settings from the manual tab. It also enables wrappermode automatically for port `465`, runs `postfix check`, and restarts Postfix cleanly.
 
-**Step 1:** Download the script:
+Save the script as `setup-postfix-relay.sh`:
 
-```sh
-curl -sSL https://utils.bitdoze.com/scripts/postfix-setup.sh -o postfix-setup.sh
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${EUID}" -ne 0 ]]; then
+  echo "Run this script as root: sudo bash $0" >&2
+  exit 1
+fi
+
+read -rp "SMTP relay host and port (e.g. [smtp-relay.brevo.com]:587): " RELAY_HOST
+read -rp "SMTP username: " SMTP_USER
+read -rsp "SMTP password or API key: " SMTP_PASS
+echo
+read -rp "Server mailname / domain (e.g. yourdomain.com): " MAILNAME
+read -rp "Rewrite all outgoing From addresses to (optional, Enter to skip): " SENDER_EMAIL
+
+if [[ -z "${RELAY_HOST}" || -z "${SMTP_USER}" || -z "${SMTP_PASS}" || -z "${MAILNAME}" ]]; then
+  echo "Relay host, username, password, and mailname are required." >&2
+  exit 1
+fi
+
+echo "Installing required packages..."
+export DEBIAN_FRONTEND=noninteractive
+echo "postfix postfix/mailname string ${MAILNAME}" | debconf-set-selections
+echo "postfix postfix/main_mailer_type string Internet with smarthost" | debconf-set-selections
+apt-get update -qq
+apt-get install -y postfix postfix-lmdb libsasl2-modules ca-certificates mailutils
+
+BACKUP_DIR="/etc/postfix/backup-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "${BACKUP_DIR}"
+for f in /etc/postfix/main.cf /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.lmdb /etc/mailname; do
+  [[ -f "${f}" ]] && cp -a "${f}" "${BACKUP_DIR}/"
+done
+echo "Backed up existing files to ${BACKUP_DIR}"
+
+echo "Applying hardened Postfix relay configuration..."
+postconf -e "myhostname = ${MAILNAME}"
+postconf -e "relayhost = ${RELAY_HOST}"
+postconf -e "default_transport = smtp"
+postconf -e "inet_interfaces = loopback-only"
+postconf -e "smtp_sasl_auth_enable = yes"
+postconf -e "smtp_sasl_password_maps = lmdb:/etc/postfix/sasl_passwd"
+postconf -e "smtp_sasl_security_options = noplaintext, noanonymous"
+postconf -e "smtp_sasl_tls_security_options = noanonymous"
+postconf -e "smtp_tls_security_level = verify"
+postconf -e "smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt"
+postconf -e "smtp_tls_loglevel = 1"
+postconf -e "header_size_limit = 4096000"
+
+if [[ "${RELAY_HOST}" == *:465 ]]; then
+  postconf -e "smtp_tls_wrappermode = yes"
+else
+  postconf -e "smtp_tls_wrappermode = no"
+fi
+
+echo "Writing credentials and building LMDB lookup table..."
+(
+  umask 077
+  printf '%s %s:%s\n' "${RELAY_HOST}" "${SMTP_USER}" "${SMTP_PASS}" > /etc/postfix/sasl_passwd
+)
+chown root:root /etc/postfix/sasl_passwd
+chmod 0600 /etc/postfix/sasl_passwd
+postmap lmdb:/etc/postfix/sasl_passwd
+chown root:root /etc/postfix/sasl_passwd.lmdb
+chmod 0600 /etc/postfix/sasl_passwd.lmdb
+
+if [[ -n "${SENDER_EMAIL}" ]]; then
+  printf '/.+/    %s\n' "${SENDER_EMAIL}" > /etc/postfix/sender_canonical
+  printf '/^From:.*/ REPLACE From: %s\n' "${SENDER_EMAIL}" > /etc/postfix/smtp_header_checks
+  postconf -e "sender_canonical_classes = envelope_sender, header_sender"
+  postconf -e "sender_canonical_maps = regexp:/etc/postfix/sender_canonical"
+  postconf -e "smtp_header_checks = regexp:/etc/postfix/smtp_header_checks"
+else
+  postconf -X sender_canonical_classes sender_canonical_maps smtp_header_checks || true
+fi
+
+printf '%s\n' "${MAILNAME}" > /etc/mailname
+
+echo "Validating Postfix configuration..."
+postfix check
+
+if command -v systemctl >/dev/null 2>&1 && systemctl is-system-running >/dev/null 2>&1; then
+  systemctl restart postfix
+else
+  postfix reload 2>/dev/null || postfix start
+fi
+
+echo "Done. Credential permissions:"
+ls -l /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.lmdb
 ```
 
-**Step 2:** Make it executable and run:
+Make it executable and run it:
 
 ```sh
-chmod +x postfix-setup.sh
-bash postfix-setup.sh
+chmod +x setup-postfix-relay.sh
+sudo bash setup-postfix-relay.sh
 ```
 
-**Step 3:** Follow the prompts. The script will ask for:
-- Your SMTP username
-- Your SMTP password
-- The domain you're using with your SMTP provider
-- A sender email address (press Enter to skip)
-- Your Postfix hostname
-- Your SMTP server address and port (e.g., `[smtp-relay.brevo.com]:587`)
-
-**Example output:**
-
-```sh
-root@cloud:/var/log# bash postfix-setup.sh
-[2024-09-18 06:04:42] Step 1: Make sure you have already set up your domain with your SMTP provider and added any necessary DNS records (like SPF, DKIM, and CNAME).
-Enter your SMTP Username: bitdoze1@gmail.com
-Enter your SMTP Password:
-Enter the domain you are using with your SMTP provider (e.g. example.com): bitdoze.ro
-Enter the sender email address (optional, press Enter to skip):
-Enter your Postfix hostname (e.g. yourdomain.com): bitdoze.ro
-Enter your SMTP server with port (e.g. [smtp.provider.com]:587): [smtp-relay.brevo.com]:587
-[2024-09-18 06:05:20] Step 2: Updating system and installing Postfix...
-[2024-09-18 06:05:23] Step 3: Configuring Postfix...
-[2024-09-18 06:05:23] Backed up /etc/postfix/main.cf to /etc/postfix/main.cf.bak
-[2024-09-18 06:05:23] Step 4: Creating /etc/postfix/sasl_passwd file with SMTP credentials...
-[2024-09-18 06:05:23] Backed up /etc/postfix/sasl_passwd to /etc/postfix/sasl_passwd.bak
-[2024-09-18 06:05:23] Securing /etc/postfix/sasl_passwd and creating hash...
-[2024-09-18 06:05:25] Step 5: Configuring sender address settings...
-[2024-09-18 06:05:25] Resetting sender address configuration...
-[2024-09-18 06:05:25] Step 6: Configuring /etc/mailname...
-[2024-09-18 06:05:25] Backed up /etc/mailname to /etc/mailname.bak
-[2024-09-18 06:05:25] Step 7: Restarting Postfix...
-postfix/postfix-script: refreshing the Postfix mail system
-[2024-09-18 06:05:27] All done! Postfix has been configured with your SMTP settings.
-```
-
-**Verify:** After the script completes, run `systemctl status postfix`. It should show `active`. Send a test email (see the testing section below) to confirm delivery.
-
-### What the script does
-
-The script automates these steps:
-
-1. **Backs up existing config files**: creates `.bak` copies of `main.cf`, `sasl_passwd`, and `mailname` before touching them. If something goes wrong, you can roll back.
-2. **Installs required packages**: runs `apt update` and installs `mailutils` (and `libsasl2-modules` if the script has been updated).
-3. **Configures main.cf**: sets relayhost, SASL auth, TLS, and other relay settings.
-4. **Creates SASL credentials**: writes the `sasl_passwd` file, sets permissions to `0600`, and generates the lookup table with `postmap`.
-5. **Optional sender rewriting**: if you provide a sender email, sets up `sender_canonical` and `smtp_header_checks` so all outgoing mail uses that address.
-6. **Restarts Postfix**: applies the new configuration.
-
-Throughout the process, the script logs each step and checks for errors. If anything fails, it stops and reports the issue rather than continuing with a broken config.
+After the script exits, check `sudo systemctl status postfix --no-pager` and send a test message using the verification steps below.
 
 </Tab>
 </Tabs>
 
-YouTube embed of the one-click setup walkthrough:
+YouTube walkthrough of the Postfix setup workflow:
 
 <YouTubeEmbed
   url="https://www.youtube.com/embed/lEPuB0Eh8Sg"
   label="Postfix 1 Click Setup"
 />
 
-## Port 465 with implicit TLS (optional)
-
-Port 587 with STARTTLS is the most common and well-tested setup. But many providers (including Brevo) also support **port 465 with implicit TLS** (sometimes called SMTPS or wrappermode). RFC 8314 now recommends port 465 for implicit TLS alongside 587 for STARTTLS.
-
-To use port 465, change your relayhost and add one line to `main.cf`:
-
-```sh
-relayhost = [smtp-relay.brevo.com]:465
-smtp_tls_wrappermode = yes
-```
-
-That's it. The rest of the config stays the same.
-
-<Notice type="info" title="Stick with port 587 unless your provider requires 465">
-Port 587 with STARTTLS is the most widely tested combination. Port 465 works on modern Postfix versions, but some older distributions have quirks with wrappermode. Default to 587 unless your provider specifically requires 465.
+<Notice type="warning" title="Video script note">
+The older 2024 script shown in the video used `smtp_tls_security_level = may` and `hash:` tables without installing `postfix-lmdb` or `libsasl2-modules` explicitly. Use the hardened inline script or manual configuration above instead so TLS verification and LMDB credentials stay locked down.
 </Notice>
 
-## Testing and verifying your Postfix SMTP relay
+## Port 465 with implicit TLS
 
-After configuration (whether manual or script), verify everything works before trusting it for real email.
+RFC 8314 recommends implicit TLS on port `465` (`submissions`) for mail submission because the client starts encryption before sending any SMTP command. External relays widely support port `587` with STARTTLS.
 
-### Send a test email
+In Postfix, `smtp_tls_wrappermode = yes` **requires** `smtp_tls_security_level = encrypt` or stronger (`verify` or `secure`). If you leave `smtp_tls_security_level = may`, Postfix logs `warning: smtp_tls_wrappermode requires "smtp_tls_security_level = encrypt" (or stronger)` and defers every message in the queue.
 
-```sh
-echo "Postfix relay test" | mail -s "Test Email" recipient@example.com
+To relay over port `465` with verified TLS, update `/etc/postfix/main.cf`:
+
+```ini
+relayhost = [smtp-relay.brevo.com]:465
+smtp_tls_wrappermode = yes
+smtp_tls_security_level = verify
+smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
 ```
 
-With a custom sender address:
+Update `/etc/postfix/sasl_passwd` to match port `465`, rebuild the LMDB table, and restart Postfix:
 
 ```sh
-echo "Postfix relay test" | mail -s "Test Email" -r sender@yourdomain.com recipient@example.com
+# In /etc/postfix/sasl_passwd:
+# [smtp-relay.brevo.com]:465 your_username:your_smtp_key_or_password
+
+sudo chmod 0600 /etc/postfix/sasl_passwd
+sudo postmap lmdb:/etc/postfix/sasl_passwd
+sudo postfix check && sudo systemctl restart postfix
 ```
 
-Replace `recipient@example.com` with an address you can check.
+<Notice type="info" title="Port 587 vs port 465 on cloud VPS hosts">
+Remember that providers such as Hetzner Cloud block outbound port 465 by default while leaving port 587 open. Test reachability with `nc -zv your-relay-host 465` before switching from port 587.
+</Notice>
 
-### Check the mail log
+## Testing, queue inspection, and rollback
 
-Watch the log in real time while sending:
+Verify authentication, TLS certificate validation, and queue drainage before trusting the server for production alerts.
+
+### Send a test email and verify TLS in the log
+
+Send a plain test message through `mail`:
 
 ```sh
-tail -f /var/log/mail.log
+echo "Postfix TLS relay test" | mail -s "Verified TLS Relay Test" recipient@example.com
 ```
 
-Or check recent entries:
+Or specify a verified sender address explicitly:
 
 ```sh
-tail -100 /var/log/mail.log
+echo "Postfix TLS relay test" | mail -s "Verified TLS Relay Test" -r alerts@yourdomain.com recipient@example.com
 ```
 
-A successful delivery looks like:
+Check the Postfix log via `/var/log/mail.log` or `journalctl`:
 
 ```sh
-Jul 17 10:30:45 hostname postfix/smtp[12345]: 1AB2C3D4E5F: to=<recipient@example.com>, relay=smtp-relay.brevo.com[1.2.3.4]:587, delay=0.8, delays=0.02/0.00/0.5/0.28, dsn=2.0.0, status=sent (250 2.0.0 OK 1234567890abcdef)
+sudo grep -E 'Verified TLS|status=sent' /var/log/mail.log | tail -n 10
+# Or on systems logging only to systemd-journald:
+sudo journalctl -u postfix -n 40 --no-pager
 ```
 
-The key is `status=sent`. If you see `status=bounced`, `status=deferred`, or `status=failed`, read the error message that follows. It usually tells you exactly what's wrong.
+With `smtp_tls_loglevel = 1` and `smtp_tls_security_level = verify`, a healthy delivery prints both a verified TLS handshake and `status=sent`:
 
-You can also use `journalctl`:
-
-```sh
-journalctl -u postfix -f
+```text
+Dec 13 10:23:55 app01 postfix/smtp[3377]: Verified TLS connection established to smtp-relay.example.test[172.23.0.3]:587: TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits) key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256
+Dec 13 10:23:55 app01 postfix/smtp[3377]: 799A8702149: to=<ops@example.test>, relay=smtp-relay.example.test[172.23.0.3]:587, delay=0.14, delays=0.02/0.06/0.05/0.01, dsn=2.0.0, status=sent (250 2.0.0 Ok: queued as 3krcn1QhiQrosj0tN5lz0G)
 ```
 
-### Verify deliverability
+Seeing `Verified TLS connection established` proves that Postfix verified both the certificate chain against `/etc/ssl/certs/ca-certificates.crt` and the relay hostname. If you see `Untrusted TLS connection established`, Postfix is running at `may` or `encrypt`, not `verify`.
 
-1. **Send to multiple domains**: test with Gmail, Outlook, and Yahoo. Each has different spam filters.
-2. **Check spam folders**: even with correct config, new domains/IPs sometimes land in spam until reputation builds up.
-3. **Use mail-tester.com**: send a test email to the address they give you, then check their score. They'll flag SPF/DKIM/DMARC issues, blacklists, and content problems.
-4. **Check IP reputation**: use MXToolbox to verify your VPS IP isn't on any blacklists (this is separate from your SMTP provider's reputation).
+![Terminal verification on Ubuntu 24.04 with Postfix 3.8.6 showing cyrus SASL, lmdb map support, 0600 sasl_passwd permissions, Verified TLSv1.3 log, status=sent, and empty queue](../../assets/images/24/09/postfix-external-smtp-verify.webp)
 
-## Troubleshooting common Postfix SMTP relay errors
+*Live Ubuntu 24.04.5 LTS verification output: Postfix 3.8.6 confirms `cyrus` SASL, `lmdb`, `0600` credential permissions, `Verified TLS` over TLSv1.3, `status=sent`, and an empty queue.*
 
-This is the section I wish existed when I first set up Postfix relay. Here are the errors you're most likely to hit.
+In a local staging lab using Mailpit as an authenticated STARTTLS target, the received message confirms both SASL authentication (`relay-user`) and rewritten sender headers (`noreply@example.test`):
 
-### "No worthy mechs found": SASL authentication failure
+![Mailpit web inbox showing relayed test message delivered via Postfix with Username relay-user and rewritten From address noreply@example.test](../../assets/images/24/09/postfix-external-smtp-mailpit-test.webp)
 
-**Symptom:** In `/var/log/mail.log`:
+*Relayed test messages received in a local authenticated STARTTLS Mailpit lab, confirming SASL login (`relay-user`) and sender header rewriting.*
+
+### Inspect and manage the Postfix queue
+
+Check whether Postfix holds any messages waiting for retry:
 
 ```sh
-warning: SASL authentication failure: No worthy mechs found
+postqueue -p
 ```
 
-**Cause:** `libsasl2-modules` is not installed. This is the most common failure for new Postfix relay setups.
-
-**Fix:**
+An empty queue prints `Mail queue is empty`. If Postfix defers messages after a temporary outage or wrong password, fix the underlying issue and force immediate redelivery:
 
 ```sh
-sudo apt install -y libsasl2-modules
+sudo postqueue -f
+```
+
+To remove a single stale test message by its queue ID from `postqueue -p`:
+
+```sh
+sudo postsuper -d <QUEUE_ID>
+```
+
+### Verify inbox deliverability
+
+1. **Test across providers:** Send test messages to Gmail, Outlook, and Yahoo to check spam filter placement on each network.
+2. **Inspect message headers:** Open "Show original" in Gmail and confirm `SPF: PASS`, `DKIM: PASS`, and `DMARC: PASS`.
+3. **Run mail-tester.com:** Send one message to the temporary address on mail-tester.com to catch missing alignment or formatting issues.
+
+### Roll back a broken configuration
+
+If a configuration change breaks local delivery, restore your backup directory, validate syntax, and restart Postfix:
+
+```sh
+BACKUP_DIR="/etc/postfix/backup-manual"  # or your script's backup-YYYYMMDD-HHMMSS path
+sudo cp -a "${BACKUP_DIR}/main.cf" /etc/postfix/main.cf
+sudo cp -a "${BACKUP_DIR}/mailname" /etc/mailname
+sudo postfix check
 sudo systemctl restart postfix
 ```
 
-Verify SASL mechanisms are available: `postconf -m | grep sasl`
-
-### "Authentication failed": wrong credentials
-
-**Symptom:** `SASL authentication failed` or `authentication failed` in the mail log.
-
-**Cause:** Incorrect username or password in `/etc/postfix/sasl_passwd`. Some providers (Brevo, Gmail) require app-specific passwords or SMTP keys, not your regular login password.
-
-**Fix:**
-
-1. Verify your credentials by logging into your provider's dashboard
-2. Check the sasl_passwd file: `sudo cat /etc/postfix/sasl_passwd`
-3. Regenerate the lookup table: `sudo postmap lmdb:/etc/postfix/sasl_passwd`
-4. Restart: `sudo systemctl restart postfix`
-
-### "Connection timed out": blocked SMTP ports
-
-<Notice type="warning" title="Budget VPS providers often block SMTP ports">
-Hetzner, OVH, Contabo, and many other providers block outbound port 587 and 465 by default. You'll need to open a support ticket asking them to unblock port 587 for your server. Some providers require you to have a paid account for a certain period before they'll unblock SMTP.
-</Notice>
-
-**Symptom:** `Connection timed out` or `Network is unreachable` in the mail log.
-
-**Cause:** Your VPS provider is blocking outbound SMTP traffic.
-
-**Fix:** Open a support ticket with your hosting provider asking to unblock port 587. To verify, test the connection: `nc -zv smtp-relay.brevo.com 587`
-
-### "Relay access denied"
-
-**Symptom:** `relay access denied` in the mail log.
-
-**Cause:** The `relayhost` directive is missing or misconfigured, or SASL authentication isn't working (Postfix tries to deliver directly and gets rejected by the recipient server).
-
-**Fix:** Verify `relayhost` is set in `/etc/postfix/main.cf`:
+If you are removing external relay credentials completely, delete both credential files afterward:
 
 ```sh
-postconf relayhost
+sudo rm -f /etc/postfix/sasl_passwd /etc/postfix/sasl_passwd.lmdb
 ```
 
-Should return something like `[smtp-relay.brevo.com]:587`. If empty, add it and restart Postfix.
+## Troubleshooting common Postfix SMTP relay errors
 
-### Emails landing in spam
+Most Postfix relay failures come down to five concrete log messages. Match the symptom in `/var/log/mail.log` or `journalctl -u postfix` to the exact fix below.
 
-**Symptom:** Emails are sent successfully (`status=sent` in the log) but recipients don't see them in their inbox.
+### "No worthy mechs found" (SASL authentication failure)
 
-**Cause:** Missing or incorrect SPF, DKIM, or DMARC DNS records. This is a DNS configuration issue, not a Postfix issue.
+**Symptom:**
 
-**Fix:**
+```text
+warning: SASL authentication failure: No worthy mechs found
+```
 
-1. Log into your SMTP provider's dashboard and check domain authentication status
-2. Verify SPF, DKIM, and DMARC records exist in your domain's DNS zone
-3. Use mail-tester.com to get a detailed deliverability report
-4. Check MXToolbox for DNS and blacklist issues
+**Cause:** Either `libsasl2-modules` (`libplain.so` and `liblogin.so`) is missing, or `smtp_sasl_tls_security_options` still inherits `noplaintext` from `smtp_sasl_security_options`, blocking PLAIN and LOGIN even inside TLS.
 
-## Conclusions
+**Fix:** Install `libsasl2-modules`, confirm `smtp_sasl_tls_security_options = noanonymous`, and restart Postfix:
 
-Configuring Postfix to relay through an external SMTP server is the reliable path for VPS email delivery. You get the flexibility of a local MTA without the pain of managing your own mail server reputation. Brevo remains my default recommendation for free-tier needs. 300 emails/day covers most workloads.
+```sh
+sudo apt install -y libsasl2-modules
+sudo postconf -e 'smtp_sasl_security_options = noplaintext, noanonymous'
+sudo postconf -e 'smtp_sasl_tls_security_options = noanonymous'
+sudo systemctl restart postfix
+postconf -A && ls /usr/lib/*/sasl2/lib{plain,login}.so*
+```
 
-Always test thoroughly before relying on the setup for production email. Check the mail log, verify deliverability across multiple providers, and make sure your DNS records are solid.
+### "SASL authentication failed" (535 5.7.8) and queue recovery
 
-If you also need to [send WordPress emails via SMTP](/send-emails-in-wordpress-zoho-smtp-fluentsmtp/), the same SMTP provider credentials work with plugins like FluentSMTP. For next steps on [securing your server](/bsi-security-report-docker-ufw/), see the Docker security guide, or [harden your Linux server](/secure-ssh-server-linux/) with the SSH hardening walkthrough.
+**Symptom:**
+
+```text
+dsn=4.7.8, status=deferred (SASL authentication failed; server smtp-relay.example.test said: 535 5.7.8 Authentication credentials invalid)
+```
+
+**Cause:** Wrong username, password, or provider API key in `/etc/postfix/sasl_passwd`, or forgetting to rebuild the `.lmdb` file after editing credentials. Providers such as Brevo and Amazon SES require dedicated SMTP credentials rather than your web console password.
+
+**Fix and recovery:** Check queued mail, update `/etc/postfix/sasl_passwd`, rebuild the LMDB table with `0600` permissions, reload Postfix, and flush the queue:
+
+```sh
+postqueue -p
+sudo nano /etc/postfix/sasl_passwd
+sudo chmod 0600 /etc/postfix/sasl_passwd
+sudo postmap lmdb:/etc/postfix/sasl_passwd
+sudo chmod 0600 /etc/postfix/sasl_passwd.lmdb
+sudo postfix reload
+sudo postqueue -f
+postqueue -p
+```
+
+Once `postqueue -f` finishes, `/var/log/mail.log` should show `status=sent` and `postqueue -p` should print `Mail queue is empty`.
+
+### Certificate verification errors under `verify`
+
+**Symptom:**
+
+```text
+Server certificate could not be verified
+```
+
+**Cause:** `ca-certificates` is missing or outdated, or `smtp_tls_CAfile` points to the wrong path. Otherwise `relayhost` uses an IP address or alias that does not match the relay certificate's Subject Alternative Name (SAN).
+
+
+**Fix:** Reinstall or refresh CA certificates, confirm `smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt`, and make sure `relayhost` uses the exact official SMTP hostname documented by your provider:
+
+```sh
+sudo apt install -y ca-certificates
+sudo update-ca-certificates
+postconf relayhost smtp_tls_CAfile smtp_tls_security_level
+```
+
+### "Connection timed out" (blocked outbound ports)
+
+**Symptom:** `Connection timed out` or `Network is unreachable` when Postfix connects to your relay.
+
+**Cause:** Your cloud provider or local firewall is blocking outbound TCP connections on the chosen port. Remember that Hetzner blocks ports `25` and `465` (leaving `587` open), Vultr and AWS EC2 block port `25`, and DigitalOcean blocks `25`, `465`, and `587`.
+
+**Fix:** Test port `587` (or alternate port `2525` on DigitalOcean) with `nc -zv your-relay-host 587`. Verify that UFW or nftables allows outbound traffic on that port, or open a support ticket if your host restricts it.
+
+### "Relay access denied" or immediate bounce with `postfix/error`
+
+**Symptom:** `Relay access denied` or `postfix/error: status=bounced ([your-relay]:587)` in `/var/log/mail.log`.
+
+**Cause:** `relayhost` is empty or you misspelled it, your config disables SASL, or the installer set Postfix to "Local only" mode, which sets `default_transport = error`.
+
+**Fix:** Check both parameters and reset `default_transport`:
+
+```sh
+postconf relayhost default_transport smtp_sasl_auth_enable
+sudo postconf -e 'default_transport = smtp'
+sudo postconf -e 'relay_transport = relay'
+sudo systemctl restart postfix
+```
+
+### Messages accepted (`status=sent`) but landing in spam
+
+**Symptom:** Postfix logs `dsn=2.0.0, status=sent`, yet messages land in the recipient's spam folder.
+
+**Cause:** Missing or misaligned SPF, DKIM, or DMARC DNS records, or sending from an unverified `From:` address such as `root@vps-hostname`.
+
+**Fix:** Verify your sending domain in your provider's dashboard and confirm SPF, DKIM, and DMARC records resolve publicly. Then enable sender canonical rewriting (Step 5 in the manual tab) so system emails use a verified address on your domain.
+
+## Next steps
+
+With verified TLS, TLS-only SASL authentication, and locked `0600` LMDB credentials in place, your VPS can queue and relay system emails reliably without exposing an inbound mail server.
+
+If you also run WordPress on the same host, reuse your provider credentials in the [WordPress SMTP setup guide with FluentSMTP](/send-emails-in-wordpress-zoho-smtp-fluentsmtp/). Next, lock down exposed container ports with our [Docker and UFW security guide](/bsi-security-report-docker-ufw/). You can also add intrusion prevention with [CrowdSec on Linux](/crowdsec-secure-server/) and harden remote access via the [SSH server hardening walkthrough](/secure-ssh-server-linux/).
 
 <Button text="Explore More Linux Guides" link="/linux-commands/" variant="solid" color="blue" size="md" icon="arrow-right" />
+
+## FAQ
+
+<Accordion label="Why is smtp_tls_security_level = may unsafe with an external SMTP relay?" group="faq">
+At `may`, Postfix falls back to an unencrypted connection if the relay does not advertise STARTTLS or a TLS handshake fails. When paired with global `smtp_sasl_security_options = noanonymous`, Postfix can send PLAIN or LOGIN credentials in cleartext. Use `smtp_tls_security_level = verify` with `smtp_sasl_security_options = noplaintext, noanonymous` and `smtp_sasl_tls_security_options = noanonymous` instead.
+</Accordion>
+
+<Accordion label="Why does Postfix log No worthy mechs found on Ubuntu or Debian?" group="faq">
+Ubuntu and Debian list `libsasl2-modules` only under Suggests for Postfix, so minimal servers lack `libplain.so` and `liblogin.so`. Install `libsasl2-modules`, confirm `smtp_sasl_tls_security_options = noanonymous` in `/etc/postfix/main.cf`, and restart Postfix. Verify with `postconf -A` (returns `cyrus`) and `ls /usr/lib/*/sasl2/lib{plain,login}.so*`.
+</Accordion>
+
+<Accordion label="Should I use lmdb or hash for /etc/postfix/sasl_passwd?" group="faq">
+Use `lmdb:` on modern Debian and Ubuntu systems after installing the `postfix-lmdb` package. Postfix treats LMDB as the long-term replacement for legacy Berkeley DB `hash:` tables. Always reference the map without the `.lmdb` suffix (`lmdb:/etc/postfix/sasl_passwd`) while managing permissions on both `/etc/postfix/sasl_passwd` and `/etc/postfix/sasl_passwd.lmdb`.
+</Accordion>
+
+<Accordion label="Why do I need chmod 0600 before running postmap?" group="faq">
+According to `postmap(1)`, newly generated lookup tables inherit the source file's group and other read permissions. If `/etc/postfix/sasl_passwd` is still `0644` when you run `postmap lmdb:/etc/postfix/sasl_passwd`, the resulting `sasl_passwd.lmdb` file can remain readable by other local users. Set `chown root:root` and `chmod 0600` before running `postmap`, then confirm both files with `ls -l /etc/postfix/sasl_passwd*`.
+</Accordion>
+
+<Accordion label="Does Postfix port 465 implicit TLS work with smtp_tls_security_level = may?" group="faq">
+No. Postfix requires `smtp_tls_security_level = encrypt` or stronger (`verify` or `secure`) whenever you set `smtp_tls_wrappermode = yes`. Under `may`, Postfix logs a warning and defers every message in the queue. Set `smtp_tls_security_level = verify` alongside `smtp_tls_wrappermode = yes` and `relayhost = [your-provider]:465`.
+</Accordion>
+
+<Accordion label="Which VPS providers block outbound SMTP port 587?" group="faq">
+DigitalOcean blocks outbound ports `25`, `465`, and `587` by default on all Droplets, and OVHcloud blocks all SMTP ports on Local Zone VPS instances. Hetzner Cloud blocks ports `25` and `465` while leaving port `587` open, and Vultr and AWS EC2 restrict only port `25`. Contabo does not restrict outbound ports by default; always verify with `nc -zv your-relay-host 587`.
+</Accordion>
+
+<Accordion label="How do I flush deferred emails after fixing an SMTP password?" group="faq">
+Update `/etc/postfix/sasl_passwd` with the correct credentials, confirm `0600` permissions, and rebuild the lookup table with `sudo postmap lmdb:/etc/postfix/sasl_passwd`. Run `sudo postfix reload` so Postfix picks up the change, then run `sudo postqueue -f` to flush deferred messages immediately. Confirm delivery by checking `postqueue -p` and `/var/log/mail.log`.
+</Accordion>

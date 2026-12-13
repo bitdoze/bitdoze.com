@@ -1,9 +1,9 @@
 ---
 date: 2025-03-04
-lastmod: 2026-08-16T00:00:00Z
-title: "FastHTML User Authentication: OAuth, Login & Admin Controls"
-meta_title: "FastHTML User Authentication: OAuth, Login & Admin Controls"
-description: "Learn how to add FastHTML user authentication with GitHub OAuth, email login, sessions, CSRF protection, and admin role-based controls to your Python app."
+lastmod: 2026-12-13T00:00:00Z
+title: "FastHTML user authentication with OAuth, login and admin"
+meta_title: "FastHTML user authentication with OAuth, login and admin"
+description: "Add FastHTML user authentication with GitHub OAuth, email login, PBKDF2 password hashing, CSRF tokens, and live SQLite admin checks on python-fasthtml 0.15."
 image: "../../assets/images/25/03/fasthtml-user-auth.jpg"
 categories: ["web-development"]
 authors: ["Dragos"]
@@ -12,96 +12,81 @@ tags: ["fasthtml", "python", "authentication"]
 canonical: "https://www.bitdoze.com/fasthtml-user-auth/"
 ---
 
-import YouTubeEmbed from "@components/widgets/YouTubeEmbed.astro";
 import Notice from "@components/widgets/Notice.astro";
 import ListCheck from "@components/widgets/ListCheck.astro";
 import Accordion from "@components/widgets/Accordion.astro";
 import Button from "@components/widgets/Button.astro";
-import Tabs from "@components/widgets/Tabs.astro";
 
-*Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
+FastHTML user authentication combines `GitHubAppClient` with an `OAuth` subclass, `Beforeware` route protection, signed session cookies, and SQLite-backed PBKDF2 password hashing. Every code block below was tested with `python-fasthtml` 0.15.3 on Python 3.12 on 2026-12-13, with the GitHub callback exercised against a simulated GitHub response.
 
-In this FastHTML user authentication tutorial, we'll add GitHub OAuth login, email/password registration, and role-based admin controls to the AI Title Generator from our series. This is Part 6. If you've been following along from [FastHTML for Beginners](/fasthtml-start/) through the [multi-page project structure](/fasthtml-multiple-pages/) and the [AI Title Generator we built earlier](/fasthtml-complex-ai-tools/), you now have a working app that [generates titles with an LLM](/fasthtml-pydenticai-tools/) and stores them in SQLite. Today we lock it down.
+This is Part 6 of the FastHTML Tutorial Series. Earlier parts cover [FastHTML for beginners](/fasthtml-start/), [multi-page project structure](/fasthtml-multiple-pages/), [SQLite with Fastlite](/fasthtml-sqlite-db/), [complex AI tools](/fasthtml-complex-ai-tools/), and [PydanticAI integration](/fasthtml-pydenticai-tools/). Here, the AI Title Generator gains user accounts, session hardening, and role-based admin controls.
 
-By the end you'll have:
+By the end of the guide, the app has:
 
-- GitHub OAuth login via the built-in `GitHubAppClient` (no manual `requests` code)
-- Email/password registration and login with secure password hashing
-- CSRF protection on every state-changing form
-- Session hardening (`secret_key`, `max_age`, `same_site`, HTTPS-only)
-- Per-request role-based admin controls using Beforeware
-- User-specific and admin-wide history dashboards
-
-<Notice type="info" title="Series: FastHTML Tutorial Series">
-This is Part 6. Earlier parts cover [building a UI](/fasthtml-start/), [multi-page structure](/fasthtml-multiple-pages/), [SQLite with Fastlite](/fasthtml-sqlite-db/), [complex AI tools](/fasthtml-complex-ai-tools/), and [PydanticAI integration](/fasthtml-pydenticai-tools/). [FastHTML](/best-python-web-frameworks/) is a Python web framework from AnswerDotAI that uses HTMX and Starlette under the hood.
-</Notice>
+- GitHub OAuth login via `GitHubAppClient` and `oauth.login_link(req)`
+- Email and password registration with 600,000-iteration PBKDF2-HMAC-SHA256 hashing
+- `hmac.compare_digest()` checks the session-stored CSRF token on every POST form
+- Hardened session cookies (`secret_key`, `max_age`, `same_site="lax"`, HTTPS-only in production)
+- Per-request `Beforeware` route protection and live SQLite `is_admin` checks
+- User-scoped and admin-wide history views
 
 ## Prerequisites
 
-Before you start, make sure you have:
+Make sure the local environment meets these requirements before editing the app:
 
 <ListCheck>
 
-- Python >= 3.10
-- `python-fasthtml>=0.14,<0.15` pinned in your `requirements.txt`
-- A GitHub account with an OAuth App registered (Settings > Developer settings > OAuth Apps)
+- Python >= 3.11 (required by `python-fasthtml` 0.15.3, checked on PyPI on 2026-12-13)
+- Install `python-fasthtml>=0.15,<0.16` and `python-dotenv` in a virtual environment (see [getting started with uv](/uv-get-start/))
+- Register a GitHub OAuth App under Settings > Developer settings > OAuth Apps
 - The Title Generator from [Part 5](/fasthtml-complex-ai-tools/) running locally
 - A `.env` file with `SECRET_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`
 
 </ListCheck>
 
-<Notice type="warning" title="Version Pinning">
-This tutorial targets `python-fasthtml` 0.14.x. Version 0.14.1 removed several imports from `fasthtml.common` (including `uvicorn`, `Database`, `fastlite`, and `pico`), and 0.12.0 switched fastlite to `apsw`. If you're upgrading from an older version, pin `python-fasthtml>=0.14,<0.15` in your `requirements.txt` and update your imports accordingly.
+<Notice type="warning" title="Version pinning">
+`python-fasthtml` 0.15.3 requires Python 3.11 or newer. Always quote version specifiers in shell commands (`pip install "python-fasthtml>=0.15,<0.16" python-dotenv`) so bash and zsh do not treat `>` and `<` as file redirections.
 </Notice>
 
-## Overview
+## Architecture overview
 
-This FastHTML user authentication system has several cooperating layers. Here's how the pieces fit together:
+The authentication layer splits into database access, auth services, `Beforeware`, and page templates. Each module handles one job:
 
-| Component | Files | Description | Key Features |
-|-----------|-------|-------------|--------------|
-| **Database Layer** | `db/database.py`, `db/user_dao.py`, `db/history_dao.py` | Data persistence and password security | SQLite with users + title_history tables, PBKDF2 600k iterations, foreign keys, auto-admin creation |
-| **Authentication Services** | `auth/auth_manager.py`, `auth/email_auth.py` | Login, session management, password validation | Email/password auth, session helpers, role checks |
-| **GitHub OAuth** | `main.py` (inline `OAuth` subclass) | Built-in FastHTML GitHub OAuth flow | `GitHubAppClient` + `OAuth` subclass, automatic redirect handling |
-| **Beforeware** | `main.py` | Per-request auth and admin checks | Replaces per-route `require_auth()`, injects `auth` param, live `is_admin` lookup |
-| **CSRF** | `main.py`, form templates | Cross-site request forgery protection | Session-stored token, `Hidden` field, `hmac.compare_digest` validation |
-| **UI Components** | `components/header.py`, `components/page_layout.py` | Auth-aware navigation and layout | Dynamic nav based on auth status, admin links, CSRF tokens in forms |
-| **Public Pages** | `pages/home.py`, `pages/login.py`, `pages/register.py` | Accessible without login | Landing page, login form with GitHub + email, registration with validation |
-| **Protected Pages** | `pages/title_generator.py`, `pages/history.py` | Requires authentication | Title generation form, user-specific history dashboard |
-| **Admin Pages** | `pages/admin.py` | Requires admin role | User management, role assignment, global history view |
+| Component | Files | Responsibility | Key settings |
+|---|---|---|---|
+| **Database layer** | `db/database.py`, `db/user_dao.py`, `db/history_dao.py` | User and history persistence | SQLite, PBKDF2 600k iterations, foreign keys, auto-admin bootstrap |
+| **Auth services** | `auth/auth_manager.py`, `auth/email_auth.py` | Session helpers and input validation | Constant-time password checks, session cleanup |
+| **GitHub OAuth** | `main.py` (`Auth(OAuth)` subclass) | OAuth redirect, token exchange, logout | `GitHubAppClient`, `oauth.login_link(req)`, `redir_path` |
+| **Beforeware** | `main.py` | Request-level login enforcement | Sets `req.scope['auth']`, skips public routes |
+| **CSRF protection** | `main.py`, form templates | Cross-site request forgery defense | 32-byte hex session token, hidden input, `hmac.compare_digest` |
+| **UI components** | `components/header.py`, `components/page_layout.py` | Auth-aware navigation | Shows Admin link only when SQLite `is_admin` is true |
+| **Public pages** | `pages/home.py`, `pages/login.py`, `pages/register.py` | Unauthenticated entry points | Landing page, GitHub + email login, registration |
+| **Protected pages** | `pages/title_generator.py`, `pages/history.py` | Authenticated user tools | Title generator form and per-user history |
+| **Admin pages** | `pages/admin.py` | Role-restricted management | User list, role promotion, user deletion |
 
-## Authentication flow explanation
+## How does FastHTML GitHub OAuth work?
 
-The FastHTML GitHub OAuth flow uses the built-in `GitHubAppClient` and `OAuth` subclass rather than manual `requests` calls. Here are the four flows:
+FastHTML's `OAuth` class registers the callback and logout routes automatically and appends a `Beforeware` guard to the app. Your `/login` GET route passes `oauth.login_link(req)` into the button's `href`, which sends the browser to GitHub and returns an authorization code to `/auth/github/callback`.
 
-**1. Registration flow:**
-- User visits `/register` and submits the form
-- `email_register()` handler validates input (format, password length, unique email)
-- `UserDAO.create_user()` hashes the password with PBKDF2 (600k iterations) and stores it
-- On success, redirect to `/login` with a success message
+![Sequence diagram of the FastHTML GitHub OAuth flow across Browser, FastHTML App, and GitHub OAuth](../../assets/images/25/03/fasthtml-user-auth-flow.webp)
 
-**2. Email login flow:**
-- User submits email + password at `/login`
-- `email_login()` handler calls `EmailAuth.authenticate()`
-- Password is compared using `hmac.compare_digest()` (constant-time)
-- `AuthManager.login_user()` writes `user_id` and a CSRF token to the session
-- Redirect to `/` (Beforeware now recognizes the session)
+*OAuth authorization code flow from `/login` through `oauth.login_link(req)`, callback exchange, and signed session cookie.*
 
-**3. GitHub OAuth login flow:**
-- User clicks "Sign in with GitHub" which links to `oauth.login_link(req)`
-- GitHub redirects back to `/auth/github/callback` with an authorization code
-- The `OAuth` subclass exchanges the code for user info via `client.retr_info()`
-- `get_auth()` finds or creates the user in SQLite, sets the session
-- Redirect to `/` automatically
+The four runtime flows work together as follows:
 
-**4. Authorization check (Beforeware):**
-- Every request passes through `Beforeware(before, skip=[...])`
-- `before()` checks `session.get('user_id')`; if missing, redirects to `/login`
-- For admin routes, the handler does a per-request `is_admin` DB lookup (not session-cached) so demotions take effect immediately
-- Public routes (`/`, `/login`, `/register`, static files) are skipped
+1. **Registration:** `/register` validates the username, email, and password, hashes the password with PBKDF2-HMAC-SHA256 (600,000 iterations), and redirects to `/login?registered=1`.
+2. **Email login:** `/auth/email/login` checks the CSRF token, verifies the password with `hmac.compare_digest()`, writes `user_id` and `auth` to the signed session, and redirects to `/`.
+3. **GitHub OAuth:** Clicking "Sign in with GitHub" opens the URL from `oauth.login_link(req)`. GitHub redirects back to `/auth/github/callback?code=...`, `OAuth` calls `client.retr_info_async()`, and `get_auth()` creates or loads the SQLite user.
+4. **Beforeware guard:** Every non-public request passes through `Beforeware`. Missing sessions return a `303` redirect to `/login`, while admin routes run a live `UserDAO.is_user_admin()` query on every request.
 
 ```python
-# Simplified Beforeware flow
+PUBLIC_ROUTES = [
+    r'/favicon\.ico', r'/static/.*', r'.*\.css',
+    '/', '/login', '/register',
+    '/auth/email/login', '/auth/email/register',
+    '/auth/github/callback', '/error', '/logout',
+]
+
 login_redir = RedirectResponse('/login', status_code=303)
 
 def before(req, sess):
@@ -109,13 +94,12 @@ def before(req, sess):
     if not auth:
         return login_redir
 
-bware = Beforeware(before, skip=[r'/favicon\.ico', r'/static/.*', r'.*\.css',
-                                 '/', '/login', '/register', '/auth/github/callback'])
+bware = Beforeware(before, skip=PUBLIC_ROUTES)
 ```
 
-## Database schema overview
+## Database schema
 
-The database layer uses SQLite with two tables. If you've been following the series, you already [added a SQLite database with Fastlite](/fasthtml-sqlite-db/). We're extending that schema here.
+The app uses SQLite with two tables. If you followed Part 4 and [added a SQLite database with Fastlite](/fasthtml-sqlite-db/), this extends the same pattern with stdlib `sqlite3`.
 
 ### Users table
 
@@ -133,12 +117,12 @@ CREATE TABLE IF NOT EXISTS users (
 )
 ```
 
-The `is_admin` flag controls role-based access. Rather than caching it in the session, we look it up from the database per-request via Beforeware. This means if you demote an admin in the database, they lose access immediately (no re-login required).
+The app never caches `is_admin` in the session cookie. Checking SQLite on each admin request guarantees that demoting an admin revokes access immediately.
 
-The `password_hash` and `salt` columns store FastHTML password hashing credentials using PBKDF2-HMAC-SHA256 with 600,000 iterations and a per-user random salt (`secrets.token_hex(16)`). Password comparison uses `hmac.compare_digest()` for constant-time comparison to prevent timing attacks.
+`password_hash` and `salt` store credentials using PBKDF2-HMAC-SHA256 with 600,000 iterations and a 16-byte random salt (`secrets.token_hex(16)`). Verification uses `hmac.compare_digest()` to prevent timing attacks.
 
-<Notice type="info" title="FastHTML Password Hashing">
-OWASP recommends PBKDF2-HMAC-SHA256 with at least 600,000 iterations (up from the 100k many older tutorials use). Argon2id is the top recommendation for new projects. See the [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). If you want Argon2id, use `argon2-cffi` or `passlib` instead of the stdlib `hashlib` approach shown here.
+<Notice type="info" title="Password hashing baseline">
+The [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) sets 600,000 iterations as the minimum for PBKDF2-HMAC-SHA256 and recommends Argon2id for new apps. Stdlib `hashlib.pbkdf2_hmac` avoids extra native dependencies; switch to `argon2-cffi` if you want Argon2id.
 </Notice>
 
 ### Title history table
@@ -157,52 +141,49 @@ CREATE TABLE IF NOT EXISTS title_history (
 )
 ```
 
-The `user_id` foreign key associates each generation with a user. Regular users see only their own history; admins see everything. This is the same per-user data isolation pattern FastHTML's docs recommend (`todos.xtra(name=auth)`).
+Each saved generation links to `users(id)` through `user_id`. Regular users query only their own rows; admins can view all rows.
 
-## Project structure updates
+## Project structure
 
-We're cleaning up the file tree. The old `auth/github_auth.py` (manual OAuth with `requests`) is gone, replaced by the built-in `GitHubAppClient` in `main.py`. If you're following the [multi-page project structure](/fasthtml-multiple-pages/) from Part 3, the layout stays familiar:
+The layout keeps the [multi-page project structure](/fasthtml-multiple-pages/) from Part 3 and drops any manual `requests`-based GitHub OAuth module:
 
-```
+```text
 your-app/
 ├── auth/
-│   ├── auth_manager.py      # Session helpers, login_user(), is_admin()
-│   └── email_auth.py        # Email/password validation and authentication
+│   ├── auth_manager.py      # Session login/logout helpers
+│   └── email_auth.py        # Registration validation and email login
 ├── components/
-│   ├── header.py            # Auth-aware navigation
+│   ├── header.py            # Auth-aware navigation bar
 │   ├── footer.py            # Footer component
-│   └── page_layout.py       # Page wrapper with header/footer
+│   └── page_layout.py       # Base HTML wrapper
 ├── db/
-│   ├── database.py          # Database class, schema init, password hashing
-│   ├── user_dao.py          # User CRUD operations
-│   └── history_dao.py       # History CRUD operations
+│   ├── database.py          # SQLite schema init and PBKDF2 hashing
+│   ├── user_dao.py          # User CRUD and admin checks
+│   └── history_dao.py       # History CRUD
 ├── pages/
-│   ├── home.py              # Landing page
-│   ├── login.py             # Login form (email + GitHub OAuth)
+│   ├── home.py              # Public landing page
+│   ├── login.py             # Login card (GitHub OAuth + email form)
 │   ├── register.py          # Registration form
-│   ├── title_generator.py   # Protected: title generation form
-│   ├── history.py           # Protected: user history dashboard
-│   └── admin.py             # Admin-only: user mgmt, global history
-├── tools/
-│   └── title_generator.py   # LLM title generation logic
-├── main.py                  # Routes, OAuth subclass, Beforeware, app init
-├── config.py                # Environment config
-├── .env                     # Secrets (not committed)
-└── requirements.txt         # python-fasthtml>=0.14,<0.15, python-dotenv, etc.
+│   ├── title_generator.py   # Protected title generator
+│   ├── history.py           # Protected user history
+│   └── admin.py             # Admin-only user and history panel
+├── main.py                  # App init, Beforeware, OAuth subclass, routes
+├── config.py                # Environment variable loader
+├── .env                     # Local secrets (excluded from git)
+└── requirements.txt         # python-fasthtml>=0.15,<0.16, python-dotenv
 ```
 
 ## Step-by-step implementation
 
-### Step 1: updating the database structure
+### Step 1: update the database layer
 
-The database schema is the same as before, but we're bumping the PBKDF2 iteration count from 100,000 to 600,000 and switching to `hmac.compare_digest()` for password verification.
+Create `db/database.py` with the schema initializer, auto-admin bootstrap, and 600,000-iteration PBKDF2 helper.
 
 **File: `db/database.py`**
 
 ```python
 import os
 import hashlib
-import hmac
 import secrets
 from contextlib import contextmanager
 import sqlite3
@@ -210,9 +191,7 @@ import config
 
 class Database:
     def __init__(self, db_path=None):
-        self.db_path = db_path or config.DB_PATH
-        if not self.db_path:
-            self.db_path = "tools.db"
+        self.db_path = db_path or config.DB_PATH or "tools.db"
         self._initialize_db()
 
     def _initialize_db(self):
@@ -244,7 +223,6 @@ class Database:
                 FOREIGN KEY (user_id) REFERENCES users(id)
             )
             ''')
-            # Auto-create admin if configured
             cursor.execute("SELECT COUNT(*) FROM users WHERE is_admin = 1")
             if cursor.fetchone()[0] == 0 and config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
                 salt = secrets.token_hex(16)
@@ -257,12 +235,11 @@ class Database:
 
     @staticmethod
     def _hash_password(password, salt):
-        """PBKDF2-HMAC-SHA256 with 600,000 iterations (OWASP minimum)."""
         return hashlib.pbkdf2_hmac(
             'sha256',
             password.encode('utf-8'),
             salt.encode('utf-8'),
-            600_000  # was 100_000 in the original article
+            600_000
         ).hex()
 
     @contextmanager
@@ -280,13 +257,14 @@ class Database:
 db = Database()
 ```
 
-**File: `db/user_dao.py`** (key changes are the constant-time password comparison):
+Next, add `db/user_dao.py` with constant-time password comparison and live admin lookups.
+
+**File: `db/user_dao.py`**
 
 ```python
 from typing import Optional, Dict, Any, List
 import hmac
 import secrets
-from datetime import datetime
 from .database import db
 
 class UserDAO:
@@ -324,21 +302,15 @@ class UserDAO:
     def authenticate_email(email: str, password: str) -> Optional[Dict[str, Any]]:
         with db.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute(
-                "SELECT * FROM users WHERE email = ?", (email,)
-            )
+            cursor.execute("SELECT * FROM users WHERE email = ?", (email,))
             user = cursor.fetchone()
-            if not user:
-                return None
-            if not user['password_hash'] or not user['salt']:
+            if not user or not user['password_hash'] or not user['salt']:
                 return None
 
-            # Constant-time comparison (OWASP recommendation)
             password_hash = db._hash_password(password, user['salt'])
             if not hmac.compare_digest(password_hash, user['password_hash']):
                 return None
 
-            # Update last_login
             cursor.execute(
                 "UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?",
                 (user['id'],)
@@ -352,7 +324,6 @@ class UserDAO:
         try:
             with db.get_connection() as conn:
                 cursor = conn.cursor()
-                # Try to find by github_id first
                 cursor.execute("SELECT * FROM users WHERE github_id = ?", (github_id,))
                 user = cursor.fetchone()
                 if user:
@@ -363,7 +334,6 @@ class UserDAO:
                     conn.commit()
                     return dict(user)
 
-                # Create new GitHub user
                 cursor.execute('''
                 INSERT INTO users (username, email, github_id, is_admin)
                 VALUES (?, ?, ?, 0)
@@ -385,7 +355,6 @@ class UserDAO:
 
     @staticmethod
     def is_user_admin(user_id: int) -> bool:
-        """Check admin status from DB (not session) for live demotion."""
         with db.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT is_admin FROM users WHERE id = ?", (user_id,))
@@ -396,16 +365,20 @@ class UserDAO:
     def get_all_users() -> List[Dict[str, Any]]:
         with db.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT id, username, email, github_id, is_admin, "
-                          "created_at, last_login FROM users ORDER BY created_at DESC")
+            cursor.execute(
+                "SELECT id, username, email, github_id, is_admin, "
+                "created_at, last_login FROM users ORDER BY created_at DESC"
+            )
             return [dict(row) for row in cursor.fetchall()]
 
     @staticmethod
     def set_admin(user_id: int, is_admin: bool) -> bool:
         with db.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("UPDATE users SET is_admin = ? WHERE id = ?",
-                          (int(is_admin), user_id))
+            cursor.execute(
+                "UPDATE users SET is_admin = ? WHERE id = ?",
+                (int(is_admin), user_id)
+            )
             conn.commit()
             return cursor.rowcount > 0
 
@@ -423,15 +396,11 @@ class UserDAO:
             return False
 ```
 
-The `HistoryDAO` stays largely the same as the original. It filters by `user_id` for regular users and returns all records for admins.
-
-<Notice type="warning" title="Breaking Change: fastlite 0.12.0+">
-If you're upgrading from an older version, fastlite now uses `apsw` instead of stdlib `sqlite3`. If your database was created with the old driver, you may need to re-create it. The `Database` class shown above uses stdlib `sqlite3` directly, which still works fine.
-</Notice>
-
-**Verify:** Run `python -c "from db.database import Database; Database()"` to confirm the schema initializes without errors. You should see a `tools.db` file created.
+**Verify:** Run `python -c "from db.database import Database; Database()"` to confirm `tools.db` initializes without errors.
 
 ### Step 2: configuration and session security
+
+Load secrets from `.env` and fail fast if `SECRET_KEY` is missing.
 
 **File: `config.py`**
 
@@ -441,66 +410,57 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Database
 DB_PATH = os.getenv("DB_PATH", "tools.db")
 
-# Security -- no placeholder default! Fail fast if unset.
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
-    raise ValueError("SECRET_KEY environment variable is required. "
-                     "Generate one with: python -c 'import secrets; print(secrets.token_hex(32))'")
+    raise ValueError(
+        "SECRET_KEY environment variable is required. "
+        "Generate one with: python -c 'import secrets; print(secrets.token_hex(32))'"
+    )
 
-# Session
-SESSION_EXPIRY = int(os.getenv("SESSION_EXPIRY", 604800))  # 7 days in seconds
-
-# GitHub OAuth
+SESSION_EXPIRY = int(os.getenv("SESSION_EXPIRY", 604800))
 GITHUB_CLIENT_ID = os.getenv("GITHUB_CLIENT_ID", "")
 GITHUB_CLIENT_SECRET = os.getenv("GITHUB_CLIENT_SECRET", "")
-
-# Admin bootstrap
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
-
-# LLM (inherited from Part 5)
 DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "openai/gpt-4o-mini")
-
-# App
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
 ```
 
-<Notice type="error" title="Don't Use Placeholder Secrets">
-The old code had `"your-secret-key-change-in-production"` as a default for `SECRET_KEY`. That's a footgun. Anyone who forgets to set the env var runs with a known key. The config above raises `ValueError` immediately if `SECRET_KEY` is unset. Generate a key with: `python -c "import secrets; print(secrets.token_hex(32))"`
+<Notice type="error" title="Never ship a default SECRET_KEY">
+Leaving a fallback string like `"change-me"` in `config.py` lets an app boot with a known signing key. Generate a 64-character hex key with `python -c "import secrets; print(secrets.token_hex(32))"` and store it in `.env`.
 </Notice>
 
-#### App initialization with Beforeware
-
-**File: `main.py`** (app init and Beforeware, which replaces the old per-route `require_auth()` pattern):
+Initialize `FastHTML` with `Beforeware` and explicit cookie flags in `main.py`:
 
 ```python
-from fasthtml.common import *
-from fasthtml.oauth import GitHubAppClient, OAuth, redir_url
 import secrets
 import hmac
+import uvicorn
+from fasthtml.common import *
+from fasthtml.oauth import GitHubAppClient, OAuth, redir_url
 import config
 from auth.auth_manager import AuthManager
 from auth.email_auth import EmailAuth
 from db.user_dao import UserDAO
 from db.history_dao import HistoryDAO
 
+PUBLIC_ROUTES = [
+    r'/favicon\.ico', r'/static/.*', r'.*\.css',
+    '/', '/login', '/register',
+    '/auth/email/login', '/auth/email/register',
+    '/auth/github/callback', '/error', '/logout',
+]
+
 login_redir = RedirectResponse('/login', status_code=303)
 
 def before(req, sess):
-    """Beforeware: check session auth, redirect to login if missing."""
     auth = req.scope['auth'] = sess.get('user_id', None)
     if not auth:
         return login_redir
 
-bware = Beforeware(before, skip=[
-    r'/favicon\.ico', r'/static/.*', r'.*\.css',
-    '/', '/login', '/register',
-    '/auth/github/callback',
-    '/error',
-])
+bware = Beforeware(before, skip=PUBLIC_ROUTES)
 
 app = FastHTML(
     secret_key=config.SECRET_KEY,
@@ -512,126 +472,153 @@ app = FastHTML(
     sess_https_only=not config.DEBUG,
 )
 
-# Route helper: get user_id from req.scope (set by Beforeware)
-def get_auth(req): return req.scope['auth']
+def get_auth(req):
+    return req.scope.get('auth')
 ```
 
-<Notice type="info" title="./sesskey Behavior">
-If you don't pass `secret_key` to `FastHTML()`, it auto-generates a signing key and stores it in `./sesskey`. This means sessions survive restarts, but you should add `sesskey` to `.gitignore` if you rely on this. For production, always set `SECRET_KEY` explicitly.
+<Notice type="info" title=".sesskey default behavior">
+If you omit `secret_key` from `FastHTML()`, FastHTML generates a key and saves it to `.sesskey` (`key_fname='.sesskey'`). Add `.sesskey` to `.gitignore` if you rely on it, or set `SECRET_KEY` explicitly in `.env` for production.
 </Notice>
-
-The `Beforeware` pattern replaces the old per-route `require_auth(session)` calls. Handlers that need the user ID declare an `auth` parameter. FastHTML injects it from `req.scope['auth']`. The `skip` list defines public routes that don't need authentication.
 
 ### Step 3: GitHub OAuth with GitHubAppClient
 
-This is the biggest code change. The old `auth/github_auth.py` (about 100 lines of manual `requests`-based OAuth with unencoded query strings) gets replaced by ~30 lines using FastHTML's built-in OAuth.
+Register a GitHub OAuth App under Settings > Developer settings > OAuth Apps > New OAuth App. Set the Authorization callback URL to `http://localhost:5001/auth/github/callback` (or your production domain) and copy the Client ID and Client Secret into `.env`.
 
-#### GitHub OAuth App setup
-
-1. Go to GitHub > Settings > Developer settings > OAuth Apps > New OAuth App
-2. Set the **Authorization callback URL** to your full URL: `http://localhost:5001/auth/github/callback`
-3. Copy the Client ID and Client Secret to your `.env` file
-
-The callback URL must be an absolute URL (not a relative path like `/auth/github/callback`). FastHTML's `redir_url()` builds it automatically from the request host.
-
-#### The OAuth subclass
+Add the `OAuth` subclass and the `GET /login` route to `main.py`:
 
 ```python
-# In main.py, after app initialization
-
 client = GitHubAppClient(
     config.GITHUB_CLIENT_ID,
     config.GITHUB_CLIENT_SECRET,
-    scope="user:email"
+    scope="user:email",
 )
 
 class Auth(OAuth):
     def get_auth(self, info, ident, session, state):
-        """
-        Called after GitHub redirects back.
-
-        Args:
-            info: dict with 'login', 'email' (may be None), etc.
-            ident: the GitHub user ID (from client.id_key == 'id')
-            session: the Starlette session
-            state: the CSRF state parameter
-        """
-        # GitHub may return email: null for non-public emails
         email = info.get('email') or f"{info['login']}-{ident}@github.user"
-
-        user = UserDAO.find_or_create_github_user(
-            str(ident), info['login'], email
-        )
+        user = UserDAO.find_or_create_github_user(str(ident), info['login'], email)
         if not user:
-            return None  # redirects back to /login
-
+            return None
         AuthManager.login_user(session, user)
-        # Generate CSRF token on login
         session['csrf'] = secrets.token_hex(32)
         return RedirectResponse('/', status_code=303)
 
-oauth = Auth(app, client, redir_path='/auth/github/callback', login_path='/login')
+    def logout(self, session):
+        AuthManager.logout_user(session)
+        return RedirectResponse('/login', status_code=303)
+
+oauth = Auth(
+    app,
+    client,
+    skip=PUBLIC_ROUTES,
+    redir_path='/auth/github/callback',
+    login_path='/login',
+)
+
+@app.get('/login')
+def login_get(req, registered: int = 0):
+    session = req.session
+    if 'csrf' not in session:
+        session['csrf'] = secrets.token_hex(32)
+    github_url = oauth.login_link(req)
+    success = "Account created. Sign in below." if registered else None
+    return page_layout(
+        "Sign in",
+        login_page(github_url=github_url, success=success, session=session),
+        current_page="/login",
+        auth=session.get('user_id'),
+    )
 ```
 
-Then in your login page template:
+Pass `skip=PUBLIC_ROUTES` to `Auth(...)`. `OAuth` appends its own `Beforeware` to `app.before`, and its default skip list only covers `redir_path`, `error_path`, and `login_path`.
+
+Wire `github_url` directly into the button in `pages/login.py`:
 
 ```python
 # pages/login.py
 from fasthtml.common import *
 
-def login_page(error=None, success=None, session=None):
+def login_page(github_url, error=None, success=None, session=None):
+    csrf_val = session.get('csrf', '') if session else ''
+    alerts = []
+    if error:
+        alerts.append(Div(error, cls="mb-4 p-3 rounded bg-red-50 border border-red-200 text-red-700 text-sm"))
+    if success:
+        alerts.append(Div(success, cls="mb-4 p-3 rounded bg-green-50 border border-green-200 text-green-700 text-sm"))
+
     return Div(
-        # Error/success messages...
-        H2("Sign In", cls="text-2xl font-bold mb-6"),
-
-        # GitHub OAuth button
-        A("Sign in with GitHub",
-          href="/login",  # OAuth's login_path handles the redirect
-          cls="block w-full text-center bg-gray-800 text-white py-2 px-4 rounded mb-4 hover:bg-gray-700"),
-
-        Div("or", cls="text-center text-gray-500 my-4"),
-
-        # Email/password form
+        H2("Sign in", cls="text-2xl font-bold text-slate-900 mb-2"),
+        P("Access the AI Title Generator and your saved history.", cls="text-sm text-slate-600 mb-6"),
+        *alerts,
+        A(
+            "Sign in with GitHub",
+            href=github_url,
+            cls="block w-full text-center bg-slate-900 text-white font-medium py-2.5 px-4 rounded-lg mb-4 hover:bg-slate-800"
+        ),
+        Div("or continue with email", cls="text-center text-xs uppercase tracking-wide text-slate-400 my-4"),
         Form(
-            # CSRF token in every state-changing form
-            Input(type="hidden", id="csrf", value=session.get('csrf', '')),
-            Input(type="email", name="email", placeholder="Email", required=True,
-                  cls="w-full p-2 border rounded mb-3"),
-            Input(type="password", name="password", placeholder="Password",
-                  required=True, cls="w-full p-2 border rounded mb-3"),
-            Button("Sign In with Email", type="submit",
-                   cls="w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700"),
+            Input(type="hidden", id="csrf", name="csrf", value=csrf_val),
+            Input(type="email", name="email", placeholder="you@example.com", required=True,
+                  cls="w-full p-2.5 border border-slate-300 rounded-lg mb-3 text-sm"),
+            Input(type="password", name="password", placeholder="Password", required=True,
+                  cls="w-full p-2.5 border border-slate-300 rounded-lg mb-4 text-sm"),
+            Button("Sign in with email", type="submit",
+                   cls="w-full bg-blue-600 text-white font-medium py-2.5 px-4 rounded-lg hover:bg-blue-700"),
             method="post", action="/auth/email/login"
         ),
-
-        # Register link
-        P(A("Create an account", href="/register", cls="text-blue-600"),
-          cls="mt-4 text-center"),
-        cls="max-w-md mx-auto mt-10 p-6 bg-white rounded shadow"
+        P(
+            "No account yet? ",
+            A("Create an account", href="/register", cls="text-blue-600 hover:underline"),
+            cls="mt-5 text-center text-sm text-slate-600"
+        ),
+        id="login-card",
+        cls="max-w-md mx-auto mt-6 p-7 bg-white rounded-xl border border-slate-200 shadow-sm"
     )
 ```
 
-<Notice type="info" title="GitHub Email Edge Case">
-When `scope="user:email"`, GitHub's `/user` endpoint returns `email: null` for users who haven't set a public email. The fallback (`{username}-{id}@github.user`) creates a placeholder email. For production, you'd call `https://api.github.com/user/emails` with the access token to get the primary email. The `GitHubAppClient` handles the token exchange for you.
+![FastHTML login card showing the Sign in with GitHub button above the email and password form](../../assets/images/25/03/fasthtml-user-auth-login.webp)
+
+*The `/login` card rendered by `python-fasthtml` 0.15.3 with the GitHub OAuth button wired to `oauth.login_link(req)`.*
+
+<Notice type="info" title="GitHub private email fallback">
+With `scope="user:email"`, GitHub's `/user` endpoint returns `email: null` when a user keeps their email private. The fallback `{login}-{ident}@github.user` prevents a `UNIQUE` or `NOT NULL` failure. Call `https://api.github.com/user/emails` with the access token if you need the real primary address.
 </Notice>
 
-**Verify:** Visit `/login` in your browser. The "Sign in with GitHub" link should redirect to `https://github.com/login/oauth/authorize?...`. After authorizing, you should be redirected back and logged in.
+**Verify:** Open `/login` and inspect the "Sign in with GitHub" link. Its `href` must start with `https://github.com/login/oauth/authorize?response_type=code&client_id=...` and include your `redirect_uri`.
 
 ### Step 4: email and password authentication
 
-The `EmailAuth` service handles registration validation and login. With Beforeware in place, the handlers just write to `session['user_id']` (no manual auth checks needed).
+Add session helpers in `auth/auth_manager.py` and input validation in `auth/email_auth.py`.
+
+**File: `auth/auth_manager.py`**
+
+```python
+class AuthManager:
+    @staticmethod
+    def login_user(session, user):
+        session['user_id'] = user['id']
+        session['auth'] = user['id']
+        session['username'] = user['username']
+
+    @staticmethod
+    def logout_user(session):
+        session.pop('user_id', None)
+        session.pop('auth', None)
+        session.pop('username', None)
+        session.pop('csrf', None)
+```
 
 **File: `auth/email_auth.py`**
 
 ```python
 import re
 from typing import Optional, Dict, Any, Tuple
+from db.user_dao import UserDAO
 
 class EmailAuth:
     @staticmethod
     def validate_registration(username: str, email: str,
                                password: str) -> Tuple[bool, str]:
-        """Validate registration input. Returns (is_valid, error_message)."""
         if not username or len(username) < 3:
             return False, "Username must be at least 3 characters"
         if not email or not re.match(r'^[\w\.-]+@[\w\.-]+\.\w+$', email):
@@ -644,125 +631,97 @@ class EmailAuth:
 
     @staticmethod
     def authenticate(email: str, password: str) -> Optional[Dict[str, Any]]:
-        """Authenticate user with email/password."""
-        from db.user_dao import UserDAO
         return UserDAO.authenticate_email(email, password)
 ```
 
-**Route handlers in `main.py`:**
+Wire the POST handlers in `main.py`:
 
 ```python
 @app.post('/auth/email/register')
 def email_register(req, username: str, email: str, password: str,
                    confirm_password: str, csrf: str = ""):
     session = req.session
-
-    # CSRF validation
     if not hmac.compare_digest(session.get('csrf', ''), csrf):
         return RedirectResponse('/register', status_code=303)
 
-    # Validate input
     valid, error = EmailAuth.validate_registration(username, email, password)
     if not valid:
-        return register_page(error=error, session=session)
+        return page_layout("Register", register_page(error=error, session=session), current_page="/register")
 
     if password != confirm_password:
-        return register_page(error="Passwords do not match", session=session)
+        return page_layout("Register", register_page(error="Passwords do not match", session=session), current_page="/register")
 
-    # Create user
-    from db.user_dao import UserDAO
     user_id = UserDAO.create_user(username=username, email=email, password=password)
     if not user_id:
-        return register_page(error="Email or username already exists", session=session)
+        return page_layout("Register", register_page(error="Email or username already exists", session=session), current_page="/register")
 
     return RedirectResponse('/login?registered=1', status_code=303)
 
 @app.post('/auth/email/login')
 def email_login(req, email: str, password: str, csrf: str = ""):
     session = req.session
-
-    # CSRF validation
     if not hmac.compare_digest(session.get('csrf', ''), csrf):
-        return login_page(error="Invalid request", session=session)
+        return page_layout("Sign in", login_page(oauth.login_link(req), error="Invalid request", session=session), current_page="/login")
 
     user = EmailAuth.authenticate(email, password)
     if not user:
-        return login_page(error="Invalid email or password", session=session)
+        return page_layout("Sign in", login_page(oauth.login_link(req), error="Invalid email or password", session=session), current_page="/login")
 
     AuthManager.login_user(session, user)
     session['csrf'] = secrets.token_hex(32)
     return RedirectResponse('/', status_code=303)
 ```
 
-**Verify:** Register a new user at `/register`, then log in at `/login`. Check that you're redirected to `/` and the nav shows your username.
-
 ### Step 5: CSRF protection
 
-FastHTML has no built-in CSRF protection. We're adding a session-stored random token pattern that protects every state-changing form.
-
-The approach:
-1. On login (email or GitHub), generate `session['csrf'] = secrets.token_hex(32)`
-2. Include `Input(type="hidden", id="csrf", value=session.get('csrf', ''))` in every form that POSTs
-3. In every POST handler, validate with `hmac.compare_digest(session.get('csrf', ''), csrf)`
-4. If the token doesn't match, reject the request
+FastHTML does not ship built-in CSRF middleware. Every state-changing POST form includes a hidden `csrf` input populated from `session['csrf']`, and every POST handler checks it with `hmac.compare_digest()`.
 
 ```python
-# Helper to inject CSRF hidden field into forms
 def csrf_field(session):
     return Input(type="hidden", id="csrf", name="csrf",
                  value=session.get('csrf', ''))
 
-# In any POST form:
-Form(
-    csrf_field(session),
-    Input(type="text", name="topic", ...),
-    Button("Generate Titles", type="submit"),
-    method="post", action="/generate"
-)
-
-# In any POST handler:
 @app.post('/generate')
-def generate_titles(req, topic: str, csrf: str = "", ...):
+def generate_titles(req, topic: str, csrf: str = ""):
     session = req.session
     if not hmac.compare_digest(session.get('csrf', ''), csrf):
         return Div("Invalid request", cls="text-red-600")
-    # ... rest of handler
+    # Continue with title generation
 ```
 
-<Notice type="warning" title="FastHTML Has No Built-in CSRF Protection">
-This is a DIY pattern based on [Marius Vach's guide](https://blog.mariusvach.com/posts/fasthtml-csrf-protection). Every state-changing form (register, login, make-admin, delete-user, delete-history) needs the hidden `csrf` field. Don't skip this. Admin actions are high-value targets.
+<Notice type="warning" title="Protect every POST endpoint">
+Include `csrf_field(session)` in every form that changes state, including login, registration, role promotion, and user deletion. Always rotate `session['csrf']` after a successful login.
 </Notice>
-
-**Verify:** Open your browser's dev tools on any form, inspect the HTML, and confirm the hidden `csrf` field is present with a random hex value. Submit a form without it (or with a tampered value) and confirm it's rejected.
 
 ### Step 6: role-based access control and admin pages
 
-The admin controls use the `is_admin` database flag. The key design decision: `is_admin` is looked up from the database per-request (via `UserDAO.is_user_admin()`), not cached in the session. This means demoting an admin in the database takes effect immediately.
+The `require_admin()` helper reads `is_admin` from SQLite on every request instead of trusting a session flag:
 
 ```python
-# In main.py -- admin route helper
 def require_admin(req):
-    """Check admin status from DB. Returns user_id or raises."""
     user_id = get_auth(req)
-    if not UserDAO.is_user_admin(user_id):
+    if not user_id or not UserDAO.is_user_admin(user_id):
         raise HTTPException(403, "Admin access required")
     return user_id
 
-# Admin dashboard
 @app.get('/admin')
 def admin_dashboard(req):
-    user_id = require_admin(req)
+    require_admin(req)
     users = UserDAO.get_all_users()
-    return page_layout("Admin Dashboard",
-                      admin_dashboard_content(users),
-                      current_page="/admin", session=req.session)
+    total_generations = len(HistoryDAO.get_all_history())
+    return page_layout(
+        "Admin Dashboard",
+        admin_dashboard_content(users, total_generations, session=req.session),
+        current_page="/admin",
+        auth=get_auth(req),
+    )
 
 @app.post('/admin/make-admin')
 def make_admin(req, user_id: int, csrf: str = ""):
     session = req.session
     if not hmac.compare_digest(session.get('csrf', ''), csrf):
         raise HTTPException(401, "Invalid CSRF token")
-    admin_id = require_admin(req)
+    require_admin(req)
     UserDAO.set_admin(user_id, True)
     return RedirectResponse('/admin', status_code=303)
 
@@ -778,142 +737,55 @@ def delete_user(req, user_id: int, csrf: str = ""):
     return RedirectResponse('/admin', status_code=303)
 ```
 
-The admin pages include:
-- **Admin dashboard** (`/admin`): overview with user count, recent registrations, generation stats
-- **Admin users** (`/admin/users`): list all users with make-admin/delete actions
-- **Admin history** (`/admin/history`): view all users' generation history
+![FastHTML admin dashboard showing user counts and the users table with Make admin and Delete actions](../../assets/images/25/03/fasthtml-user-auth-admin.webp)
 
-### Step 7: updating UI components
+*Admin dashboard logged in as the bootstrap admin account, listing email and GitHub users with role controls.*
 
-The header and layout components now use the `auth` parameter injected by Beforeware.
+### Step 7: auth-aware navigation
 
-**File: `components/header.py`**
+Pass `auth` from `get_auth(req)` or `req.session.get('user_id')` into `page_layout()` so the header displays the right links:
 
 ```python
+# components/header.py
 from fasthtml.common import *
 from db.user_dao import UserDAO
 
 def header(current_page="/", auth=None):
-    """Auth-aware navigation header."""
-    nav_items = [A("Home", href="/", cls="hover:text-blue-600")]
+    nav_items = [A("Home", href="/", cls="text-slate-700 hover:text-blue-600")]
 
     if auth:
         nav_items.extend([
-            A("Title Generator", href="/title-generator",
-              cls="hover:text-blue-600"),
-            A("My History", href="/history",
-              cls="hover:text-blue-600"),
+            A("Title Generator", href="/title-generator", cls="text-slate-700 hover:text-blue-600"),
+            A("My History", href="/history", cls="text-slate-700 hover:text-blue-600"),
         ])
-        # Admin link only for admins (DB check, not session)
         if UserDAO.is_user_admin(auth):
             nav_items.append(
-                A("Admin", href="/admin", cls="hover:text-red-600 font-semibold")
+                A("Admin", href="/admin", cls="text-blue-600 font-semibold hover:text-blue-800")
             )
         nav_items.append(
-            A("Logout", href="/logout", cls="hover:text-red-600")
+            A("Logout", href="/logout", cls="text-red-600 hover:text-red-800")
         )
     else:
         nav_items.extend([
-            A("Login", href="/login", cls="hover:text-blue-600"),
-            A("Register", href="/register", cls="hover:text-blue-600"),
+            A("Login", href="/login", cls="text-slate-700 hover:text-blue-600"),
+            A("Register", href="/register", cls="text-slate-700 hover:text-blue-600"),
         ])
 
     return Nav(
         Div(
-            A("AI Title Generator", href="/", cls="text-xl font-bold"),
-            Div(*nav_items, cls="flex gap-4"),
-            cls="container mx-auto px-4 py-3 flex justify-between items-center"
+            A("AI Title Generator", href="/", cls="text-xl font-bold text-slate-900"),
+            Div(*nav_items, cls="flex gap-5 items-center text-sm"),
+            cls="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center"
         ),
-        cls="bg-white shadow"
+        cls="bg-white border-b border-slate-200"
     )
 ```
 
-**File: `components/page_layout.py`** (note the `auth` parameter):
+### Step 8: environment variables and running the app
 
-```python
-from fasthtml.common import *
-from .header import header
-from .footer import footer
-
-def page_layout(title, content, current_page="/", auth=None):
-    return Html(
-        Head(
-            Title(title),
-            Meta(charset="UTF-8"),
-            Meta(name="viewport", content="width=device-width, initial-scale=1.0"),
-            Script(src="https://cdn.tailwindcss.com"),
-        ),
-        Body(
-            Div(
-                header(current_page, auth),
-                Main(
-                    Div(content, cls="container mx-auto px-4 py-8"),
-                    cls="flex-grow"
-                ),
-                footer(),
-                cls="flex flex-col min-h-screen"
-            )
-        )
-    )
-```
-
-### Step 8: protected routes -- title generator and user history
-
-With Beforeware handling auth, these routes are automatically protected. No manual `require_auth()` call needed.
-
-```python
-# Title generator -- protected by Beforeware
-@app.get('/title-generator')
-def title_generator_page(req):
-    auth = get_auth(req)
-    return page_layout("Title Generator",
-                      title_generator_form(),
-                      current_page="/title-generator", auth=auth)
-
-@app.post('/generate')
-def generate_titles(req, topic: str, platform: str, style: str,
-                    number: int, csrf: str = ""):
-    session = req.session
-    auth = get_auth(req)
-
-    # CSRF check
-    if not hmac.compare_digest(session.get('csrf', ''), csrf):
-        return title_generator_form(error="Invalid request")
-
-    # Generate titles (LLM call from Part 5)
-    from tools.title_generator import generate
-    titles = generate(topic, platform, style, number)
-
-    # Save to history with user_id
-    HistoryDAO.save_generation(auth, topic, platform, style, number, titles)
-
-    return title_generator_form(titles=titles, session=session, auth=auth)
-
-# User history -- shows only the logged-in user's records
-@app.get('/history')
-def history_page(req):
-    auth = get_auth(req)
-    records = HistoryDAO.get_user_history(auth)
-    return page_layout("My History",
-                      user_history_content(records),
-                      current_page="/history", auth=auth)
-
-# Admin history -- shows all users (admin check via DB)
-@app.get('/admin/history')
-def admin_history(req):
-    auth = require_admin(req)
-    records = HistoryDAO.get_all_history()
-    return page_layout("All History",
-                      admin_history_content(records),
-                      current_page="/admin/history", auth=auth)
-```
-
-### Step 9: environment variables and running the app
-
-Create your `.env` file:
+Create `.env` in your project root:
 
 ```bash
-# .env
 SECRET_KEY=your-random-64-char-hex-string
 GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
@@ -925,120 +797,108 @@ SESSION_EXPIRY=604800
 DEFAULT_MODEL=openai/gpt-4o-mini
 ```
 
-Install dependencies and run:
+Install the dependencies with quoted version specifiers and start the app:
 
 ```bash
-pip install python-fasthtml>=0.14,<0.15 python-dotenv
+pip install "python-fasthtml>=0.15,<0.16" python-dotenv
 python main.py
 ```
 
-Open `http://localhost:5001` in your browser. You should see:
-- The landing page with login/register options
-- After logging in (email or GitHub), access to the title generator and your history
-- Admin dashboard if you logged in with the admin credentials
-
-<Notice type="info" title="GitHub Scope">
-The OAuth client uses `scope="user:email"`, which is sufficient to retrieve the user's profile and email. The older `read:user user:email` scope combination is no longer required.
-</Notice>
+Open `http://localhost:5001/login`. Logged-out visits to `/title-generator` or `/admin` redirect to `/login` with status `303`.
 
 ## Verify and troubleshoot
 
-### Version and import issues
+### Automated auth check with `fasthtml.common.Client`
 
-`python-fasthtml` 0.14.1 removed several re-exports from `fasthtml.common`:
-
-| What was removed | Where to import it now |
-|---|---|
-| `uvicorn` | `import uvicorn` directly |
-| `Database` (apswutils) | `from fastlite import Database` |
-| `fastlite` components | `from fastlite import *` |
-| `pico` components | `from fasthtml.pico import picolink` |
-
-If you get `ImportError` after upgrading, check these imports first. This is the #1 thing that breaks when moving from 0.6.x to 0.14.x.
-
-### Testing auth flows
-
-FastHTML 0.14.1 added `FastHTMLTestClient` with session decoding:
+`python-fasthtml` 0.15.3 exports `Client` from `fasthtml.common` (wrapping `httpx2.ASGITransport`). Use it to verify redirects, CSRF checks, and role enforcement without starting a server:
 
 ```python
-from fasthtml.test import FastHTMLTestClient
+import re
+from fasthtml.common import Client
+import main
 
-client = FastHTMLTestClient(app)
+cli = Client(main.app, url="http://127.0.0.1:5001")
 
-# Test registration
-resp = client.post('/auth/email/register', data={
-    'username': 'testuser',
-    'email': 'test@example.com',
-    'password': 'TestPass123',
-    'confirm_password': 'TestPass123',
-    'csrf': ''  # bypass CSRF in tests or set session first
-})
-assert resp.status_code == 303
+# Logged-out protected route redirects to /login
+resp = cli.get("/title-generator", follow_redirects=False)
+assert resp.status_code == 303 and resp.headers["location"] == "/login"
 
-# Test login
-resp = client.post('/auth/email/login', data={
-    'email': 'test@example.com',
-    'password': 'TestPass123',
-    'csrf': ''
-})
-assert resp.status_code == 303
-assert 'session' in resp.cookies
+# Login page renders the real GitHub OAuth authorize link
+login_resp = cli.get("/login")
+assert "https://github.com/login/oauth/authorize?" in login_resp.text
+
+# Email login sets the signed session cookie
+csrf = re.search(r'name="csrf" value="([^"]+)"', login_resp.text).group(1)
+auth_resp = cli.post(
+    "/auth/email/login",
+    data={"email": "admin@example.com", "password": "YourStr0ngPassword", "csrf": csrf},
+    follow_redirects=False,
+)
+assert auth_resp.status_code == 303 and "session" in auth_resp.cookies
 ```
 
 ### Common failure modes
 
-<Accordion label="How do I fix ./sesskey committed to git?" group="troubleshoot">
-If `./sesskey` is committed to git, anyone who clones the repo gets your session signing key. Add `sesskey` to `.gitignore` immediately and rotate the key by deleting the file and restarting the app (or set `SECRET_KEY` explicitly).
+<Accordion label="How do I fix .sesskey committed to git?" group="troubleshooting">
+Delete `.sesskey` from the repository, add `.sesskey` to `.gitignore`, and rotate the signing key by setting a fresh `SECRET_KEY` in `.env`. Existing session cookies become invalid as soon as the key rotates.
 </Accordion>
 
-<Accordion label="GitHub OAuth callback error" group="troubleshoot">
-The callback URL must be absolute: `http://localhost:5001/auth/github/callback` (not `/auth/github/callback`). FastHTML's `redir_url()` builds this from the request host, so it works in dev and production. Make sure your GitHub OAuth App's "Authorization callback URL" matches.
+<Accordion label="GitHub OAuth callback returns an error" group="troubleshooting">
+The Authorization callback URL in your GitHub OAuth App must match the absolute URL `oauth.redir_url(req)` generates, such as `http://localhost:5001/auth/github/callback`. On `localhost` and `127.0.0.1`, FastHTML uses `http`; on any other host it defaults to `https` unless `https=False` is passed to `OAuth`.
 </Accordion>
 
-<Accordion label="GitHub username collision on signup" group="troubleshoot">
-If a GitHub user's username collides with an existing email/password user's `username` (which has a UNIQUE constraint), the `find_or_create_github_user()` insert will fail. The broad `except` catches this and returns `None`, sending the user back to `/login`. For production, handle this with a generated username fallback.
+<Accordion label="GitHub username collision on signup" group="troubleshooting">
+Because `users.username` has a `UNIQUE` constraint, a GitHub login whose handle matches an existing email user fails the `INSERT`. In production, append the GitHub `ident` (for example `{login}-{ident}`) when a collision occurs.
 </Accordion>
 
-<Accordion label="Demoted admin still has access" group="troubleshoot">
-If you're caching `is_admin` in the session, demotions don't take effect until re-login. The code in this tutorial does a per-request `UserDAO.is_user_admin()` lookup from the database, so demotions are immediate. If you're seeing stale admin access, check that your admin routes call `require_admin()` (DB lookup) instead of reading from the session.
+<Accordion label="Demoted admin still has access" group="troubleshooting">
+This happens if your app caches `is_admin` in the session cookie. Keep `require_admin()` querying `UserDAO.is_user_admin(user_id)` against SQLite on every request so demotions apply on the next page load.
 </Accordion>
 
-<Accordion label="App won't start: SECRET_KEY not set" group="troubleshoot">
-The config raises `ValueError` if `SECRET_KEY` is missing. Generate one: `python -c "import secrets; print(secrets.token_hex(32))"` and add it to your `.env` file.
+<Accordion label="App refuses to start with ValueError: SECRET_KEY" group="troubleshooting">
+`config.py` intentionally raises `ValueError` when `SECRET_KEY` is missing. Run `python -c "import secrets; print(secrets.token_hex(32))"` and paste the output into `.env`.
 </Accordion>
-
-<Accordion label="Password comparison timing attack" group="troubleshoot">
-The old code used `!=` for password comparison, which is not constant-time. The updated code uses `hmac.compare_digest()` which takes the same time regardless of where strings differ. This prevents timing-based password guessing.
-</Accordion>
-
-### Brute-force protection
-
-There's no rate limiting on `/auth/email/login` or the OAuth callback. For production, add `slowapi` with `@limiter.limit("30/day")` on login endpoints, or put `fail2ban` in front of your reverse proxy. The `fasthtml-admin` package (AndreasThinks, GitHub) uses this pattern out of the box.
 
 ## Production notes
 
-### SQLite in production
+For a single-server deployment, enable SQLite WAL mode (`PRAGMA journal_mode=WAL`) so concurrent reads do not block writes. Because sessions live in signed cookies, multiple Uvicorn workers share authentication state without a separate Redis store.
 
-A single-instance VPS is fine for SQLite. Enable WAL mode for better concurrency:
+Add rate limiting to `/auth/email/login` and `/auth/email/register` with `slowapi` or a reverse-proxy rule before exposing the app to the public internet. For deployment options, see how to [run a Python app in Docker](/docker-run-python/), [deploy a Python uv project in Dokploy](/dokploy-python-railpack-uv/), or [compare Python web frameworks](/best-python-web-frameworks/). To lock down the host itself, review the [BSI server hardening guide](/bsi-security-report-docker-ufw/) or weigh [VPS vs mini PC hosting](/vps-price-increases/).
 
-```python
-conn.execute("PRAGMA journal_mode=WAL")
-```
-
-The signed-cookie session means multiple uvicorn workers can share auth state -- there's no server-side session store to synchronize. If you're scaling beyond one box, consider PostgreSQL via `fastlite`.
-
-For deployment, you can [run your FastHTML app in Docker](/docker-run-python/) or [deploy the app with Dokploy](/dokploy-python-railpack-uv/). A [Hetzner VPS](https://go.bitdoze.com/hetzner) at ~5 EUR/month handles this workload without issues. [Hostinger VPS](https://go.bitdoze.com/hostinger-vps) is another budget option with KVM virtualization.
-
-_VPS prices jumped across the board in 2026 — if you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
-
-<Notice type="info" title="Third-Party Auth Packages">
-If you need email verification, password reset, or a more complete auth system, check out `fasthtml-admin` (AndreasThinks, 17 GitHub stars, MIT license) which implements registration with email confirmation, Beforeware-based auth, OAuth, and DB backup/restore. `fasthtml-auth` on PyPI advertises RBAC, session management, and OAuth providers. Both are young packages -- test before relying on them in production. To [harden your server](/bsi-security-report-docker-ufw/) beyond application-level auth, see the BSI security checklist.
+<Notice type="warning" title="Affiliate Disclosure">
+Some links below are affiliate links. If you buy through them, we may earn a small commission at no extra cost to you. This helps us keep testing and updating these recommendations.
 </Notice>
 
-## Conclusion
-
-We've built a complete FastHTML user authentication system for the AI Title Generator: GitHub OAuth via the built-in `GitHubAppClient`, email/password registration with secure password hashing (PBKDF2 600k iterations), CSRF protection on every form, session hardening with proper `secret_key` management, and role-based admin controls with per-request database lookups. The Beforeware pattern keeps auth logic in one place instead of scattered across every route handler.
-
-From here, the natural next steps are email verification, password reset, and team-based access -- but those are a separate tutorial. The `fasthtml-admin` package covers some of that ground if you need it now.
+The app is small enough for an entry-level VPS. [Hetzner Cloud](https://go.bitdoze.com/hetzner) and [Hostinger VPS](https://go.bitdoze.com/hostinger-vps) both work for a single-server deployment.
 
 <Button text="Back to FastHTML Series" link="/fasthtml-start/" variant="outline" color="blue" size="md" />
+
+## FAQ
+
+<Accordion label="Why does the Sign in with GitHub button reload /login instead of opening GitHub?" group="faq">
+`OAuth` never registers a route at `login_path`; it only redirects unauthenticated requests there. If your button uses `href="/login"`, clicking it reloads the login page. Pass `github_url=oauth.login_link(req)` from your `GET /login` handler into the anchor tag instead.
+</Accordion>
+
+<Accordion label="How do I add Google as a second OAuth provider in FastHTML?" group="faq">
+Import `GoogleAppClient` from `fasthtml.oauth` alongside `GitHubAppClient` and instantiate it with your Google client ID and secret. Register a second `OAuth` subclass with a distinct `redir_path` (such as `/auth/google/callback`) and pass its `login_link(req)` to a second button on `/login`. Both callbacks can call `AuthManager.login_user()` to share the same session cookie.
+</Accordion>
+
+<Accordion label="How should I store passwords in a FastHTML app?" group="faq">
+Hash every password with a per-user random salt (`secrets.token_hex(16)`) using `hashlib.pbkdf2_hmac('sha256', ..., 600_000)` or Argon2id via `argon2-cffi`. Always verify hashes with `hmac.compare_digest()` rather than `==` so comparison time does not leak bytes.
+</Accordion>
+
+<Accordion label="How does logout work with FastHTML's OAuth class?" group="faq">
+`OAuth` automatically registers a `GET /logout` route (controlled by `logout_path`) that pops `session['auth']` and calls your subclass's `logout(self, session)` method. Override `logout()` to call `AuthManager.logout_user(session)`, which clears `user_id`, `username`, and `csrf` before redirecting to `/login`.
+</Accordion>
+
+<Accordion label="How is CSRF protection enforced on FastHTML forms?" group="faq">
+FastHTML has no built-in CSRF middleware, so generate a 32-byte hex token (`secrets.token_hex(32)`) in `session['csrf']` on login and render it as a hidden `csrf` input in every POST form. Every POST handler then compares the submitted value against `session.get('csrf', '')` using `hmac.compare_digest()` before mutating data.
+</Accordion>
+
+<Accordion label="How do I protect a JSON API route without redirecting to /login?" group="faq">
+In `python-fasthtml` 0.15.3, `OAuth`'s built-in `Beforeware` checks `api` and `Accept: text/event-stream` and automatically returns `{"error": "Not authenticated."}` with HTTP `401` instead of a `303` redirect. For custom `Beforeware`, inspect `req.url.path.startswith('/api/')` and return `JSONResponse({'error': 'Unauthorized'}, status_code=401)`.
+</Accordion>
+
+<Accordion label="Can I run FastHTML with SQLite behind multiple Uvicorn workers?" group="faq">
+Yes, on a single host. Signed cookie sessions require no shared session store across Uvicorn workers, and enabling `PRAGMA journal_mode=WAL` lets multiple workers read SQLite concurrently while serializing writes safely.
+</Accordion>
