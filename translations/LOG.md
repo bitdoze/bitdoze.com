@@ -488,3 +488,18 @@ Remaining queue after this run: **69 pending** (older posts, newest-first per HA
 | 2026-12-13 | uv-get-start | empezar-uv | synced to refreshed EN; 623 lines; 11 ES links, 0 stayed EN (subagent) |
 | 2026-12-13 | uv-url-checker-script | script-uv-comprobador-url | synced to refreshed EN; 669 lines; 10 ES links, 0 stayed EN (subagent) |
 | 2026-12-13 | stirling-pdf-self-host-manipulation | stirling-pdf-manipulacion-autoalojada | synced to refreshed EN; 731 lines; 13 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | add-youtube-videos-astro-blog | anadir-videos-youtube-blog-astro | synced to refreshed + unslopped EN; 761 lines; 17 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | n8n-self-host-workflow-automation | automatizacion-n8n-autoalojado | synced to refreshed + unslopped EN; 900 lines; 26 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | astro-i18n-localization | astro-i18n-localizacion | synced to refreshed + unslopped EN; 779 lines; 14 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | astro-ssg-build-optimization | astro-ssg-optimizacion-build | synced to refreshed + unslopped EN; 1010 lines; 28 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | ai-affiliate-websites-amazon | sitios-afiliados-amazon-ia | synced to refreshed + unslopped EN; 659 lines; 29 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | dokploy-install | instalar-dokploy | synced to refreshed + unslopped EN; 742 lines; 34 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | tanstack-start-dokploy-deploy | desplegar-tanstack-start-dokploy | synced to refreshed + unslopped EN; 924 lines; 20 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | termix-self-host | termix-autoalojado | synced to refreshed + unslopped EN; 625 lines; 27 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | deploy-uptime-kuma | desplegar-uptime-kuma | synced to refreshed + unslopped EN; 516 lines; 22 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | install-plausible-analytics | instalar-plausible-analytics | synced to refreshed + unslopped EN; 487 lines; 24 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | kie-ai-video-generation | kie-ai-generacion-video | synced to refreshed + unslopped EN; 655 lines; 20 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | build-ai-agent-mastra | crear-agente-ia-mastra | synced to refreshed + unslopped EN; 881 lines; 35 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | nicegui-pages | paginas-nicegui | synced to refreshed + unslopped EN; 660 lines; 21 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | docker-run-python | docker-ejecutar-python | synced to refreshed + unslopped EN; 537 lines; 30 ES links, 0 stayed EN (subagent) |
+| 2026-12-15 | notifuse-self-host-newsletter | notifuse-newsletter-autoalojado | synced to refreshed + unslopped EN; 788 lines; 31 ES links, 0 stayed EN (subagent) |

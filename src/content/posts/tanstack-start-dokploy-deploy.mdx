@@ -1,15 +1,17 @@
 ---
 date: 2025-10-29
-lastmod: 2026-09-13T00:00:00Z
-title: "Deploy TanStack Start on Your VPS with Dokploy - Complete Guide"
-meta_title: "Deploy TanStack Start on a VPS with Dokploy (2026 Guide)"
-description: "Deploy TanStack Start on a VPS with Dokploy: Postgres 17, Drizzle migrations, Railpack or Dockerfile builds, HTTPS, plus verify and rollback steps in prod."
+lastmod: 2026-12-15T00:00:00Z
+title: "Deploy TanStack Start on a VPS with Dokploy and Postgres"
+meta_title: "Deploy TanStack Start on a VPS with Dokploy and Postgres"
+description: "Deploy TanStack Start on a VPS with Dokploy: a migration-capable Docker image, Drizzle migrations at container start, HTTPS, a verify step and rollback."
 image: "../../assets/images/25/10/dokploy-db-tanstack.jpeg"
 imageAlt: "TanStack Start app deployed on a Dokploy VPS with PostgreSQL on an internal Docker network"
 categories: ["web-development"]
 authors: ["Dragos"]
 tags: ["tanstack", "dokploy", "deployment"]
 canonical: "https://www.bitdoze.com/tanstack-start-dokploy-deploy/"
+testedOn: ["TanStack Start 1.170.1, Node 24.24.0, Docker 29.2.1, Ubuntu 24.04", "PostgreSQL 17.12 in postgres:17-alpine"]
+quickAnswer: "Start command of the runtime stage runs drizzle-kit migrate, then node .output/server/index.mjs: the container turns healthy and /api/health answers ok true, db up"
 ---
 
 import Button from "@components/widgets/Button.astro";
@@ -20,17 +22,15 @@ import Tabs from "@components/widgets/Tabs.astro";
 import Tab from "@components/widgets/Tab.astro";
 import YouTubeEmbed from "@components/widgets/YouTubeEmbed.astro";
 
-*Disclosure: this guide contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
+You deploy TanStack Start to a VPS with one Dockerfile whose `runtime` stage carries the `.output` build, the committed `drizzle/` migrations and `drizzle-kit`. Its start command runs `drizzle-kit migrate`, then `node .output/server/index.mjs`. Dokploy builds that image, routes the domain through Traefik and runs the container next to a PostgreSQL 17 database on an internal Docker network.
 
-TanStack Start gives you SSR, file-based routing, and type-safe server functions in one Vite project. What it doesn't give you is a place to run it. Vercel will happily take the deploy and the bill, but a small SSR app doesn't need edge functions or per-request pricing. It needs a process on port 3000 and a Postgres box next to it.
+Tested on 2026-12-15 with TanStack Start 1.170.1, Vite 8.4.4, Nitro 3.0.260610-beta, drizzle-kit 0.31.11 and Node 24.24.0 inside `node:24-slim`. The database was PostgreSQL 17.12 from `postgres:17-alpine`, on Docker 29.2.1 and Ubuntu 24.04. The lab did not run Dokploy v0.31.12. Every Dokploy setting below comes from docs.dokploy.com, read the same day.
 
-This guide deploys a TanStack Start app with Drizzle ORM and PostgreSQL 17 on a VPS you control, using Dokploy for the build, the reverse proxy, and the database. Push to `main`, it builds, migrations run, HTTPS is already handled.
-
-This is a rewrite of my original walkthrough. Three things changed:
+Three choices define the setup:
 
 - The app talks to Postgres over Dokploy's internal Docker network, so port 5432 never faces the internet.
-- Production runs generated, versioned migrations instead of `drizzle-kit push`, which can drop columns on a schema change you didn't think through.
-- There's a multi-stage Dockerfile for when Railpack's auto-detection guesses wrong, and I explain when that matters.
+- Production applies generated, versioned migrations with `drizzle-kit migrate`, never `drizzle-kit push`, which can drop columns on a schema change you did not think through.
+- The production image carries the migration files, so the same container that serves traffic also runs the migrations at start.
 
 ## Why run TanStack Start on your own VPS
 
@@ -41,6 +41,8 @@ This is a rewrite of my original walkthrough. Three things changed:
   label="Self-Hosting Made Easy: Secure VPS + HTTPS + Dokploy Setup"
 />
 
+*Disclosure: this post contains referral links. If you buy through them, I may earn a commission at no extra cost to you.*
+
 Here's why this setup works well:
 
 - **Full control**: your infrastructure, your data, no platform lock-in on the deploy path
@@ -50,21 +52,21 @@ Here's why this setup works well:
 - **Git push deploys**: the same workflow you had on Vercel, minus the vendor
 - **Modern stack**: TanStack Start, Drizzle ORM, tRPC if you want it, all type-safe end to end
 
-_VPS prices jumped across the board in 2026 — if you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
+_VPS prices jumped across the board in 2026. If you're rethinking a rented box, see [what changed and when a mini PC wins](/vps-price-increases/)._
 
 The tradeoff is honest: you own the patching, the backups, and the 3am page. For a small SaaS or internal tool, that's a fine trade. For a site with a global audience and zero appetite for ops, it isn't.
 
 <Notice type="info" title="Prerequisite: Install Dokploy">
-Before starting, make sure your Dokploy server is installed and configured. Follow the complete setup guide: <a href="https://www.bitdoze.com/dokploy-install/" rel="noopener">Dokploy Install – Ditch Vercel/Heroku and Self-Host Your SaaS</a>. This includes VPS setup, security hardening with CrowdSec, and Dokploy installation. For updating deployed apps, see <a href="https://www.bitdoze.com/dokploy-update-docker-compose/" rel="noopener">How to Update Docker Compose Stacks in Dokploy</a>.
+Before starting, make sure you installed and configured your Dokploy server. Follow the complete setup guide: <a href="/dokploy-install/">Dokploy Install: Self-Host Your SaaS, Ditch Vercel and Heroku</a>. This includes VPS setup, security hardening with CrowdSec, and Dokploy installation. For updating deployed apps, see <a href="/dokploy-update-docker-compose/">How to Update Docker Compose Stacks in Dokploy</a>.
 </Notice>
 
 ## What you'll need
 
 <ListCheck>
 <ul>
-<li>A VPS with Dokploy installed. 2 vCPU / 4 GB is the realistic floor for building and running an SSR Node app, and that's what I'd provision. <a href="https://go.bitdoze.com/hetzner">Hetzner Cloud</a> is my default, <a href="https://go.bitdoze.com/hostinger-vps">Hostinger VPS</a> is the budget alternative. If you're still choosing a box, my <a href="https://www.bitdoze.com/digitalocean-vs-vultr-vs-hetzner/">DigitalOcean vs Vultr vs Hetzner comparison</a> covers the price and billing differences.</li>
+<li>A VPS with Dokploy installed. 2 vCPU / 4 GB is the realistic floor for building and running an SSR Node app, and that's what I'd provision. <a href="https://go.bitdoze.com/hetzner">Hetzner Cloud</a> is my default, <a href="https://go.bitdoze.com/hostinger-vps">Hostinger VPS</a> is the budget alternative. If you're still choosing a box, my <a href="/digitalocean-vs-vultr-vs-hetzner/">DigitalOcean vs Vultr vs Hetzner comparison</a> covers the price and billing differences.</li>
 <li>A domain or subdomain with an A record pointing to the VPS IP (for example <code>app.yourdomain.com</code>)</li>
-<li>Node.js 22 or 24 LTS on your laptop (<code>node -v</code> should print 22.x or higher)</li>
+<li>Node.js 22.12 or newer on your laptop. TanStack Start 1.170.1 declares <code>>=22.12.0</code> in its <code>engines</code> field (npm registry, 2026-12-15). <a href="/install-nodejs-using-nvm-macos-ubuntu/">Install Node.js with nvm</a> if your laptop is behind.</li>
 <li>A GitHub (or GitLab/Gitea) account for the repo</li>
 <li>PostgreSQL 17 in Dokploy, or the willingness to create it in step 2</li>
 </ul>
@@ -83,46 +85,15 @@ About 45 minutes end to end. The first Dokploy build is the slow part, 2 to 5 mi
 
 ## The deployment at a glance
 
-<figure class="not-prose my-6 overflow-x-auto">
-<svg viewBox="0 0 800 130" width="800" height="130" role="img" aria-label="Deployment flow: browser, DNS A record, Traefik on ports 80 and 443, TanStack Start container on port 3000, PostgreSQL 17 on the internal Dokploy network, GitHub push triggers the build" font-family="sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle">
-  <rect x="0" y="0" width="800" height="130" rx="12" fill="#0f172a" stroke="#0f172a" />
+![Architecture of the stack: a GitHub push makes Dokploy build the app image, then a browser request goes through Traefik on ports 80 and 443 to the app container on port 3000, whose start command runs drizzle-kit migrate before the Node server, and the container reaches PostgreSQL 17 on the internal network](../../assets/images/25/10/tanstack-start-dokploy-deploy-architecture.webp)
 
-  <rect x="10" y="38" width="110" height="50" rx="8" fill="#1e293b" stroke="#38bdf8" />
-  <text x="65" y="61">Browser</text>
-  <text x="65" y="75">https://app…</text>
+_The app container runs `drizzle-kit migrate` before the server starts, and it is the only thing that talks to Postgres._
 
-  <rect x="140" y="38" width="110" height="50" rx="8" fill="#1e293b" stroke="#38bdf8" />
-  <text x="195" y="61">DNS A record</text>
-  <text x="195" y="75">VPS IPv4</text>
-
-  <rect x="270" y="38" width="120" height="50" rx="8" fill="#1e293b" stroke="#facc15" />
-  <text x="330" y="61">Traefik :80/:443</text>
-  <text x="330" y="75">Let's Encrypt TLS</text>
-
-  <rect x="410" y="38" width="130" height="50" rx="8" fill="#1e293b" stroke="#22c55e" />
-  <text x="475" y="61">app container</text>
-  <text x="475" y="75">node :3000 (SSR)</text>
-
-  <rect x="560" y="38" width="130" height="50" rx="8" fill="#1e293b" stroke="#22c55e" />
-  <text x="625" y="61">postgres 17</text>
-  <text x="625" y="75">internal :5432</text>
-
-  <rect x="705" y="38" width="85" height="50" rx="8" fill="#1e293b" stroke="#94a3b8" />
-  <text x="747" y="61">GitHub</text>
-  <text x="747" y="75">push → build</text>
-
-  <text x="132" y="67" fill="#38bdf8" font-size="13">›</text>
-  <text x="262" y="67" fill="#38bdf8" font-size="13">›</text>
-  <text x="402" y="67" fill="#38bdf8" font-size="13">›</text>
-  <text x="552" y="67" fill="#38bdf8" font-size="13">›</text>
-
-  <text x="400" y="112" fill="#94a3b8">Only 80 and 443 are public. Postgres is reachable on the internal Docker network, not from the internet.</text>
-</svg>
-</figure>
+Only ports 80 and 443 are public. Postgres listens on the internal Docker network, so the app connects to the database by its Dokploy service name.
 
 ## Step 1: sanity-check the server before you deploy anything
 
-SSH into the VPS and confirm three things: Docker is up, Dokploy's panel answers, and you have enough memory to run a Node build without the OOM killer stopping it mid-build.
+SSH into the VPS and confirm three things. Docker is up, Dokploy's panel answers, and the box has enough memory for a Node build without the OOM killer stopping it.
 
 ```sh
 ssh root@your-vps-ip
@@ -146,7 +117,7 @@ echo '/swapfile none swap sw 0 0' >> /etc/fstab
 free -h
 ```
 
-If swap stays at 0B after `swapon`, the file didn't get allocated (often a full disk). Check `df -h /` before blaming the kernel.
+If swap stays at 0B after `swapon`, `swapon` did not allocate the file (often a full disk). Check `df -h /` before blaming the kernel.
 
 ---
 
@@ -154,7 +125,7 @@ If swap stays at 0B after `swapon`, the file didn't get allocated (often a full 
 
 Create the database before the app so you have the connection details when you wire up Drizzle. I use Postgres 17 because it's what I've been running in production and there's no reason to chase 18 until you need something from it. If your Dokploy version offers 18 and you want it, it works the same way.
 
-1. Open your Dokploy URL (`https://app.yourdomain.com`) and go to **Databases** in the sidebar
+1. Open your Dokploy URL and go to **Databases** in the sidebar
 2. **New Database** → **PostgreSQL**
 3. Set:
    - **Version**: `17`
@@ -167,7 +138,7 @@ Create the database before the app so you have the connection details when you w
 
 ### Leave the external port off
 
-The original version of this guide told you to expose 5432 and punch an iptables hole for it. Don't. Your app container and the Postgres container are on the same Dokploy server and the same Docker network, so the app connects to `saas-app-db:5432` over the internal network. The database never needs a public port, and you never have a Postgres port open to the internet waiting for someone to find it.
+Your app container and the Postgres container run on the same Dokploy server and the same Docker network, so the app connects to `saas-app-db:5432` over the internal network. The database never needs a public port, and you never have a Postgres port open to the internet waiting for someone to find it.
 
 Two connection strings exist in the dashboard. Use the internal one:
 
@@ -176,73 +147,52 @@ Two connection strings exist in the dashboard. Use the internal one:
 postgresql://saas-app:<password>@saas-app-db:5432/saas-app
 
 # External (only if you insist on connecting from your laptop)
-postgresql://saas-app:<password>@91.98.95.196:5432/saas-app
+postgresql://saas-app:<password>@YOUR.VPS.IP:5432/saas-app
 ```
 
-Verify the database is actually listening before you go further. Open the database's **Terminal** tab in Dokploy and run:
+Verify the database is listening before you go further. Open the database's **Advanced** tab, type the command into the **Run Command** field and run it:
 
 ```sh
 psql -U saas-app -d saas-app -c 'select version();'
 ```
 
-You should see `PostgreSQL 17.x` in the output. `psql: FATAL: role "saas-app" does not exist` means you're in the wrong container or the user was mistyped at creation.
+You should see `PostgreSQL 17.x` in the output. `psql: FATAL: role "saas-app" does not exist` means you are in the wrong container, or you mistyped the user when you created it.
 
 <Notice type="warning" title="If you must open 5432">
-If the database lives on a different server than the app, you need the external port. Open it for your IP only, and remember that Docker writes its own iptables rules, so a UFW rule alone may not be enough (<a href="https://www.bitdoze.com/docker-bypasses-firewall/" rel="noopener">Docker bypasses UFW</a>). Restrict at the source: <code>iptables -I INPUT -p tcp --dport 5432 -s YOUR.HOME.IP -j ACCEPT</code> plus a DROP for everything else, then <code>netfilter-persistent save</code>. Better still, wire it through WireGuard or a private VCN subnet.
+If the database lives on a different server than the app, you need the external port. Open it for your IP only, and remember that Docker writes its own iptables rules, so a UFW rule alone may not be enough (<a href="/docker-bypasses-firewall/">Docker bypasses UFW</a>). Restrict at the source: <code>iptables -I INPUT -p tcp --dport 5432 -s YOUR.HOME.IP -j ACCEPT</code> plus a DROP for everything else, then <code>netfilter-persistent save</code>. Better still, wire it through WireGuard or a private VCN subnet. The [BSI security report on exposed Docker ports](/bsi-security-report-docker-ufw/) shows what scanners find on a typical box.
 </Notice>
 
 ---
 
 ## Step 3: scaffold the TanStack Start app
 
-Current TanStack docs push people to the TanStack CLI. Older templates used `npm create @tanstack/start@latest`. Both land you in the same interactive flow, so use whichever your version documents:
+TanStack Start ships under the stable `latest` tag on npm (`1.170.1` on 2026-12-15, with `1.169.6` on the `rc` tag), and the current docs scaffold with the TanStack CLI. This command creates a React app on Vite with the Nitro deployment adapter and the Drizzle add-on. It ran on 2026-12-15 with `@tanstack/cli` 0.72.16:
 
 ```sh
-npx @tanstack/cli@latest create tanstack-dokploy-test
+npx @tanstack/cli@latest create tanstack-dokploy \
+  --framework React --build-tool vite --deployment nitro \
+  --toolchain biome --add-ons drizzle --no-examples --no-git
 ```
 
-If that command errors out on your version, fall back to:
+Without the flags, the CLI asks the same questions interactively: framework React, Tailwind on, toolchain Biome, the Drizzle add-on with PostgreSQL as the provider, no examples. `npx @tanstack/cli@latest create --list-add-ons` prints every add-on the CLI offers.
+
+The scaffold installs `@tanstack/react-start` 1.170.1, `nitro`, `drizzle-orm`, `drizzle-kit` and `pg`, writes `src/db/schema.ts` with a `todos` table and puts `db:generate`, `db:migrate`, `db:push` and `db:studio` scripts in `package.json`. Note that `drizzle-kit` sits in `dependencies`, not `devDependencies`. Step 5.5 relies on that.
+
+If you're weighing Start against Next.js or Astro for this project, I compared all three in [Astro vs Next.js vs TanStack Start](/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/). If a realtime backend sounds better than running Postgres yourself, [TanStack Start and Convex](/tanstack-start-get-start/) covers that route.
 
 ```sh
-npm create @tanstack/start@latest
-```
-
-The prompts look like this, with my answers:
-
-```
-◇  What would you like to name your project?
-│  tanstack-dokploy-test
-│
-◇  Would you like to use Tailwind CSS?
-│  Yes
-│
-◇  Select toolchain
-│  Biome
-│
-◇  What add-ons would you like for your project?
-│  Drizzle, Shadcn, tRPC, Query
-│
-◇  Would you like any examples?
-│  none
-│
-◇  Drizzle: Database Provider
-│  PostgreSQL
-```
-
-Why these choices: Drizzle gives you a schema file you can diff, tRPC keeps the API typed without hand-written clients, and shadcn gives you components you own instead of a dependency. If you're weighing Start against Next.js or Astro for this project, I compared all three in [Astro vs Next.js vs TanStack Start](/astro-vs-nextjs-vs-tanstack-start-which-wins-2026/).
-
-```sh
-cd tanstack-dokploy-test
+cd tanstack-dokploy
+npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. You should get the starter page with no console errors. If the port is taken, Vite picks the next free one and prints it, so read the terminal output instead of assuming 3000.
+Open `http://localhost:3000`. You should get the starter page with no console errors. If another app already holds that port, Vite picks the next free one and prints it, so read the terminal output instead of assuming 3000.
 
 ---
 
 ## Step 4: wire Drizzle to Postgres
 
-### 4.1 Run a local Postgres for development
+### 4.1 run a local Postgres for development
 
 Don't develop against the production database. Spin up a throwaway Postgres in Docker locally:
 
@@ -262,18 +212,18 @@ Create `.env` in the project root:
 DATABASE_URL="postgresql://saas-app:devpass@localhost:5432/saas-app"
 ```
 
-And make sure it never gets committed:
+And make sure you never commit it:
 
 ```sh
 grep -qxF '.env' .gitignore || echo '.env' >> .gitignore
 git check-ignore -v .env
 ```
 
-That last command should print a line from `.gitignore`. If it prints nothing, the file is staged and you have a password heading for GitHub.
+That last command should print a line from `.gitignore`. If it prints nothing, git has staged the file and you have a password heading for GitHub.
 
-### 4.2 Point Drizzle at your schema
+### 4.2 point Drizzle at your schema
 
-The Drizzle add-on generates a config file. Adjust it to match your paths and make sure the dialect matches your database:
+The Drizzle add-on generates `drizzle.config.ts` with an `import { config } from 'dotenv'` at the top and reads `DATABASE_URL` from `.env.local` and `.env`. `dotenv` is a devDependency, so that import breaks inside a production-only install. Replace the file with a version that reads the process environment only:
 
 ```ts
 // drizzle.config.ts
@@ -305,7 +255,7 @@ export const todos = pgTable("todos", {
 });
 ```
 
-### 4.3 Generate migrations and apply them
+### 4.3 generate migrations and apply them
 
 ```sh
 npm run db:generate   # writes SQL to ./drizzle
@@ -313,7 +263,7 @@ npm run db:migrate    # applies pending migrations
 npm run db:studio     # optional GUI on http://localhost:4983
 ```
 
-Verify the table exists, then confirm the migration was recorded:
+`db:generate` wrote `drizzle/0000_regular_black_bolt.sql` and `drizzle/meta/_journal.json` in the test run. Commit that folder. Verify the table exists, then confirm Drizzle recorded the migration:
 
 ```sh
 docker exec -it pg-dev psql -U saas-app -d saas-app -c '\dt'
@@ -323,75 +273,76 @@ docker exec -it pg-dev psql -U saas-app -d saas-app -c 'select hash from drizzle
 You should see `todos` in the table list and one row in the migrations table per applied migration. If `\dt` shows nothing, `db:migrate` connected to a different database than you think (usually a stale `DATABASE_URL` in your shell).
 
 <Notice type="warning" title="Never run drizzle-kit push against production">
-`db:push` diffs your schema straight into the live database and will happily drop a column to make your code and the database match. That's fine for local hacking, and it's a data-loss incident in production. Generate SQL locally, commit the files in `drizzle/`, and run `db:migrate` in production (step 8). This is also the whole reason you keep a Drizzle schema in version control.
+`db:push` diffs your schema straight into the live database and will happily drop a column to make your code and the database match. That's fine for local hacking, and it's a data-loss incident in production. Generate SQL locally, commit the files in `drizzle/`, and let the production container run `db:migrate` after step 7. This is also the whole reason you keep a Drizzle schema in version control.
 </Notice>
 
-Migrations live in git, so every environment applies the same ordered statements. If you're working with a schema that changes often and want to see the workflow in a smaller app first, the [TanStack Start + Drizzle todo app guide](/tanstack-start-bunny-database-drizzle/) walks the same pattern on a managed libSQL database.
+Migrations live in git, so every environment applies the same ordered statements. `drizzle-kit migrate` reads the SQL files in the migrations folder, fetches the history table from the database, picks the files not yet applied and runs those ([Drizzle migrations docs](https://orm.drizzle.team/docs/migrations), checked 2026-12-15). That order makes a second run harmless. Want the same workflow in a smaller app first? The [TanStack Start + Drizzle todo app guide](/tanstack-start-bunny-database-drizzle/) walks it on a managed libSQL database.
 
 ---
 
 ## Step 5: make the app production-ready
 
-### 5.1 Build a standalone server
+### 5.1 build a standalone server
 
-TanStack Start's Vite plugin renders and serves your app in dev, but production needs a real Node process. Nitro's `node-server` preset produces one at `.output/server/index.mjs`.
-
-```sh
-npm install @tanstack/nitro-v2-vite-plugin
-```
+TanStack Start's Vite plugin renders and serves your app in dev, but production needs a real Node process. Stable Start pairs with Nitro 3 through `nitro()` from `nitro/vite`, and the scaffold writes that plugin into `vite.config.ts`:
 
 ```ts
 // vite.config.ts
-import { defineConfig } from "vite";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import viteReact from "@vitejs/plugin-react";
-import viteTsConfigPaths from "vite-tsconfig-paths";
-import tailwindcss from "@tailwindcss/vite";
-import { nitroV2Plugin } from "@tanstack/nitro-v2-vite-plugin";
+import { defineConfig } from 'vite'
+import { devtools } from '@tanstack/devtools-vite'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { nitro } from 'nitro/vite'
 
-export default defineConfig({
+const config = defineConfig({
+  resolve: { tsconfigPaths: true },
   plugins: [
-    viteTsConfigPaths({ projects: ["./tsconfig.json"] }),
+    devtools(),
+    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
     tailwindcss(),
     tanstackStart(),
-    nitroV2Plugin({ preset: "node-server" }),
     viteReact(),
   ],
-});
+})
+
+export default config
 ```
 
-<Notice type="info" title="Nitro v2 plugin vs Nitro v3">
-TanStack Start's hosting story has moved. Newer versions pair with Nitro v3, where the plugin comes from Nitro itself, imported as `nitro` from `nitro/vite` and called with the preset `node-server`. Older Start 1.x templates use `@tanstack/nitro-v2-vite-plugin` as above. Check what your template installed with `npm ls nitro` and follow the hosting page for that version. Either way the output lands in `.output/` and the start command is the same, which is all Dokploy cares about.
+`npm run build` runs `vite build` and writes `.output/server/index.mjs`. In the test run `.output/nitro.json` reported the `node-server` preset and the whole `.output` folder measured 2.0 MB. Nitro bundled `pg` into the server chunks, so the server runs without a `node_modules` folder.
+
+<Notice type="info" title="Release candidate apps need the Nitro 3 switch first">
+Start requires Vite 8 and drops <code>@tanstack/nitro-v2-vite-plugin</code> in favor of <code>nitro()</code> from <code>nitro/vite</code>. If your <code>vite.config.ts</code> still calls <code>nitroV2Plugin()</code>, follow the <a href="https://tanstack.com/start/latest/docs/framework/react/migrate-from-release-candidate">Migrate from the Release Candidate</a> page before you deploy (checked 2026-12-15).
 </Notice>
 
-### 5.2 Pin the scripts and the Node version
+### 5.2 pin the scripts and the Node version
 
-Both Railpack and Nixpacks read `package.json` to decide what to do. Be explicit so neither has to guess:
+Railpack, Nixpacks and the Dockerfile all read `package.json`. Pick explicit values so none of them has to guess:
 
 ```json
 {
   "scripts": {
-    "dev": "vite dev",
+    "dev": "vite dev --port 3000",
     "build": "vite build",
     "start": "node .output/server/index.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   }
 }
 ```
 
-Add a `.node-version` file so builds don't drift when the builder default changes:
+The scaffold ships no `start` script, so add it. Add a `.node-version` file so builds don't drift when the builder default changes:
 
 ```sh
-echo "22" > .node-version
+echo "24" > .node-version
 ```
 
-Builders on the box may read `.node-version` or `.nvmrc`; Nixpacks also accepts a `NIXPACKS_NODE_VERSION` build variable. Pinning in the repo beats pinning in the panel, because the repo travels with the app.
+Railpack resolves Node in this order: `RAILPACK_NODE_VERSION`, `devEngines.runtime`, `engines.node`, `.nvmrc`, `.node-version`, then `mise.toml`, and falls back to the LTS of the day ([Railpack Node docs](https://railpack.com/languages/node), checked 2026-12-15). A `>=` range in `engines` leaves the exact version to the builder, so set `RAILPACK_NODE_VERSION=24` in the Environment tab when you want a pinned Railpack build. Node 24 and Node 26 are both LTS lines on 2026-12-15 (nodejs.org release list). Pinning in the repo beats pinning in the panel, because the repo travels with the app.
 
-### 5.3 Add a health endpoint
+### 5.3 add a health endpoint
 
 You want one URL that tells you "the process is alive and the database answers". A server route is the cheapest version:
 
@@ -417,9 +368,33 @@ export const Route = createFileRoute("/api/health")({
 });
 ```
 
+This `server.handlers` form is the one the stable scaffold builds with; it returned `{"ok":true,"db":"up"}` from the container on 2026-12-15. Add a small read and write route next to it, so you can prove the table works through the app and not only through `psql`:
+
+```ts
+// src/routes/api/todos.ts
+import { createFileRoute } from "@tanstack/react-router";
+import { db } from "@/db";
+import { todos } from "@/db/schema";
+
+export const Route = createFileRoute("/api/todos")({
+  server: {
+    handlers: {
+      GET: async () =>
+        Response.json(await db.select().from(todos).orderBy(todos.createdAt)),
+      POST: async ({ request }) => {
+        const { title } = (await request.json()) as { title?: string };
+        if (!title) return new Response("title is required", { status: 400 });
+        const [row] = await db.insert(todos).values({ title }).returning();
+        return Response.json(row, { status: 201 });
+      },
+    },
+  },
+});
+```
+
 On older Start versions the file-based server route API is `createServerFileRoute().methods({...})` instead of `server.handlers`. If the build complains about `server`, that's the version difference.
 
-### 5.4 Test the production build locally
+### 5.4 test the production build locally
 
 This is the step that catches most deploy failures before they reach Dokploy:
 
@@ -435,29 +410,43 @@ curl -sI http://localhost:3000 | head -1          # HTTP/1.1 200 OK
 curl -s http://localhost:3000/api/health          # {"ok":true,"db":"up"}
 ```
 
-If `.output/server/index.mjs` doesn't exist, your build didn't run Nitro: check that the plugin is in `vite.config.ts` and that `npm run build` actually ran `vite build` and not a wrapper script. If the health route returns `db: "down"` locally, your `DATABASE_URL` is wrong before Docker is even involved.
+If `.output/server/index.mjs` doesn't exist, your build didn't run Nitro: check that `nitro()` is in `vite.config.ts` and that `npm run build` actually ran `vite build` and not a wrapper script. If the health route returns `db: "down"` locally, your `DATABASE_URL` is wrong before Docker enters the picture.
 
-### 5.5 Add a Dockerfile (optional but worth it)
+### 5.5 add the Dockerfile
 
-Railpack is fine for a standard Node app. A Dockerfile wins when you need a specific base image, extra system packages, or a build you can reproduce byte for byte on your laptop. It's also the escape hatch when auto-detection picks the wrong start command and you don't want to fight it.
+Railpack is fine for a standard Node app. A Dockerfile wins when you need a specific base image, extra system packages, or a build you can reproduce byte for byte on your laptop. It is also the only build type that ran for this article, because the migration step needs files the builder would otherwise leave behind.
 
 ```dockerfile
-# syntax=docker/dockerfile:1
-FROM node:22-slim AS build
+FROM node:24-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:22-slim AS runtime
+# Production dependencies: drizzle-kit has to sit in "dependencies" for this
+FROM node:24-slim AS prod-deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+FROM node:24-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 COPY --from=build /app/.output ./.output
+COPY --from=prod-deps /app/node_modules ./node_modules
+# Everything drizzle-kit migrate reads when the container starts
+COPY --from=build /app/package.json /app/drizzle.config.ts ./
+COPY --from=build /app/src/db ./src/db
+COPY --from=build /app/drizzle ./drizzle
 USER node
 EXPOSE 3000
-CMD ["node", ".output/server/index.mjs"]
+CMD ["sh", "-c", "node_modules/.bin/drizzle-kit migrate && node .output/server/index.mjs"]
+
+# One-off job for teams that do not want migrations at container start
+FROM build AS migrate
+CMD ["node_modules/.bin/drizzle-kit", "migrate"]
 ```
 
 And a `.dockerignore` so `node_modules` and secrets stay out of the image:
@@ -468,9 +457,18 @@ node_modules
 .git
 .env
 .env.*
+.nitro
+.tanstack
 ```
 
-Two notes. The runtime stage only copies `.output`, so `drizzle-kit` is not in the production image. That's deliberate, and it's why step 8 runs migrations from the container's shell using `npx` or from a separate step, not from the app's start command. And `USER node` works because the app doesn't write to disk; if you add file uploads, chown a data directory or the write will fail with EACCES.
+Four things in that file decide whether migrations work in production:
+
+- `drizzle-kit` runs from `node_modules/.bin`, because `node_modules/.bin` is not on `PATH` under `sh -c`. A bare `drizzle-kit migrate` printed `sh: 1: drizzle-kit: not found` in the first test build.
+- `prod-deps` installs with `npm ci --omit=dev`, so `dotenv` is absent. That is why `drizzle.config.ts` must not import it (step 4.2).
+- The `runtime` stage copies `drizzle.config.ts`, `drizzle/` and `src/db/`. Without them `drizzle-kit` has nothing to apply.
+- `USER node` works because the app writes nothing to disk. If you add file uploads, chown a data directory or the write fails with EACCES.
+
+Measured on 2026-12-15 with `docker images`: a runtime that copies only `.output` is 333 MB, and this migration-capable runtime is 600 MB. The 267 MB difference is the production `node_modules`, most of it `drizzle-kit` and the esbuild binaries it bundles. [Docker environment variables: ARG vs ENV](/docker-env-vars/) explains the two `ENV` lines, and [COPY multiple files in one Dockerfile layer](/copy-multiple-files-in-one-layer-using-a-dockerfile/) covers the combined `COPY` lines.
 
 The Dockerfile above runs `npm ci`; for a build with Bun instead, the [Bun package manager guide](/bun-package-manager/) has a two-stage image that starts from `bun install`.
 
@@ -484,7 +482,7 @@ Create an empty repository at [github.com/new](https://github.com/new). Don't in
 git add -A
 git commit -m "first commit"
 git branch -M main
-git remote add origin git@github.com:yourusername/tanstack-dokploy-test.git
+git remote add origin git@github.com:yourusername/tanstack-dokploy.git
 git push -u origin main
 ```
 
@@ -493,21 +491,22 @@ Verify before you leave the terminal:
 ```sh
 git log --oneline -1
 git status -sb          # should say "## main...origin/main"
+git ls-files drizzle    # lists the committed migration files
 ```
 
-If `git push` fails with `Permission denied (publickey)`, your key isn't on the account. Test with `ssh -T git@github.com`. If you'd rather use HTTPS: `git remote set-url origin https://github.com/yourusername/tanstack-dokploy-test.git`.
+If `git push` fails with `Permission denied (publickey)`, your key isn't on the account. Test with `ssh -T git@github.com`. If you'd rather use HTTPS: `git remote set-url origin https://github.com/yourusername/tanstack-dokploy.git`.
 
-The one thing to double-check in the GitHub UI is that `.env` is not in the repo. Run `git ls-files | grep -x '.env'`. No output is the correct output.
+Double-check one thing in the GitHub UI: the repo must not contain `.env`. Run `git ls-files | grep -x '.env'`. No output is the correct output.
 
 ---
 
 ## Step 7: create the app in Dokploy and deploy
 
-### 7.1 Connect your Git provider
+### 7.1 connect your Git provider
 
 In Dokploy, go to **Settings → Git** (older builds put it under **Providers**) and connect GitHub. The GitHub App is the better option than a personal access token: it's scoped per repository and revocable without breaking anything else.
 
-### 7.2 Create the application
+### 7.2 create the application
 
 Go to **Applications → Create Application → Git**, pick your repository, and set:
 
@@ -519,36 +518,35 @@ Go to **Applications → Create Application → Git**, pick your repository, and
 Dokploy's menu labels move between releases. If your build doesn't match the names here, look under General for the build type selector and follow the same logic.
 
 <Tabs>
-<Tab name="Railpack (default)">
-Railpack auto-detects Node from `package.json`, installs dependencies, runs `build` if the script exists, and starts the app from `start`. With the scripts pinned in step 5.2, there's nothing else to configure.
-
-- **Build Type**: `Railpack`
-- **Build Command**: leave empty (Railpack reads `package.json`)
-- **Start Command**: leave empty
-- **Internal Port**: `3000`
-
-Pin the builder version if you want reproducible builds and don't want a Railpack release to change your image under you. Dokploy exposes that in the build settings. For how Railpack differs from the older Nixpacks, see [Railpack vs Nixpacks](/nixpacks-vs-railpack/).
-</Tab>
-<Tab name="Nixpacks (legacy)">
-Nixpacks was Dokploy's original default and still works. Use it only if you have an existing project configured for it; new projects should be on Railpack.
-
-- **Build Type**: `Nixpacks`
-- **Internal Port**: `3000`
-- **Build variable** (only if you need to force a Node version): `NIXPACKS_NODE_VERSION=22`
-</Tab>
-<Tab name="Dockerfile (most control)">
-Use this when you built the Dockerfile in step 5.5 or you need system packages Railpack won't install.
+<Tab name="Dockerfile (tested here)">
+Dokploy builds the image from your repository with the build stage you name. Set these in the **General** tab:
 
 - **Build Type**: `Dockerfile`
 - **Dockerfile Path**: `./Dockerfile`
 - **Docker Context Path**: `/` (project root)
-- **Internal Port**: `3000`
+- **Docker Build Stage**: `runtime`
 
-This path gives you the same image locally and in production, which makes "it built fine on my machine" stop being a debugging exercise.
+The stage's `CMD` runs `drizzle-kit migrate` and then the server, so you need no start command. Build arguments and build-time secrets for a Dockerfile build live in the **Environment** tab.
+
+![Mockup of the Dokploy application settings for this stack: General tab with Build Type Dockerfile, Dockerfile Path, Docker Context Path and Docker Build Stage runtime, then the Environment tab with DATABASE_URL, NODE_ENV and PORT, then the Domains tab with the host and port 3000](../../assets/images/25/10/tanstack-start-dokploy-deploy-dokploy-build-settings-mockup.webp)
+
+_Mockup of the three Dokploy tabs this stack touches, drawn from the field names in the Dokploy docs. It is a mockup, not a screenshot._
+</Tab>
+<Tab name="Railpack (not run today)">
+Railpack is the successor of Nixpacks. It installs dependencies, runs the `build` script when `package.json` has one, and starts the container from the `start` script. Two things have to be in place for the migration to run at start:
+
+- `drizzle-kit` in `dependencies` (the scaffold already puts it there)
+- an Environment variable `RAILPACK_START_CMD` set to `npx drizzle-kit migrate && npm run start`, which overrides the start script
+- an Environment variable `RAILPACK_NODE_VERSION=24` to pin Node
+
+Dokploy also has a **Railpack Version** field for pinning the builder itself. No Railpack build ran for this article, so treat that start command as unverified. [Deploy a Python project with Railpack in Dokploy](/dokploy-python-railpack-uv/) shows the same builder on another stack.
+</Tab>
+<Tab name="Nixpacks (Dokploy's default)">
+The Dokploy docs name Nixpacks as the default build type and describe it as the choice for prototyping. Its start command is the `NIXPACKS_START_CMD` variable. No Nixpacks build ran for this article either. For how the two builders differ, see [Railpack vs Nixpacks](/nixpacks-vs-railpack/).
 </Tab>
 </Tabs>
 
-### 7.3 Set environment variables
+### 7.3 set environment variables
 
 Open the **Environment** tab and add:
 
@@ -558,32 +556,32 @@ NODE_ENV=production
 PORT=3000
 ```
 
-Note the hostname: `saas-app-db`, the service name from step 2, over the internal network. No public IP, no exposed port.
+Note the hostname: `saas-app-db`, the service name from step 2, over the internal network. No public IP, no exposed port. Dokploy also offers project-level variables, so several services can share one connection string through `${{project.DATABASE_URL}}` (Dokploy docs, 2026-12-15).
 
-Verify the app can actually resolve that host before you spend time debugging a build. Open the application's **Terminal** tab (it attaches to the running container) and run:
+Verify the app can actually resolve that host before you spend time debugging a build. Open the application's **Advanced** tab, type into the **Run Command** field and run:
 
 ```sh
 getent hosts saas-app-db
-nc -zv saas-app-db 5432
 ```
 
-You want an IP address back and `succeeded!` from `nc`. `getent` returning nothing means the two services are on different Docker networks, which usually happens when the database lives in a different Dokploy project. Either move the database into the same project, or fall back to the external connection string with the firewall rule from step 2.
+You want an IP address back. `getent` returning nothing means the two services are on different Docker networks, which usually happens when the database lives in a different Dokploy project. Either move the database into the same project, or fall back to the external connection string with the firewall rule from step 2.
 
 <Notice type="warning" title="Don't prefix secrets with VITE_">
-Vite inlines every `VITE_*` variable into the client bundle. `VITE_DATABASE_URL` would ship your database password to every visitor in plain text. Keep server secrets unprefixed and read them with `process.env` on the server only. More on that pattern in <a href="https://www.bitdoze.com/docker-compose-secrets/" rel="noopener">Docker Compose secrets</a>.
+Vite inlines every `VITE_*` variable into the client bundle. `VITE_DATABASE_URL` would ship your database password to every visitor in plain text. Keep server secrets unprefixed and read them with `process.env` on the server only. More on that pattern in <a href="/docker-compose-secrets/">Docker Compose secrets</a>.
 </Notice>
 
-### 7.4 Add the domain
+### 7.4 add the domain
 
-In the **Domains** tab, add `app.yourdomain.com` and set the port to `3000`. Dokploy's Traefik instance gets the Let's Encrypt certificate automatically, so there's no certbot step. Make sure the DNS A record already points at the VPS before you hit deploy, otherwise the ACME challenge fails and you get a certificate error instead of a site.
+In the **Domains** tab, add `app.yourdomain.com` and set the port to `3000`. Dokploy's Traefik instance gets the Let's Encrypt certificate automatically, so there's no certbot step. Make sure the DNS A record already points at the VPS before you hit deploy, otherwise the ACME challenge fails and you get a certificate error instead of a site. Domain changes on an application take effect without a redeploy, because Traefik reloads its file provider (Dokploy docs, 2026-12-15).
 
-### 7.5 Deploy and verify
+### 7.5 deploy and verify
 
 Click **Deploy** and watch the **Logs** tab. On the first build you're looking for:
 
 - dependency install completing
 - `vite build` finishing and writing `.output/`
-- a container start line (`Listening on http://0.0.0.0:3000` or similar)
+- `drizzle-kit` reading `/app/drizzle.config.ts`
+- a container start line (`Listening on: http://localhost:3000/`)
 
 Then verify from outside:
 
@@ -594,36 +592,86 @@ curl -s https://app.yourdomain.com/api/health     # {"ok":true,"db":"up"}
 
 A `200` on `/` and `db: "up"` on the health route means the whole chain works: DNS, Traefik, TLS, container, network, Postgres. A `502` with a healthy container is nearly always a port mismatch between the container and the Domains tab. That failure mode has its own entry in the troubleshooting section below.
 
-If your stack needs multiple containers defined in one YAML file instead of a single Git application, follow the [Dokploy Docker Compose deployment guide](/dokploy-docker-compose-app/) for Domains tab routing and per-service network isolation.
+Need multiple containers in one YAML file instead of a single Git application? Follow the [Dokploy Docker Compose deployment guide](/dokploy-docker-compose-app/) for Domains tab routing and per-service network isolation.
 
 ---
 
-## Step 8: run migrations in production
+## How do Drizzle migrations run in production?
 
-The first deploy has an empty database. Apply the migrations you committed in step 4 from inside the app container, so the connection uses the internal network and you never expose Postgres:
+The container runs them. Its start command is `drizzle-kit migrate && node .output/server/index.mjs`, so the migrations apply before the server accepts the first request, using the `drizzle.config.ts`, `drizzle/` folder and `drizzle-kit` that the image carries.
+
+![Terminal capture of the working migration path: docker compose up starts the app, its log shows drizzle-kit reading drizzle.config.ts and applying the migrations before the Nitro server listens on port 3000, psql inside the database container lists the todos table and one row in drizzle.__drizzle_migrations, and curl writes and reads a todo through the app while /api/health answers ok true](../../assets/images/25/10/tanstack-start-dokploy-deploy-migrate-terminal.webp)
+
+_The app container migrated an empty database, then served a write, a read and a health check on 2026-12-15._
+
+### What a first start looks like
+
+This happens on every start and every redeploy.
+
+The test run built the `runtime` stage, started it against an empty `postgres:17-alpine` and let the start command do the work. The `up -d` call starts the database and the app; nine seconds later the migration had run and the server listened.
+
+Three commands prove the migration reached the database the app uses:
 
 ```sh
-# In the app's Terminal tab in Dokploy
-npx drizzle-kit migrate
+# In the Dokploy database's Advanced tab, Run Command field
+psql -U saas-app -d saas-app -c '\dt'
+psql -U saas-app -d saas-app -c 'select count(*) from drizzle.__drizzle_migrations;'
+
+# From your laptop
+curl -s https://app.yourdomain.com/api/health
 ```
 
-If `npx` tries to download the package, `drizzle-kit` is only in `devDependencies` and isn't in the production image. Either add it to `dependencies`, or use the Dockerfile variant of the image for the deploy, or set a pre-deploy command in Dokploy's advanced settings if your version exposes one. Any of those works; what you shouldn't do is open 5432 to your laptop just to run a migration.
+`\dt` must list your tables, the count must equal the number of `.sql` files in `drizzle/`, and the health route must answer `{"ok":true,"db":"up"}`. Run the `psql` checks in the database container, not in the app container: `node:24-slim` ships no `psql`.
 
-Verify:
+### Why an image with only .output cannot migrate
 
-```sh
-# In the app Terminal
-npx drizzle-kit --version
-psql "$DATABASE_URL" -c '\dt'
-```
+A Dockerfile whose runtime stage copies only `.output` is a common pattern, and it cannot run migrations. The capture shows what happens inside such a container on 2026-12-15. `npx` downloads `drizzle-kit`, then the command stops because there is no config file to read. `psql` is missing too. The last two runs show the same image failing on a missing and a wrong `DATABASE_URL`.
 
-You should see your tables. If the app then throws `relation "todos" does not exist` on a request, the migration ran against a different database than the app is using: compare the hostname in `$DATABASE_URL` inside the container against the service name from step 7.3.
+![Terminal capture of the broken migration path: inside an image that holds only .output, npx drizzle-kit migrate reports that drizzle.config.json does not exist and exits 1, psql is not found, the migration-capable image exits 1 with url undefined when DATABASE_URL is missing, and a wrong password exits 1 with no message while the database log shows password authentication failed](../../assets/images/25/10/tanstack-start-dokploy-deploy-runtime-only-failure.webp)
+
+_A runtime with only `.output` has no config, no migrations and no `psql`. A failed connection exits 1 without printing an error._
+
+`drizzle-kit` needs three things in the working directory: `drizzle.config.ts`, the `drizzle/` folder named in its `out` field, and its own binary in `node_modules`. The `runtime` stage in step 5.5 copies all three. Opening port 5432 to your laptop to run the migration from there works around the wrong problem.
+
+### Failure modes
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The migration line appears on every restart or redeploy | `drizzle-kit migrate` runs on each start and compares the folder with `drizzle.__drizzle_migrations` | Nothing. It applies only files the history table lacks. Three runs against the test database left the count at 1 |
+| `Error Please provide required params for Postgres driver: [x] url: undefined`, container exits 1 | `DATABASE_URL` is missing from the Environment tab | Add it, then redeploy. The server never starts because `&&` stops at the failed migration |
+| The log stops after `Using 'pg' driver for database querying`, exit 1, no error text | The database rejected the connection. drizzle-kit prints nothing | Open the database **Logs** tab. The test run showed `FATAL: password authentication failed for user "saas-app"` there |
+| `psql: could not translate host name` when you run `psql "$DATABASE_URL"` | The password contains an unencoded `@`, so libpq reads the rest as the host | Percent-encode the password (`@` becomes `%40`). node-postgres accepted both forms in the test, `psql` only the encoded one |
+| `ERROR: permission denied for schema drizzle` in the database log | The connection string uses a role that does not own the schema | Use the user Dokploy created for the database, not a second role |
 
 For schema changes later, keep them non-destructive in one deploy: add the column, deploy, backfill, then remove the old one in a follow-up. A migration that drops a column and a deploy that fails is a bad afternoon.
 
+### Running the migration as a separate job
+
+Teams that run several replicas, or that ship destructive migrations on purpose, move the migration out of the start command. Build the `migrate` stage from step 5.5 and run `docker run --rm <image> drizzle-kit migrate` from CI or a terminal on the server, with the same `DATABASE_URL`. In Compose the same job is `docker compose run --rm migrate` when the service builds `target: migrate`. Dokploy's **Docker Build Stage** field builds that stage too; the panel itself ran no job for this article.
+A browser terminal such as [Termix](/termix-self-host/) runs that one command on the server without opening SSH from a laptop.
+
 ---
 
-## Step 9: auto-deploy, rollback, and backups
+## What Dokploy does for this stack
+
+Dokploy is the control plane around the container: it builds the image, routes the domain, stores the environment and keeps the deployment history. The table lists the features this setup touches, all read in the Dokploy docs on 2026-12-15.
+
+| Feature | What it does | Where this stack uses it |
+|---|---|---|
+| Build Type | Six types: Nixpacks (the default), Railpack, Dockerfile, Heroku Buildpacks, Paketo Buildpacks and Static | Dockerfile, with **Docker Build Stage** set to `runtime` |
+| Build Time Arguments and Build-time Secrets | Pass `ARG` values and secrets to a Dockerfile build; secrets stay out of the image | Only if the build itself needs a token |
+| Environment | Service-level variables, plus project-level ones referenced as `${{project.NAME}}` | `DATABASE_URL`, `NODE_ENV`, `PORT` |
+| Domains | Traefik routes a custom domain or a generated sslip.io name (HTTP only) to the container; changes apply without a redeploy | `app.yourdomain.com` on port 3000 with the Let's Encrypt certificate |
+| Deployments | Lists the last 10 deployments, cancels queued ones and kills a running build; a webhook triggers deploys | Every push under **Auto Deploy** |
+| Advanced: Run Command | Runs a shell command inside the running container | `getent hosts saas-app-db` |
+| Advanced: Swarm Settings | Health Check, Restart Policy, Update Config, Rollback Config and mode | Zero downtime and automatic rollback |
+| Rollback | Swarm reverts to the previous version when the health check fails; a registry stores every deployment's image for manual rollbacks | Step 8 |
+| Monitoring | Four graphs for memory, CPU, disk and network | Watching the first deploy |
+| Backups | Database backups to an S3 destination on a schedule, for Postgres, MySQL, MariaDB, MongoDB and libSQL | The `saas-app` database |
+| Build Server | Builds on another machine over SSH and pushes the image to a registry | When a 2 GB VPS cannot build |
+| Resources | CPU and memory limits; the Docker API takes memory in raw bytes (`1073741824` is 1 GB) | Capping the app container |
+
+## Step 8: auto-deploy, rollback, and backups
 
 ### Auto-deploy on push
 
@@ -639,18 +687,50 @@ Dokploy picks up the push and rebuilds. Watch it in the **Deployments** tab.
 
 ### Rollback
 
-Every deploy is recorded in the **Deployments** tab. If a release is bad, that history is your first move: redeploy the previous successful deployment or revert the commit and let Auto Deploy rebuild.
+Dokploy records every deploy in the **Deployments** tab. Dokploy has two rollback mechanisms (docs, 2026-12-15). Swarm's automatic rollback fires when the new container fails its health check. Registry-based rollback stores each deployment's image in a registry and lets you return to any version by hand.
+
+The automatic one needs a health route and a Swarm health check. The Dokploy examples use `curl`, and `node:24-slim` ships no `curl`, so use Node's built-in `fetch` instead. The same command kept the test container `healthy` as a Compose health check. In **Advanced → Cluster Settings → Swarm Settings**, paste:
+
+```json
+{
+  "Test": [
+    "CMD",
+    "node",
+    "-e",
+    "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+  ],
+  "Interval": 30000000000,
+  "Timeout": 10000000000,
+  "StartPeriod": 30000000000,
+  "Retries": 3
+}
+```
+
+Then set **Update Config**, so a container that fails the check brings the previous version back and the new one starts before the old one stops:
+
+```json
+{
+  "Parallelism": 1,
+  "Delay": 10000000000,
+  "FailureAction": "rollback",
+  "Order": "start-first"
+}
+```
+
+`start-first` is also what Dokploy calls its zero downtime setting. By default Swarm stops the running container before it starts the new one, which shows a bad gateway page for the seconds in between.
+
+Reverting code does not revert database migrations:
 
 ```sh
 git revert --no-edit <bad-commit-sha>
 git push origin main
 ```
 
-Reverting code does not revert database migrations. If the bad deploy shipped a destructive migration, rollback means restoring from backup, which is why destructive migrations get their own deploy.
+If the bad deploy shipped a destructive migration, rollback means restoring from backup, which is why destructive migrations get their own deploy.
 
 ### Back up the database
 
-A self-hosted database with no backup is a countdown, not a setup. Dokploy's database services have a Backup tab where you point them at S3-compatible storage on a schedule. Cloudflare R2 is the cheap option I'd pick. Full walkthrough: [Configure Dokploy backups with Cloudflare R2](/dokploy-backups-cloudflare-r2/).
+A self-hosted database with no backup is a countdown, not a setup. Dokploy's database services have a **Backups** tab where you point them at S3-compatible storage on a schedule. Cloudflare R2 is the cheap option I'd pick. Full walkthrough: [Configure Dokploy backups with Cloudflare R2](/dokploy-backups-cloudflare-r2/).
 
 Verify the backup by restoring it once, into a scratch database. An untested backup is a hope, not a plan.
 
@@ -675,6 +755,12 @@ Component responsibilities:
 - **PostgreSQL 17**: data, on the internal network
 - **GitHub**: source of truth and deploy trigger
 
+One deploy runs the pipeline below in order. The migration step separates this setup from a stateless app. When it fails, the server never starts, and the process exits without a word.
+
+![Deploy pipeline: a push triggers the Dokploy build of the runtime stage, the container runs drizzle-kit migrate, then the Node server starts only if the migration exited 0, the health route is verified, and a failed health check rolls back to the previous image](../../assets/images/25/10/tanstack-start-dokploy-deploy-pipeline.webp)
+
+_Push, build, migrate, start, verify, rollback. The server starts only after the migration exits 0._
+
 ---
 
 ## Troubleshooting
@@ -683,7 +769,7 @@ Component responsibilities:
 
 **Cause**: port mismatch. The container listens on 3000 but the Domains tab is pointing at a different port (or the default).
 
-**Fix**: check the container's start line in the logs for the real port, then set the Domains tab port to match and save. Redeploy after changing it. This is the single most common failure in this stack.
+**Fix**: check the container's start line in the logs for the real port, then set the Domains tab port to match and save. Traefik picks up the domain change without a redeploy. This is the single most common failure in this stack.
 
 </Accordion>
 
@@ -691,7 +777,7 @@ Component responsibilities:
 
 **Cause**: out of memory. The OOM killer stops the build, and the logs just end.
 
-**Fix**: add swap (step 1) and retry. On a 2 GB VPS, consider building the Docker image on your laptop and pushing it, or move to 4 GB. `dmesg -T | tail` on the host will show the kill if you want proof.
+**Fix**: add swap (step 1) and retry. On a 2 GB VPS, build the Docker image on your laptop and push it to a registry, or move to 4 GB. `dmesg -T | tail` on the host will show the kill if you want proof. Dokploy's **Build Server** setting does the same: it builds on another machine and pushes the image.
 
 </Accordion>
 
@@ -703,11 +789,11 @@ Component responsibilities:
 
 </Accordion>
 
-<Accordion label="Container starts then restarts in a loop" group="tanstack-dokploy">
+<Accordion label="Container starts, exits 1 and restarts in a loop" group="tanstack-dokploy">
 
-**Cause**: the process exits immediately, usually from a missing environment variable, a bad `DATABASE_URL`, or a start command pointing at a file that doesn't exist.
+**Cause**: the process exits immediately, usually from a missing environment variable, a bad `DATABASE_URL`, or a failed migration that prints nothing.
 
-**Fix**: open the runtime logs (not the build logs). `Error: connect ECONNREFUSED` means the database hostname or port is wrong. `Cannot find module '/app/.output/server/index.mjs'` means the build didn't produce Nitro output, so revisit step 5.1.
+**Fix**: open the runtime logs (not the build logs). `url: undefined` means `DATABASE_URL` is missing. A stop right after `Using 'pg' driver for database querying` means the database rejected the connection, so read the database **Logs** tab. `Cannot find module '/app/.output/server/index.mjs'` means the build didn't produce Nitro output, so revisit step 5.1.
 
 </Accordion>
 
@@ -723,15 +809,15 @@ Component responsibilities:
 
 **Cause**: the app container and the database aren't on the same network, or the password has special characters that need URL encoding in the connection string.
 
-**Fix**: run `getent hosts <db-name>` from the app Terminal. Empty output means networking; an IP means credentials. For passwords with `@`, `/`, or `#`, percent-encode them (`@` becomes `%40`) or regenerate a password without those characters.
+**Fix**: run `getent hosts <db-name>` from the app's **Run Command**. Empty output means networking; an IP means credentials. For passwords with `@`, percent-encode them (`@` becomes `%40`), because `psql` rejects the unencoded form.
 
 </Accordion>
 
-<Accordion label="Migrations ran but the table still doesn't exist" group="tanstack-dokploy">
+<Accordion label="Migration ran but the table still doesn't exist" group="tanstack-dokploy">
 
 **Cause**: you migrated a different database. This happens when you run `db:migrate` locally with a shell that still has the dev `DATABASE_URL` exported.
 
-**Fix**: run migrations inside the container so it inherits the app's environment, and check `select hash from drizzle.__drizzle_migrations;` in the same database the app connects to.
+**Fix**: compare `select count(*) from drizzle.__drizzle_migrations;` in the production database (its **Run Command** field) with the number of `.sql` files in `drizzle/`. A lower count means the production database never got those migrations.
 
 </Accordion>
 
@@ -761,9 +847,12 @@ export const db = drizzle(pool, { schema });
 
 **Cache static assets.** Your built assets are content-hashed, so they can be cached forever. A CDN in front is only worth it once you have real traffic, but it's cheap to add later. [Bunny.net](https://go.bitdoze.com/bunny) is what I use when a site needs edge delivery without Cloudflare's pricing games.
 
-**Monitor it.** Dokploy shows CPU and memory per container, which is enough for a start, but it won't wake you up at 3am. Put [Beszel and Uptime Kuma](/beszel-uptime-kuma/) on the same box and point the monitor at `/api/health`. Thirty minutes of setup, and you'll know about a broken deploy before your users do.
+To see who uses the app after it ships, [install Plausible Analytics](/install-plausible-analytics/) on the same Dokploy box.
 
-**Watch the disk.** Docker images pile up fast. `docker system df` tells you what's eating space; `docker image prune -a` and build cache pruning are routine maintenance on a small VPS.
+**Monitor it.** Dokploy shows CPU and memory per container, which is enough for a start, but it won't wake you up at 3am. Put [Beszel and Uptime Kuma](/beszel-uptime-kuma/) on the same box and point the monitor at `/api/health`. Thirty minutes of setup, and you'll know about a broken deploy before your users do.
+The [Uptime Kuma deployment guide](/deploy-uptime-kuma/) covers the monitor side if you prefer it over Beszel.
+
+**Watch the disk.** Docker images pile up fast. `docker system df` tells you what's eating space; [Docker cleanup: safely remove images, volumes and cache](/cleanup-all-docker-things/) lists the commands that spare what Dokploy still needs.
 
 ---
 
@@ -774,10 +863,10 @@ export const db = drizzle(pool, { schema });
 <li>Postgres has <strong>no external port</strong>, so nothing but the app container can reach it</li>
 <li>Database password is unique to this app and stored in Dokploy's Environment tab, not in git</li>
 <li>No <code>VITE_</code>-prefixed secrets, since Vite inlines those into the client bundle</li>
-<li>SSH is key-only and CrowdSec is running (covered in the <a href="https://www.bitdoze.com/dokploy-install/">Dokploy install guide</a>)</li>
-<li>The app container runs as a non-root user when you use the Dockerfile path</li>
+<li>SSH is key-only and CrowdSec is running (covered in the <a href="/dokploy-install/">Dokploy install guide</a>)</li>
+<li>The app container runs as the non-root <code>node</code> user on the Dockerfile path</li>
 <li>Database backups are scheduled to an S3-compatible bucket and have been restore-tested once</li>
-<li><code>npm audit</code> and dependency updates happen on a schedule, not when something breaks</li>
+<li><code>npm audit</code> and <a href="/nodejs-update-dependencies/">dependency updates</a> happen on a schedule, not when something breaks</li>
 </ul>
 </ListCheck>
 
@@ -785,31 +874,50 @@ export const db = drizzle(pool, { schema });
 
 The VPS is the whole bill most months. A 2 vCPU / 4 GB box at Hetzner runs single-digit euros, and that covers the app, Postgres, Traefik, and your backups' origin. Add a domain, and optionally a CDN once traffic justifies it. My notes on current [Hetzner Cloud pricing after the April 2026 increase](/hetzner-cloud-cost-optimized-plans/) have the numbers.
 
-For comparison, Dokploy Cloud starts around $4.50/month per server if you'd rather someone else patch the panel. Same app, same deploy model, one less thing to maintain. Self-hosting the panel is Apache-2.0 and free, which is what's running in this guide.
+Dokploy itself is free to self-host. The hosted panel has two shapes (docs.dokploy.com, 2026-12-15). Managed servers start at $19.99 a month with 1 vCPU and 2 GB. For your own server, **Dokploy Connect** starts at $4.50 a month per server on top of your provider's bill. Same app, same deploy model, one less thing to maintain.
 
 Against Vercel, the math is less dramatic than people claim until you have steady traffic. What you actually buy by self-hosting is the absence of a runtime contract: no function duration ceiling, no per-invocation pricing, no platform telling you where your database has to live.
 
 ---
 
-## Conclusion
-
-You now have a TanStack Start app running on your own VPS with Postgres 17, generated migrations, HTTPS, and a deploy path you can repeat in one push. The important defaults from this update:
-
-- Postgres stays on the internal Docker network, never on the public internet
-- Production runs `drizzle-kit migrate` against committed SQL, never `drizzle-kit push`
-- The build is pinned by `.node-version` and explicit scripts, so builder updates don't surprise you
-- A Dockerfile is there when you need reproducibility over convenience
-
-Test the deploy by pushing a trivial change and watching it go through. A deploy path you've only run once isn't a deploy path.
-
-If you'd rather use a managed database instead of running Postgres yourself, I have a companion guide on [building a TanStack Start app with Bunny Database and Drizzle](/tanstack-start-bunny-database-drizzle/), which swaps Postgres for managed libSQL that idles to zero when unused. And if you're still deciding on the framework itself, [TanStack Start and Convex](/tanstack-start-get-start/) covers the realtime-backend route.
-
 ## Getting started with Dokploy
 
 If you haven't set up Dokploy yet, start here:
 
-<Button link="https://www.bitdoze.com/dokploy-install/" text="Install Dokploy Guide" />
+<Button link="/dokploy-install/" text="Install Dokploy Guide" />
 
-The installation guide covers everything from VPS setup to security hardening with CrowdSec, ensuring your self-hosted infrastructure is production-ready.
+The installation guide covers everything from VPS setup to security hardening with CrowdSec, so the self-hosted infrastructure is production-ready.
 
-Happy deploying! 🚀
+## FAQ
+
+<Accordion label="Does the app run migrations on every restart?" group="faq">
+Yes. `drizzle-kit migrate` runs on each container start and compares the `drizzle/` folder with the `drizzle.__drizzle_migrations` table, so it applies only files the table lacks. Three runs against the test database on 2026-12-15 left the row count at 1.
+</Accordion>
+
+<Accordion label="Can a runtime image with only .output run the migration?" group="faq">
+No. Inside such a container, `npx drizzle-kit migrate` downloads the package and then exits 1 with `/app/drizzle.config.json file does not exist`, and `psql` is missing too. Use the `runtime` stage from step 5.5, which copies the config, the migrations and `drizzle-kit`.
+</Accordion>
+
+<Accordion label="Why does the container exit 1 without an error message?" group="faq">
+The database rejected the connection. drizzle-kit prints `Using 'pg' driver for database querying`, then exits 1 with nothing else, also for a wrong password. Open the database **Logs** tab and look for the `FATAL:` line, then fix `DATABASE_URL`.
+</Accordion>
+
+<Accordion label="Which Node version does the image need?" group="faq">
+TanStack Start 1.170.1 declares `>=22.12.0` in `engines.node`, and `node:24-slim` carried Node 24.24.0 on 2026-12-15. Node 24 and Node 26 are both LTS lines on the nodejs.org release list. Set `RAILPACK_NODE_VERSION=24` when you want a Railpack build on the same major.
+</Accordion>
+
+<Accordion label="Is Nixpacks or Railpack the default builder?" group="faq">
+Nixpacks. The Dokploy docs name it the default build type and Railpack as its successor, with a **Railpack Version** field for pinning the builder. This setup uses the Dockerfile build type because its `runtime` stage carries the migration files; no Nixpacks or Railpack build ran for this article.
+</Accordion>
+
+<Accordion label="How do I prove the migration reached the production database?" group="faq">
+Run `select count(*) from drizzle.__drizzle_migrations;` in the database's **Run Command** field and compare it with the number of `.sql` files in `drizzle/`. Then `curl -s https://app.yourdomain.com/api/health` must answer `{"ok":true,"db":"up"}`.
+</Accordion>
+
+<Accordion label="Does a domain change need a redeploy?" group="faq">
+No, for applications. Dokploy writes each domain into a Traefik file provider configuration and Traefik reloads it, so a changed host or port applies at once. Docker Compose services use Traefik labels instead and need a redeploy.
+</Accordion>
+
+<Accordion label="What does Dokploy Cloud cost against self-hosting?" group="faq">
+Self-hosting the panel is free; the VPS is the bill. Dokploy Connect, the hosted panel for your own server, starts at $4.50 a month per server. A managed Dokploy server starts at $19.99 a month for 1 vCPU and 2 GB (docs.dokploy.com, 2026-12-15).
+</Accordion>
