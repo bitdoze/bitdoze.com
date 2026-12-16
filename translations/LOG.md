@@ -503,3 +503,14 @@ Remaining queue after this run: **69 pending** (older posts, newest-first per HA
 | 2026-12-15 | nicegui-pages | paginas-nicegui | synced to refreshed + unslopped EN; 660 lines; 21 ES links, 0 stayed EN (subagent) |
 | 2026-12-15 | docker-run-python | docker-ejecutar-python | synced to refreshed + unslopped EN; 537 lines; 30 ES links, 0 stayed EN (subagent) |
 | 2026-12-15 | notifuse-self-host-newsletter | notifuse-newsletter-autoalojado | synced to refreshed + unslopped EN; 788 lines; 31 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | langflow-docker-install | instalar-langflow-docker | synced to refreshed + unslopped EN; 564 lines; 22 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | traefik-wildcard-certificate | traefik-certificado-wildcard | synced to refreshed + unslopped EN; 785 lines; 17 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | sever-monitoring | monitorizar-servidor | synced to refreshed + unslopped EN; 724 lines; 22 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | ai-images-mac | imagenes-ia-mac | synced to refreshed + unslopped EN; 567 lines; 10 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | ai-images-mac | ki-bilder-mac | synced to refreshed + unslopped EN; 567 lines; 3 DE links, 0 stayed EN (subagent) |
+| 2026-12-16 | fasthtml-complex-ai-tools | fasthtml-herramientas-ia-complejas | synced to refreshed + unslopped EN; 1568 lines; 24 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | windsurd-build-astro-blog | windsurd-crear-blog-astro | synced to refreshed + unslopped EN; 424 lines; 15 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | agno-get-start | empezar-agno | synced to refreshed + unslopped EN; 670 lines; 18 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | agno-workflow-writing-team | equipo-escritura-agno-workflow | synced to refreshed + unslopped EN; 1046 lines; 14 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | agno-mcp-tools-context7 | agno-herramientas-mcp-context7 | synced to refreshed + unslopped EN; 395 lines; 10 ES links, 0 stayed EN (subagent) |
+| 2026-12-16 | tanstack-start-get-start | empezar-tanstack-start | synced to refreshed + unslopped EN; 299 lines; 8 ES links, 0 stayed EN (subagent) |
