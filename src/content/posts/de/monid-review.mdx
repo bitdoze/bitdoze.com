@@ -24,7 +24,7 @@ import Tab from "@components/widgets/Tab.astro";
 Einige Links unten sind Affiliate Links (`https://go.bitdoze.com/monid`). Wenn du dich über sie registrierst, verdient diese Seite eine Provision, ohne zusätzliche Kosten für dich. Preise und Limits ändern sich; prüfe die [Monid Preisseite](https://monid.ai/) bevor du zahlst.
 </Notice>
 
-[Monid](https://go.bitdoze.com/monid) ist eine Prepaid Wallet vor 4.552 Daten Endpoints von 113 Anbietern, und 56 dieser Endpoints kosten $0. Ein echter YouTube Outlier Scan auf dem kostenlosen Pool lief mit 48 Aufrufen und gab $0.0000 aus.
+[Monid](https://go.bitdoze.com/monid) ist eine Prepaid Wallet vor 4.552 Daten Endpoints von 113 Anbietern, und 56 dieser Endpoints kosten $0. Ein echtes YouTube Outlier Scan Skript auf dem kostenlosen Pool machte 6 Aufrufe in 26 Sekunden und gab $0.0000 aus.
 
 Der Vorteil ist leicht erklärt. Statt einem Dutzend Anbieter Konten hältst du einen Key und zahlst pro Aufruf, von $0.00015 für eine YouTube Suche bis zu $0.015 für eine Google Ergebnisseite von SerpApi. Der Katalog deckt Social Daten, Web Suche und Scraping, People und Company Enrichment, SEO, Finanzen, Maps und generative KI ab.
 
@@ -139,7 +139,143 @@ Monid veröffentlicht Usage Rankings, täglich um 8 Uhr UTC neu berechnet. Bis z
 
 Page zu Markdown Scraper halten die ersten zwei Plätze, mrscraper mit 2.549.728 Runs und context.dev mit 1.674.060. Der fünftmeiste aufgerufene Endpoint ist kostenlos: tinyfish `/free/search`, mit 486.124 Runs von 2.584 Aufrufern.
 
-{/* SCAN */}
+## Finde Outlier Videos mit einem Skript aus dem freien Pool
+
+Das Skript sucht zwei Themen, prüft die drei häufigsten Channels und markiert Videos mit mindestens 1.000 Views und mindestens dem 5 fachen ihres Channel Medians. Der Live Demo Durchlauf am 17. Dezember 2026 machte 6 Aufrufe in 26 Sekunden, gab $0.0000 aus und fand keine Outlier.
+
+Speichere es als `yt_outliers.py`, setze `MONID_API_KEY` und führe `python3 yt_outliers.py` aus:
+
+```python
+#!/usr/bin/env python3
+"""Find outlier videos from small YouTube channels on Monid's free pool.
+
+Every call hits an sft /free/ endpoint with maxCost 0, so the script can
+never bill the wallet. One run stays inside the 50-calls-per-hour pool.
+Needs MONID_API_KEY in the environment.
+"""
+import json
+import os
+import statistics
+import threading
+import time
+import urllib.error
+import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+API = "https://api.monid.ai/v1/run"
+KEY = os.environ["MONID_API_KEY"]
+QUERIES = [
+    "dokploy install tutorial",
+    "coolify vs dokploy",
+    "traefik wildcard certificate letsencrypt",
+    "docker compose healthcheck example",
+    "tailscale vs headscale",
+    "proxmox homelab beginner",
+    "restic backup docker volumes",
+    "uptime kuma self hosted monitoring",
+    "cloudflare tunnel alternative self hosted",
+    "n8n self host docker compose",
+]
+MAX_SUBS = 10_000    # only channels at or below this subscriber count
+MIN_VIEWS = 1_000    # an outlier needs at least this many views
+RATIO = 5            # and this many times its channel's median
+MAX_CHANNELS = 3     # demo size: 2 searches + 3 channels + uploads stays well inside the pool
+UPLOAD_SLOTS = 8
+
+stats = {"calls": 0, "not_found": 0, "retries": 0, "micro_usd": 0}
+lock = threading.Lock()
+
+
+def run(endpoint, body):
+    """Call one sft endpoint. Return its output, or None on a 404 (no match)."""
+    payload = json.dumps({
+        "provider": "sft",
+        "endpoint": endpoint,
+        "maxCost": 0,
+        "input": {"body": body},
+    }).encode()
+    for attempt in range(6):
+        req = urllib.request.Request(API, data=payload, headers={
+            "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.load(resp)
+                with lock:
+                    stats["calls"] += 1
+                    stats["micro_usd"] += data["billing"]["reportedCost"]["value"]
+                return data["output"]
+        except urllib.error.HTTPError as err:
+            if err.code == 404:
+                with lock:
+                    stats["not_found"] += 1
+                return None
+            if err.code == 429 and attempt < 5:  # hourly pool spent: wait it out
+                with lock:
+                    stats["retries"] += 1
+                time.sleep(int(err.headers.get("Retry-After") or 60))
+                continue
+            if err.code >= 500 and attempt < 2:  # provider hiccup: retry twice
+                with lock:
+                    stats["retries"] += 1
+                time.sleep(10)
+                continue
+            with lock:  # 404 or a failed lookup: skip this one, the cost stays $0
+                stats["not_found"] += 1
+            return None
+
+
+def main():
+    started = time.time()
+    pool = ThreadPoolExecutor(4)
+    # 1. one search per query, up to 10 videos each
+    hits = [v for out in pool.map(lambda q: run("/free/youtube/search", {"query": q}), QUERIES[:2])  # demo: two queries
+            if out for v in out["videos"]]
+    print(f"2 searches done, {len(hits)} videos")
+    # 2. channels that show up most often go first; search rows carry no subscriber count
+    ranked = [h for h, _ in Counter(v["author"]["handle"] for v in hits if v["author"]["handle"]).most_common()]
+    checked, skipped = ranked[:MAX_CHANNELS], ranked[MAX_CHANNELS:]
+    profiles = [(h, p) for h, p in pool.map(
+        lambda h: (h, run("/free/youtube/channel", {"channel": h})), checked) if p]
+    print(f"{len(profiles)} channels checked")
+    subs = {h: p["followers"] or 0 for h, p in profiles}
+    small = [h for h, n in subs.items() if n <= MAX_SUBS][:UPLOAD_SLOTS]
+    # 3. recent uploads per small channel, then the outlier rule
+    uploads = [(h, v) for h, out in pool.map(
+        lambda h: (h, run("/free/youtube/channel-videos", {"channel": h})), small)
+        if out for v in out["videos"]]
+    rows = []
+    for h in small:
+        mine = [v for hh, v in uploads if hh == h]
+        if len(mine) < 3:
+            continue
+        baseline = statistics.median(v["views"] or 0 for v in mine)
+        for v in mine:
+            views = v["views"] or 0
+            if views >= MIN_VIEWS and baseline and views / baseline >= RATIO:
+                rows.append({"views": views, "subs": subs[h], "median": baseline,
+                             "title": v["title"], "url": v["url"]})
+    rows.sort(key=lambda r: -r["views"])
+    with open("outliers.json", "w") as fh:
+        json.dump(rows, fh, indent=1)
+    for r in rows[:10]:
+        print(f"{r['views']:>8} views  {r['subs']:>6} subs  {r['views'] / r['median']:>5.0f}x  {r['title'][:52]}")
+    print(f"\n{stats['calls']} calls, {len(rows)} outliers, {len(skipped)} channels not checked, "
+          f"{time.time() - started:.0f} s, ${stats['micro_usd'] / 1_000_000:.4f} spent, "
+          f"{stats['not_found']} x 404")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+![Terminal, das den Lauf des Outlier Scan Skripts zeigt: 2 Suchen erledigt, 3 Channels geprüft, 6 Aufrufe in 26 Sekunden und $0.0000 ausgegeben](@assets/images/26/12/monid-outlier-scan-terminal.webp)
+
+*Der Demo Durchlauf am 17. Dezember 2026: 6 Aufrufe in 26 Sekunden bei $0.0000 Ausgaben. Kein Video erreichte in diesem Durchlauf das 5 fache seines Channel Medians.*
+
+Suchzeilen tragen keine Abonnentenzahlen, also gibt das Skript einen Channel Aufruf pro Channel aus. Nur Channels mit höchstens 10.000 Abonnenten erreichen den Upload Schritt. Ein Video zählt als Outlier bei 1.000 Views und dem 5 fachen des Medians der neuesten Uploads dieses Channels. Treffer werden zuerst ausgegeben, sortiert nach Views, und landen auch in `outliers.json`.
+
+Ein früherer Versuch in voller Größe an demselben Morgen lief mit 10 Suchen und bis zu 30 Channel Lookups. Er schloss 34 Aufrufe ab, bevor ein Channel Lookup mit HTTP 500 antwortete. Das Skript versucht einen 5xx Fehler jetzt zweimal erneut, überspringt dann diesen Channel, und ein fehlgeschlagener Aufruf kostet weiterhin $0. Um die Demo zu erweitern, durchsuche alle zehn Queries und erhöhe `MAX_CHANNELS` Richtung 30. Das sind 10 Suchen plus 30 Channel Lookups plus 8 Upload Fetches, oder 48 Aufrufe innerhalb des Pools.
 
 ## Kommentare, Transkripte und Web Suche mit demselben Key
 

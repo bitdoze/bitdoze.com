@@ -25,7 +25,7 @@ import Tab from "@components/widgets/Tab.astro";
 Algunos enlaces de abajo son enlaces de afiliados (`https://go.bitdoze.com/monid`). Si te registras a través de ellos, este sitio gana una comisión sin coste adicional para ti. Los precios y los límites cambian; comprueba la [página de precios de Monid](https://monid.ai/) antes de pagar.
 </Notice>
 
-[Monid](https://go.bitdoze.com/monid) es una sola billetera de prepago frente a 4,552 endpoints de datos de 113 proveedores, y 56 de esos endpoints cuestan $0. Un escaneo real de outliers de YouTube con el pool gratuito hizo 48 llamadas y gastó $0.0000.
+[Monid](https://go.bitdoze.com/monid) es una sola billetera de prepago frente a 4,552 endpoints de datos de 113 proveedores, y 56 de esos endpoints cuestan $0. Un script real de escaneo de outliers de YouTube con el pool gratuito hizo 6 llamadas en 26 segundos y gastó $0.0000.
 
 La propuesta se explica fácil. En lugar de una docena de cuentas de proveedores, tienes una sola clave y pagas por llamada, desde $0.00015 por una búsqueda de YouTube hasta $0.015 por una página de resultados de Google desde SerpApi. El catálogo cubre datos sociales, búsqueda web y scraping, enriquecimiento de personas y empresas, SEO, finanzas, mapas e IA generativa.
 
@@ -140,7 +140,143 @@ Monid publica clasificaciones de uso, recalculadas a diario a las 8 AM UTC. Hast
 
 Los scrapers de página a markdown ocupan los dos primeros puestos, mrscraper con 2,549,728 ejecuciones y context.dev con 1,674,060. El quinto endpoint más llamado es gratuito: tinyfish `/free/search`, con 486,124 ejecuciones de 2,584 llamantes.
 
-{/* SCAN */}
+## Encuentra videos outliers con un script del pool gratuito
+
+El script busca dos temas, comprueba los tres canales más frecuentes y marca los videos con al menos 1,000 visitas y al menos 5 veces la mediana de su canal. La pasada de demostración en vivo del 17 de diciembre de 2026 hizo 6 llamadas en 26 segundos, gastó $0.0000 y no encontró outliers.
+
+Guárdalo como `yt_outliers.py`, configura `MONID_API_KEY` y ejecuta `python3 yt_outliers.py`:
+
+```python
+#!/usr/bin/env python3
+"""Find outlier videos from small YouTube channels on Monid's free pool.
+
+Every call hits an sft /free/ endpoint with maxCost 0, so the script can
+never bill the wallet. One run stays inside the 50-calls-per-hour pool.
+Needs MONID_API_KEY in the environment.
+"""
+import json
+import os
+import statistics
+import threading
+import time
+import urllib.error
+import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+API = "https://api.monid.ai/v1/run"
+KEY = os.environ["MONID_API_KEY"]
+QUERIES = [
+    "dokploy install tutorial",
+    "coolify vs dokploy",
+    "traefik wildcard certificate letsencrypt",
+    "docker compose healthcheck example",
+    "tailscale vs headscale",
+    "proxmox homelab beginner",
+    "restic backup docker volumes",
+    "uptime kuma self hosted monitoring",
+    "cloudflare tunnel alternative self hosted",
+    "n8n self host docker compose",
+]
+MAX_SUBS = 10_000    # only channels at or below this subscriber count
+MIN_VIEWS = 1_000    # an outlier needs at least this many views
+RATIO = 5            # and this many times its channel's median
+MAX_CHANNELS = 3     # demo size: 2 searches + 3 channels + uploads stays well inside the pool
+UPLOAD_SLOTS = 8
+
+stats = {"calls": 0, "not_found": 0, "retries": 0, "micro_usd": 0}
+lock = threading.Lock()
+
+
+def run(endpoint, body):
+    """Call one sft endpoint. Return its output, or None on a 404 (no match)."""
+    payload = json.dumps({
+        "provider": "sft",
+        "endpoint": endpoint,
+        "maxCost": 0,
+        "input": {"body": body},
+    }).encode()
+    for attempt in range(6):
+        req = urllib.request.Request(API, data=payload, headers={
+            "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.load(resp)
+                with lock:
+                    stats["calls"] += 1
+                    stats["micro_usd"] += data["billing"]["reportedCost"]["value"]
+                return data["output"]
+        except urllib.error.HTTPError as err:
+            if err.code == 404:
+                with lock:
+                    stats["not_found"] += 1
+                return None
+            if err.code == 429 and attempt < 5:  # hourly pool spent: wait it out
+                with lock:
+                    stats["retries"] += 1
+                time.sleep(int(err.headers.get("Retry-After") or 60))
+                continue
+            if err.code >= 500 and attempt < 2:  # provider hiccup: retry twice
+                with lock:
+                    stats["retries"] += 1
+                time.sleep(10)
+                continue
+            with lock:  # 404 or a failed lookup: skip this one, the cost stays $0
+                stats["not_found"] += 1
+            return None
+
+
+def main():
+    started = time.time()
+    pool = ThreadPoolExecutor(4)
+    # 1. one search per query, up to 10 videos each
+    hits = [v for out in pool.map(lambda q: run("/free/youtube/search", {"query": q}), QUERIES[:2])  # demo: two queries
+            if out for v in out["videos"]]
+    print(f"2 searches done, {len(hits)} videos")
+    # 2. channels that show up most often go first; search rows carry no subscriber count
+    ranked = [h for h, _ in Counter(v["author"]["handle"] for v in hits if v["author"]["handle"]).most_common()]
+    checked, skipped = ranked[:MAX_CHANNELS], ranked[MAX_CHANNELS:]
+    profiles = [(h, p) for h, p in pool.map(
+        lambda h: (h, run("/free/youtube/channel", {"channel": h})), checked) if p]
+    print(f"{len(profiles)} channels checked")
+    subs = {h: p["followers"] or 0 for h, p in profiles}
+    small = [h for h, n in subs.items() if n <= MAX_SUBS][:UPLOAD_SLOTS]
+    # 3. recent uploads per small channel, then the outlier rule
+    uploads = [(h, v) for h, out in pool.map(
+        lambda h: (h, run("/free/youtube/channel-videos", {"channel": h})), small)
+        if out for v in out["videos"]]
+    rows = []
+    for h in small:
+        mine = [v for hh, v in uploads if hh == h]
+        if len(mine) < 3:
+            continue
+        baseline = statistics.median(v["views"] or 0 for v in mine)
+        for v in mine:
+            views = v["views"] or 0
+            if views >= MIN_VIEWS and baseline and views / baseline >= RATIO:
+                rows.append({"views": views, "subs": subs[h], "median": baseline,
+                             "title": v["title"], "url": v["url"]})
+    rows.sort(key=lambda r: -r["views"])
+    with open("outliers.json", "w") as fh:
+        json.dump(rows, fh, indent=1)
+    for r in rows[:10]:
+        print(f"{r['views']:>8} views  {r['subs']:>6} subs  {r['views'] / r['median']:>5.0f}x  {r['title'][:52]}")
+    print(f"\n{stats['calls']} calls, {len(rows)} outliers, {len(skipped)} channels not checked, "
+          f"{time.time() - started:.0f} s, ${stats['micro_usd'] / 1_000_000:.4f} spent, "
+          f"{stats['not_found']} x 404")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+![Terminal con la ejecución del script de escaneo de outliers: 2 búsquedas hechas, 3 canales comprobados, 6 llamadas en 26 segundos y $0.0000 gastados](@assets/images/26/12/monid-outlier-scan-terminal.webp)
+
+*La pasada de demostración del 17 de diciembre de 2026: 6 llamadas en 26 segundos con $0.0000 gastados. Ningún video llegó a 5 veces la mediana de su canal en esta pasada.*
+
+Las filas de búsqueda no traen conteos de suscriptores, así que el script gasta una llamada de canal por canal. Solo los canales con 10,000 suscriptores o menos llegan al paso de subidas. Un video cuenta como outlier con 1,000 visitas y 5 veces la mediana de las subidas recientes de ese canal. Las coincidencias se imprimen primero, ordenadas por visitas, y también quedan en `outliers.json`.
+
+Un intento anterior a tamaño completo esa misma mañana hizo 10 búsquedas y hasta 30 consultas de canal. Completó 34 llamadas antes de que una consulta de canal respondiera HTTP 500. El script ahora reintenta un 5xx dos veces, luego salta ese canal, y una llamada fallida todavía cuesta $0. Para ampliar la demostración, busca las diez consultas y sube `MAX_CHANNELS` hacia 30. Eso son 10 búsquedas más 30 consultas de canal más 8 descargas de subidas, o 48 llamadas dentro del pool.
 
 ## Comentarios, transcripciones y búsqueda web con la misma clave
 
